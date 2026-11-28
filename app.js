@@ -209,7 +209,7 @@
             '" aria-label="' + escapar(k.nombre) + '"><img src="img/productos/' + k.fotos[0] + ".webp?v=" + VERSION + '" alt="" width="72" height="81"></button>';
         }).join("") + "</div>"
       : "";
-    var tallas = (base.tallas || TALLAS).map(function (t) {
+    var tallas = (c.tallas || base.tallas || TALLAS).map(function (t) {
       return '<button class="ficha__talla' + (t === actual.talla ? " activa" : "") + '" data-talla="' + t + '" aria-pressed="' + (t === actual.talla) + '">' + t + "</button>";
     }).join("");
     var precio = base.precio != null ? precioMXN(base.precio) + "<small>MXN</small>" : "Consultar precio";
@@ -280,6 +280,8 @@
     var col = e.target.closest(".ficha__color");
     if (col) {
       actual.ci = Number(col.dataset.color);
+      var lista = actual.base.colores[actual.ci].tallas || actual.base.tallas || TALLAS;
+      if (lista.indexOf(actual.talla) < 0) actual.talla = null;
       history.replaceState(null, "", "#prenda/" + actual.base.id + "/" + actual.ci);
       return pintarFicha();
     }

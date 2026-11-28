@@ -11,7 +11,8 @@
   - original: true SOLO si la prenda está confirmada como original.
   - agotado: true para dejarla visible con la etiqueta «Agotado».
   - sobrePedido: true = no está en existencia; lleva la etiqueta «Sobre pedido» y entrega en 2 a 3 semanas.
-  - tallas: opcional; si no se pone se muestran S, M, L, XL y XXL.
+  - tallas: opcional; si no se pone se muestran S, M, L, XL y XXL. También puede ir dentro de un color
+    (tallas distintas por color).
 */
 window.ONYX_PRODUCTOS = [
   {
@@ -196,6 +197,43 @@ window.ONYX_PRODUCTOS = [
     original: true,
     colores: [
       { nombre: "Black Wash", tono: "#2a2c30", fotos: ["yla-fate-black-1", "yla-fate-black-2"] },
+    ],
+  },
+
+  /* ---- Breathedivinity en existencia (compradas el 29 nov 2026): solo las tallas que hay ---- */
+  {
+    id: "bd-spider-corpse-compression",
+    marca: "Breathedivinity",
+    nombre: "DoomTech Spider-Corpse Compression",
+    precio: 1650,
+    categoria: "compresion",
+    colores: [
+      { nombre: "Midnight", tono: "#2b2d30", tallas: ["S", "M"], fotos: ["bd-spider-corpse-midnight-1", "bd-spider-corpse-midnight-2"] },
+      { nombre: "Nocturne", tono: "#1e3fa8", tallas: ["S", "M"], fotos: ["bd-spider-corpse-nocturne-1", "bd-spider-corpse-nocturne-2"] },
+      { nombre: "Pumpkin", tono: "#d8771c", tallas: ["S", "M"], fotos: ["bd-spider-corpse-pumpkin-1", "bd-spider-corpse-pumpkin-2"] },
+      { nombre: "Widow", tono: "linear-gradient(135deg,#2a2a2c 0 60%,#d42a2a 60%)", tallas: ["S"], fotos: ["bd-spider-corpse-widow-1", "bd-spider-corpse-widow-2"] },
+    ],
+  },
+  {
+    id: "bd-armored-venom-texture-compression",
+    marca: "Breathedivinity",
+    nombre: "DoomTech Armored Venom Texture Compression",
+    precio: 1650,
+    categoria: "compresion",
+    tallas: ["S"],
+    colores: [
+      { nombre: "Darkness", tono: "#1a1a1c", fotos: ["bd-venom-darkness-1", "bd-venom-darkness-2"] },
+    ],
+  },
+  {
+    id: "bd-armored-longsleeve-compression",
+    marca: "Breathedivinity",
+    nombre: "DoomTech Armored Longsleeve Compression",
+    precio: 1750,
+    categoria: "compresion",
+    tallas: ["XS"],
+    colores: [
+      { nombre: "Midnight", tono: "#2b2d30", fotos: ["bd-armored-ls-midnight-1", "bd-armored-ls-midnight-2"] },
     ],
   },
 
