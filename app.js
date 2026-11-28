@@ -1,0 +1,378 @@
+/* ONYX FIT — comportamiento del sitio */
+(function () {
+  "use strict";
+
+  var WHATSAPP = "527641144007"; // 764 114 4007 con lada de México
+  // Versión del sitio (el ?v= de app.js en index.html): también se agrega a las fotos para que
+  // los celulares no muestren una foto vieja guardada cuando se reemplaza por otra con el mismo nombre.
+  var VERSION = ((document.currentScript && document.currentScript.src.split("?v=")[1]) || "1");
+  document.documentElement.classList.add("js");
+
+  function enlaceWA(mensaje) {
+    return "https://wa.me/" + WHATSAPP + "?text=" + encodeURIComponent(mensaje);
+  }
+
+  function precioMXN(n) {
+    return "$" + n.toLocaleString("es-MX");
+  }
+
+  function escapar(t) {
+    return String(t).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
+
+  /* ---------- Tienda ---------- */
+  var rejilla = document.getElementById("rejilla");
+  /* Cada color se muestra como una tarjeta aparte (así se ve más surtido y cada foto luce sola).
+     Para volver a una tarjeta por prenda con bolitas de color, cambia CADA_COLOR_APARTE a false. */
+  var CADA_COLOR_APARTE = true;
+  var productos = (window.ONYX_PRODUCTOS || []).reduce(function (lista, p) {
+    if (!CADA_COLOR_APARTE) return lista.concat([Object.assign({}, p, { _base: p, _ci: 0 })]);
+    return lista.concat(p.colores.map(function (c, ci) {
+      return Object.assign({}, p, { colores: [c], _base: p, _ci: ci });
+    }));
+  }, []);
+
+  var ENTREGA_SOBRE_PEDIDO = "2 a 3 semanas";
+
+  function mensaje(p, color) {
+    var titulo = p.marca + " " + p.nombre;
+    if (p.sobrePedido) return "Hola ONYX FIT, quiero pedir la " + titulo + " en color " + color + " (sobre pedido) que vi en su página. ¿Qué tallas puedo pedir?";
+    return p.agotado
+      ? "Hola ONYX FIT, vi en su página la " + titulo + " (" + color + ") agotada. ¿Va a volver?"
+      : "Hola ONYX FIT, me interesa la " + titulo + " en color " + color + " que vi en su página. ¿Qué tallas tienen?";
+  }
+
+  function fotosHTML(p, color) {
+    return color.fotos
+      .slice(0, 2)
+      .map(function (f, i) {
+        return (
+          '<img src="img/productos/' + f + '.webp?v=' + VERSION + '" alt="' + (i === 0 ? escapar(p.marca + " " + p.nombre + ", " + color.nombre) : "") +
+          '" loading="lazy" width="720" height="812">'
+        );
+      })
+      .join("");
+  }
+
+  /* Puntitos para deslizar entre fotos en el celular (ahí no existe «pasar el mouse») */
+  function puntosHTML(color) {
+    var n = Math.min(color.fotos.length, 2);
+    if (n < 2) return "";
+    var html = "";
+    for (var i = 0; i < n; i++) html += '<i' + (i === 0 ? ' class="on"' : "") + "></i>";
+    return '<span class="producto__puntos" aria-hidden="true">' + html + "</span>";
+  }
+
+  rejilla.innerHTML = productos
+    .map(function (p, idx) {
+      var titulo = p.marca + " " + p.nombre;
+      var c0 = p.colores[0];
+      var ficha = "#prenda/" + p.id + "/" + p._ci;
+      var msj = mensaje(p, c0.nombre);
+      var chip = p.agotado ? '<span class="producto__chip producto__chip--agotado">Agotado</span>'
+        : p.sobrePedido ? '<span class="producto__chip producto__chip--pedido"><svg><use href="#i-reloj"/></svg>Sobre pedido</span>' : "";
+      var precio = p.precio != null ? precioMXN(p.precio) + "<small>MXN</small>" : "Consultar";
+      var muestras = p.colores.length > 1
+        ? '<div class="muestras" role="radiogroup" aria-label="Color">' +
+            p.colores.map(function (c, i) {
+              return '<button class="muestra' + (i === 0 ? " activa" : "") + '" role="radio" aria-checked="' + (i === 0) +
+                '" data-color="' + i + '" title="' + escapar(c.nombre) + '" aria-label="' + escapar(c.nombre) +
+                '" style="--tono:' + escapar(c.tono) + '"></button>';
+            }).join("") +
+          "</div>"
+        : "";
+      var colorTxt = p.colores.length > 1
+        ? p.colores.length + " colores · <span data-nombre-color>" + escapar(c0.nombre) + "</span>"
+        : "<span data-nombre-color>" + escapar(c0.nombre) + "</span>";
+      return (
+        '<article class="producto aparece" data-categoria="' + p.categoria + '" data-pedido="' + (p.sobrePedido ? "si" : "no") + '" data-i="' + idx + '">' +
+          '<div class="producto__media">' + chip +
+            '<a class="producto__foto" href="' + ficha + '" aria-label="Ver ' + escapar(titulo + ", " + c0.nombre) + '">' + fotosHTML(p, c0) + "</a>" +
+            puntosHTML(c0) +
+          "</div>" +
+          '<div class="producto__info">' +
+            '<span class="producto__marca">' + escapar(p.marca) + "</span>" +
+            '<h3 class="producto__nombre"><a href="' + ficha + '">' + escapar(p.nombre) + "</a></h3>" +
+            '<span class="producto__color">' + colorTxt + "</span>" +
+            muestras +
+            '<div class="producto__pie">' +
+              '<span class="producto__precio">' + precio + "</span>" +
+              '<a class="producto__pedir" href="' + enlaceWA(msj) + '" target="_blank" rel="noopener"><svg><use href="#i-wa"/></svg>Pedir</a>' +
+            "</div>" +
+          "</div>" +
+        "</article>"
+      );
+    })
+    .join("");
+
+  /* Cambio de color: foto, nombre y mensaje de WhatsApp */
+  rejilla.addEventListener("click", function (e) {
+    var b = e.target.closest(".muestra");
+    if (!b) return;
+    var card = b.closest(".producto");
+    var p = productos[Number(card.dataset.i)];
+    var c = p.colores[Number(b.dataset.color)];
+    card.querySelectorAll(".muestra").forEach(function (m) {
+      m.classList.toggle("activa", m === b);
+      m.setAttribute("aria-checked", String(m === b));
+    });
+    var foto = card.querySelector(".producto__foto");
+    foto.innerHTML = fotosHTML(p, c);
+    foto.scrollLeft = 0;
+    var viejos = card.querySelector(".producto__puntos");
+    if (viejos) viejos.remove();
+    foto.insertAdjacentHTML("afterend", puntosHTML(c));
+    foto.querySelectorAll("img").forEach(function (img) { img.loading = "eager"; });
+    card.querySelector("[data-nombre-color]").textContent = c.nombre;
+    var url = enlaceWA(mensaje(p, c.nombre));
+    foto.href = "#prenda/" + p.id + "/" + p.colores.indexOf(c);
+    card.querySelector(".producto__pedir").href = url;
+  });
+
+  rejilla.addEventListener("scroll", function (e) {
+    var foto = e.target;
+    if (!foto.classList || !foto.classList.contains("producto__foto")) return;
+    var i = Math.round(foto.scrollLeft / foto.clientWidth);
+    var puntos = foto.parentNode.querySelectorAll(".producto__puntos i");
+    puntos.forEach(function (pt, k) { pt.classList.toggle("on", k === i); });
+  }, true);
+
+  /* Precarga las fotos de los otros colores al pasar el mouse por la tarjeta */
+  rejilla.addEventListener("pointerenter", function (e) {
+    var card = e.target.closest && e.target.closest(".producto");
+    if (!card || card.dataset.precargado) return;
+    card.dataset.precargado = "1";
+    productos[Number(card.dataset.i)].colores.slice(1).forEach(function (c) {
+      new Image().src = "img/productos/" + c.fotos[0] + ".webp?v=" + VERSION;
+    });
+  }, true);
+
+  /* Filtros */
+  var filtros = document.querySelectorAll(".filtro");
+  function filtrar(cat) {
+    filtros.forEach(function (b) {
+      var activo = b.dataset.filtro === cat;
+      b.classList.toggle("activo", activo);
+      b.setAttribute("aria-selected", activo ? "true" : "false");
+    });
+    rejilla.querySelectorAll(".producto").forEach(function (el) {
+      var ver = cat === "todo" || el.dataset.categoria === cat ||
+        (cat === "existencia" && el.dataset.pedido === "no") || (cat === "pedido" && el.dataset.pedido === "si");
+      el.classList.toggle("oculto", !ver);
+      el.classList.add("visible");
+    });
+  }
+  filtros.forEach(function (b) {
+    b.addEventListener("click", function () { filtrar(b.dataset.filtro); });
+  });
+  document.querySelectorAll("[data-ir-filtro]").forEach(function (a) {
+    a.addEventListener("click", function () { filtrar(a.dataset.irFiltro); });
+  });
+
+  /* ---------- Ficha de la prenda (ventana con foto grande, colores y tallas) ---------- */
+  var TALLAS = ["S", "M", "L", "XL", "XXL"];
+  var dlg = document.getElementById("ficha");
+  var fPista = document.getElementById("ficha-pista");
+  var fPuntos = document.getElementById("ficha-puntos");
+  var fInfo = document.getElementById("ficha-info");
+  var actual = null;          // { base, ci, talla }
+  var desdeClic = false;      // se abrió desde la tienda (entonces cerrar = volver atrás)
+
+  function buscar(id) {
+    return (window.ONYX_PRODUCTOS || []).filter(function (p) { return p.id === id; })[0];
+  }
+
+  function mensajeFicha(base, color, talla) {
+    var titulo = base.marca + " " + base.nombre;
+    if (talla && base.sobrePedido) return "Hola ONYX FIT, quiero pedir la " + titulo + " en color " + color + ", talla " + talla + " (sobre pedido), que vi en su página.";
+    if (talla) return "Hola ONYX FIT, me interesa la " + titulo + " en color " + color + ", talla " + talla + ", que vi en su página. ¿La tienen disponible?";
+    return mensaje(base, color);
+  }
+
+  function pintarFicha() {
+    var base = actual.base, c = base.colores[actual.ci];
+    fPista.innerHTML = c.fotos.map(function (f, i) {
+      return '<div class="ficha__foto"><img src="img/productos/' + f + ".webp?v=" + VERSION + '" alt="' +
+        escapar(base.marca + " " + base.nombre + ", " + c.nombre + " (foto " + (i + 1) + ")") + '" width="720" height="812"></div>';
+    }).join("");
+    fPista.scrollLeft = 0;
+    fPuntos.innerHTML = c.fotos.length > 1 ? c.fotos.map(function (f, i) {
+      return '<button class="' + (i === 0 ? "on" : "") + '" data-ir="' + i + '" aria-label="Foto ' + (i + 1) + '"></button>';
+    }).join("") : "";
+    dlg.querySelectorAll(".ficha__flecha").forEach(function (b) { b.hidden = c.fotos.length < 2; });
+
+    var colores = base.colores.length > 1
+      ? '<div class="ficha__colores">' + base.colores.map(function (k, i) {
+          return '<button class="ficha__color' + (i === actual.ci ? " activo" : "") + '" data-color="' + i + '" aria-pressed="' + (i === actual.ci) +
+            '" aria-label="' + escapar(k.nombre) + '"><img src="img/productos/' + k.fotos[0] + ".webp?v=" + VERSION + '" alt="" width="72" height="81"></button>';
+        }).join("") + "</div>"
+      : "";
+    var tallas = (base.tallas || TALLAS).map(function (t) {
+      return '<button class="ficha__talla' + (t === actual.talla ? " activa" : "") + '" data-talla="' + t + '" aria-pressed="' + (t === actual.talla) + '">' + t + "</button>";
+    }).join("");
+    var precio = base.precio != null ? precioMXN(base.precio) + "<small>MXN</small>" : "Consultar precio";
+    fInfo.innerHTML =
+      '<span class="producto__marca">' + escapar(base.marca) + "</span>" +
+      (base.sobrePedido ? '<span class="ficha__pedido"><svg><use href="#i-reloj"/></svg>Sobre pedido · entrega en ' + ENTREGA_SOBRE_PEDIDO + "</span>" : "") +
+      '<h2 class="ficha__nombre" id="ficha-nombre">' + escapar(base.nombre) + "</h2>" +
+      '<p class="ficha__precio">' + precio + "</p>" +
+      '<div class="ficha__bloque"><p class="ficha__etiqueta">Color: <b>' + escapar(c.nombre) + "</b></p>" + colores + "</div>" +
+      '<div class="ficha__bloque"><p class="ficha__etiqueta">Talla' + (actual.talla ? ": <b>" + actual.talla + "</b>" : "") + "</p>" +
+        '<div class="ficha__tallas">' + tallas + "</div>" +
+        '<p class="ficha__nota">' + (base.sobrePedido ? "La pedimos en tu talla a la tienda oficial de " + escapar(base.marca) + "." : "Elige tu talla y te confirmamos si está disponible.") + "</p></div>" +
+      '<a class="btn btn--rojo ficha__pedir" href="' + enlaceWA(mensajeFicha(base, c.nombre, actual.talla)) + '" target="_blank" rel="noopener"><svg><use href="#i-wa"/></svg>Pedir por WhatsApp</a>' +
+      '<ul class="ficha__lista">' +
+        (base.original ? "<li>Prenda original " + escapar(base.marca.split(" ")[0]) + "</li>" : "") +
+        (base.sobrePedido ? "<li>Original, pedida a la tienda oficial de " + escapar(base.marca) + "</li><li>Llega en " + ENTREGA_SOBRE_PEDIDO + "</li>" : "") +
+        "<li>Entregas en Pachuca y Xicotepec</li>" +
+        "<li>Envíos a todo México hasta tu puerta</li>" +
+        "<li>Sin aduana ni impuestos de importación</li>" +
+      "</ul>" +
+      '<button class="ficha__compartir" type="button"><svg><use href="#i-compartir"/></svg><span>Compartir esta prenda</span></button>';
+  }
+
+  function abrirFicha(id, ci) {
+    var base = buscar(id);
+    if (!base) return false;
+    ci = Math.min(Math.max(Number(ci) || 0, 0), base.colores.length - 1);
+    actual = { base: base, ci: ci, talla: null };
+    pintarFicha();
+    if (!dlg.open) {
+      dlg.showModal();
+      document.documentElement.classList.add("ficha-abierta");
+    }
+    return true;
+  }
+
+  function cerrarFicha() {
+    if (!dlg.open) return;
+    if (desdeClic) {
+      history.back();         // el «hashchange» cierra la ventana
+    } else {
+      history.replaceState(null, "", location.pathname + location.search);
+      ocultarFicha();
+    }
+  }
+
+  function ocultarFicha() {
+    desdeClic = false;
+    if (dlg.open) dlg.close();
+    document.documentElement.classList.remove("ficha-abierta");
+  }
+
+  function leerHash() {
+    var m = location.hash.match(/^#prenda\/([^/]+)\/(\d+)/);
+    if (m && abrirFicha(decodeURIComponent(m[1]), m[2])) return;
+    ocultarFicha();
+  }
+
+  rejilla.addEventListener("click", function (e) {
+    if (e.target.closest('a[href^="#prenda/"]')) desdeClic = true;
+  });
+  window.addEventListener("hashchange", leerHash);
+  leerHash();
+
+  dlg.addEventListener("cancel", function (e) { e.preventDefault(); cerrarFicha(); });
+  dlg.addEventListener("click", function (e) {
+    if (e.target === dlg || e.target.closest(".ficha__cerrar")) return cerrarFicha();
+    var col = e.target.closest(".ficha__color");
+    if (col) {
+      actual.ci = Number(col.dataset.color);
+      history.replaceState(null, "", "#prenda/" + actual.base.id + "/" + actual.ci);
+      return pintarFicha();
+    }
+    var t = e.target.closest(".ficha__talla");
+    if (t) {
+      actual.talla = actual.talla === t.dataset.talla ? null : t.dataset.talla;
+      return pintarFicha();
+    }
+    var flecha = e.target.closest(".ficha__flecha");
+    if (flecha) return fPista.scrollBy({ left: fPista.clientWidth * Number(flecha.dataset.mover), behavior: "smooth" });
+    var punto = e.target.closest("[data-ir]");
+    if (punto) return fPista.scrollTo({ left: fPista.clientWidth * Number(punto.dataset.ir), behavior: "smooth" });
+    if (e.target.closest(".ficha__compartir")) {
+      var url = location.href;
+      var titulo = actual.base.marca + " " + actual.base.nombre + " · ONYX FIT";
+      if (navigator.share) {
+        navigator.share({ title: titulo, url: url }).catch(function () {});
+      } else if (navigator.clipboard) {
+        navigator.clipboard.writeText(url).then(function () {
+          dlg.querySelector(".ficha__compartir span").textContent = "¡Enlace copiado!";
+        });
+      }
+      return;
+    }
+    // Zoom: con mouse, un clic en la foto la acerca y otro la regresa
+    var foto = e.target.closest(".ficha__foto");
+    if (foto && matchMedia("(hover: hover)").matches) {
+      foto.classList.toggle("zoom");
+      moverZoom(e, foto);
+    }
+  });
+
+  function moverZoom(e, foto) {
+    var r = foto.getBoundingClientRect();
+    foto.querySelector("img").style.transformOrigin =
+      ((e.clientX - r.left) / r.width * 100) + "% " + ((e.clientY - r.top) / r.height * 100) + "%";
+  }
+  fPista.addEventListener("mousemove", function (e) {
+    var foto = e.target.closest(".ficha__foto.zoom");
+    if (foto) moverZoom(e, foto);
+  });
+  fPista.addEventListener("scroll", function () {
+    var i = Math.round(fPista.scrollLeft / fPista.clientWidth);
+    fPuntos.querySelectorAll("button").forEach(function (b, k) { b.classList.toggle("on", k === i); });
+    fPista.querySelectorAll(".zoom").forEach(function (z) { z.classList.remove("zoom"); });
+  }, { passive: true });
+
+  /* ---------- Enlaces de WhatsApp ---------- */
+  document.querySelectorAll("[data-wa]").forEach(function (a) {
+    a.href = enlaceWA(a.dataset.wa);
+    a.target = "_blank";
+    a.rel = "noopener";
+  });
+
+  /* ---------- Menú ---------- */
+  var menu = document.getElementById("menu");
+  var hamburguesa = menu.querySelector(".menu__hamburguesa");
+  var movil = document.getElementById("menu-movil");
+  hamburguesa.addEventListener("click", function () {
+    var abierto = hamburguesa.getAttribute("aria-expanded") === "true";
+    hamburguesa.setAttribute("aria-expanded", String(!abierto));
+    hamburguesa.setAttribute("aria-label", abierto ? "Abrir menú" : "Cerrar menú");
+    movil.hidden = abierto;
+  });
+  movil.querySelectorAll("a").forEach(function (a) {
+    a.addEventListener("click", function () {
+      hamburguesa.setAttribute("aria-expanded", "false");
+      hamburguesa.setAttribute("aria-label", "Abrir menú");
+      movil.hidden = true;
+    });
+  });
+  window.addEventListener("scroll", function () {
+    menu.classList.toggle("con-sombra", window.scrollY > 10);
+  }, { passive: true });
+
+  /* ---------- Aparición al hacer scroll ---------- */
+  var elementos = document.querySelectorAll(".aparece");
+  if ("IntersectionObserver" in window) {
+    var io = new IntersectionObserver(function (entradas) {
+      entradas.forEach(function (e) {
+        if (e.isIntersecting) {
+          e.target.classList.add("visible");
+          io.unobserve(e.target);
+        }
+      });
+    }, { rootMargin: "0px 0px -8% 0px", threshold: 0.08 });
+    elementos.forEach(function (el, i) {
+      el.style.transitionDelay = (i % 4) * 70 + "ms";
+      io.observe(el);
+    });
+  } else {
+    elementos.forEach(function (el) { el.classList.add("visible"); });
+  }
+
+  document.getElementById("anio").textContent = new Date().getFullYear();
+})();
