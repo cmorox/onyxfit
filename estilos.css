@@ -458,3 +458,8 @@ html.ficha-abierta { overflow: hidden; }
   .producto__chip--pedido { gap: 4px; }
   .producto__chip--pedido svg { font-size: 11px; }
 }
+
+/* ---------- Talla en existencia dentro de una prenda sobre pedido ---------- */
+.producto__chip--existe { background: var(--hueso); color: var(--carbon); }
+.ficha__talla--hay { position: relative; }
+.ficha__talla--hay::after { content: ""; position: absolute; top: 5px; right: 5px; width: 7px; height: 7px; border-radius: 50%; background: var(--rojo); }

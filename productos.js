@@ -11,6 +11,7 @@
   - original: true SOLO si la prenda está confirmada como original.
   - agotado: true para dejarla visible con la etiqueta «Agotado».
   - sobrePedido: true = no está en existencia; lleva la etiqueta «Sobre pedido» y entrega en 2 a 3 semanas.
+  - enExistencia: ["S"] = en una prenda sobre pedido, las tallas que SÍ hay (salen marcadas y en ambos filtros).
   - tallas: opcional; si no se pone se muestran S, M, L, XL y XXL. También puede ir dentro de un color
     (tallas distintas por color).
 */
@@ -305,6 +306,7 @@ window.ONYX_PRODUCTOS = [
     precio: 1650,
     categoria: "compresion",
     sobrePedido: true,
+    enExistencia: ["S"],
     tallas: ["XS", "S", "M", "L", "XL", "2XL"],
     colores: [
       { nombre: "Midnight", tono: "#1b1d22", fotos: ["bd-doomtech-compression-1", "bd-doomtech-compression-2"] },

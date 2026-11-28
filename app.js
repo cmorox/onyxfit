@@ -72,6 +72,7 @@
       var ficha = "#prenda/" + p.id + "/" + p._ci;
       var msj = mensaje(p, c0.nombre);
       var chip = p.agotado ? '<span class="producto__chip producto__chip--agotado">Agotado</span>'
+        : p.sobrePedido && p.enExistencia ? '<span class="producto__chip producto__chip--existe">Talla ' + escapar(p.enExistencia.join(", ")) + " disponible</span>"
         : p.sobrePedido ? '<span class="producto__chip producto__chip--pedido"><svg><use href="#i-reloj"/></svg>Sobre pedido</span>' : "";
       var precio = p.precio != null ? precioMXN(p.precio) + "<small>MXN</small>" : "Consultar";
       var muestras = p.colores.length > 1
@@ -87,7 +88,7 @@
         ? p.colores.length + " colores · <span data-nombre-color>" + escapar(c0.nombre) + "</span>"
         : "<span data-nombre-color>" + escapar(c0.nombre) + "</span>";
       return (
-        '<article class="producto aparece" data-categoria="' + p.categoria + '" data-pedido="' + (p.sobrePedido ? "si" : "no") + '" data-i="' + idx + '">' +
+        '<article class="producto aparece" data-categoria="' + p.categoria + '" data-pedido="' + (p.sobrePedido ? (p.enExistencia ? "mixto" : "si") : "no") + '" data-i="' + idx + '">' +
           '<div class="producto__media">' + chip +
             '<a class="producto__foto" href="' + ficha + '" aria-label="Ver ' + escapar(titulo + ", " + c0.nombre) + '">' + fotosHTML(p, c0) + "</a>" +
             puntosHTML(c0) +
@@ -159,7 +160,7 @@
     });
     rejilla.querySelectorAll(".producto").forEach(function (el) {
       var ver = cat === "todo" || el.dataset.categoria === cat ||
-        (cat === "existencia" && el.dataset.pedido === "no") || (cat === "pedido" && el.dataset.pedido === "si");
+        (cat === "existencia" && el.dataset.pedido !== "si") || (cat === "pedido" && el.dataset.pedido !== "no");
       el.classList.toggle("oculto", !ver);
       el.classList.add("visible");
     });
@@ -186,7 +187,8 @@
 
   function mensajeFicha(base, color, talla) {
     var titulo = base.marca + " " + base.nombre;
-    if (talla && base.sobrePedido) return "Hola ONYX FIT, quiero pedir la " + titulo + " en color " + color + ", talla " + talla + " (sobre pedido), que vi en su página.";
+    var hay = base.enExistencia && base.enExistencia.indexOf(talla) >= 0;
+    if (talla && base.sobrePedido && !hay) return "Hola ONYX FIT, quiero pedir la " + titulo + " en color " + color + ", talla " + talla + " (sobre pedido), que vi en su página.";
     if (talla) return "Hola ONYX FIT, me interesa la " + titulo + " en color " + color + ", talla " + talla + ", que vi en su página. ¿La tienen disponible?";
     return mensaje(base, color);
   }
@@ -210,18 +212,24 @@
         }).join("") + "</div>"
       : "";
     var tallas = (c.tallas || base.tallas || TALLAS).map(function (t) {
-      return '<button class="ficha__talla' + (t === actual.talla ? " activa" : "") + '" data-talla="' + t + '" aria-pressed="' + (t === actual.talla) + '">' + t + "</button>";
+      var lista = base.sobrePedido && base.enExistencia && base.enExistencia.indexOf(t) >= 0;
+      return '<button class="ficha__talla' + (t === actual.talla ? " activa" : "") + (lista ? " ficha__talla--hay" : "") + '" data-talla="' + t + '" aria-pressed="' + (t === actual.talla) + '"' +
+        (lista ? ' title="En existencia"' : "") + ">" + t + "</button>";
     }).join("");
     var precio = base.precio != null ? precioMXN(base.precio) + "<small>MXN</small>" : "Consultar precio";
     fInfo.innerHTML =
       '<span class="producto__marca">' + escapar(base.marca) + "</span>" +
-      (base.sobrePedido ? '<span class="ficha__pedido"><svg><use href="#i-reloj"/></svg>Sobre pedido · entrega en ' + ENTREGA_SOBRE_PEDIDO + "</span>" : "") +
+      (base.sobrePedido ? '<span class="ficha__pedido"><svg><use href="#i-reloj"/></svg>' +
+        (base.enExistencia ? "Talla " + escapar(base.enExistencia.join(", ")) + " en existencia · otras tallas en " + ENTREGA_SOBRE_PEDIDO
+          : "Sobre pedido · entrega en " + ENTREGA_SOBRE_PEDIDO) + "</span>" : "") +
       '<h2 class="ficha__nombre" id="ficha-nombre">' + escapar(base.nombre) + "</h2>" +
       '<p class="ficha__precio">' + precio + "</p>" +
       '<div class="ficha__bloque"><p class="ficha__etiqueta">Color: <b>' + escapar(c.nombre) + "</b></p>" + colores + "</div>" +
       '<div class="ficha__bloque"><p class="ficha__etiqueta">Talla' + (actual.talla ? ": <b>" + actual.talla + "</b>" : "") + "</p>" +
         '<div class="ficha__tallas">' + tallas + "</div>" +
-        '<p class="ficha__nota">' + (base.sobrePedido ? "La pedimos en tu talla a la tienda oficial de " + escapar(base.marca) + "." : "Elige tu talla y te confirmamos si está disponible.") + "</p></div>" +
+        '<p class="ficha__nota">' + (base.sobrePedido && base.enExistencia && base.enExistencia.indexOf(actual.talla) >= 0 ? "Esta talla la tenemos lista para entregar."
+          : base.sobrePedido && base.enExistencia ? "Las tallas con punto rojo están en existencia; las demás las pedimos a la tienda oficial de " + escapar(base.marca) + "."
+          : base.sobrePedido ? "La pedimos en tu talla a la tienda oficial de " + escapar(base.marca) + "." : "Elige tu talla y te confirmamos si está disponible.") + "</p></div>" +
       '<a class="btn btn--rojo ficha__pedir" href="' + enlaceWA(mensajeFicha(base, c.nombre, actual.talla)) + '" target="_blank" rel="noopener"><svg><use href="#i-wa"/></svg>Pedir por WhatsApp</a>' +
       '<ul class="ficha__lista">' +
         (base.original ? "<li>Prenda original " + escapar(base.marca.split(" ")[0]) + "</li>" : "") +
