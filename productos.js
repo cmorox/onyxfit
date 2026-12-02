@@ -18,6 +18,39 @@
 window.ONYX_PRODUCTOS = [
   // Nuevos (2 dic 2026)
   {
+    id: "golds-paradise-zip-up",
+    marca: "YoungLA",
+    nombre: "Gold's Paradise Zip-Up",
+    precio: 1750,
+    categoria: "hoodies",
+    original: true,
+    colores: [
+      { nombre: "Negro deslavado", tono: "#2a2c30", fotos: ["yla-golds-paradise-zip-black-1", "yla-golds-paradise-zip-black-2"] },
+    ],
+  },
+  {
+    id: "stud-sweats",
+    marca: "YoungLA",
+    nombre: "Stud Sweats",
+    precio: 1650,
+    categoria: "baggy",
+    original: true,
+    colores: [
+      { nombre: "Negro deslavado", tono: "#2a2c30", fotos: ["yla-stud-sweats-black-1", "yla-stud-sweats-black-2", "yla-stud-sweats-black-3"] },
+    ],
+  },
+  {
+    id: "wife-lovers-3-pack",
+    marca: "YoungLA",
+    nombre: "Wife Lovers 3 Pack",
+    precio: 1100,
+    categoria: "playeras",
+    original: true,
+    colores: [
+      { nombre: "Blanco, negro y gris", tono: "linear-gradient(135deg,#f2f2f0 0 33%,#121212 33% 66%,#a9aaad 66%)", fotos: ["yla-wife-lovers-3pack-1", "yla-wife-lovers-3pack-2", "yla-wife-lovers-3pack-3", "yla-wife-lovers-3pack-4"] },
+    ],
+  },
+  {
     id: "yla-axel-spartan-sweats",
     marca: "YoungLA",
     nombre: "YLA x Axel Spartan Sweats",
