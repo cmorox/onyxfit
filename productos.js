@@ -16,6 +16,51 @@
     (tallas distintas por color).
 */
 window.ONYX_PRODUCTOS = [
+  // Nuevos (2 dic 2026)
+  {
+    id: "yla-axel-spartan-sweats",
+    marca: "YoungLA",
+    nombre: "YLA x Axel Spartan Sweats",
+    precio: 1400,
+    categoria: "baggy",
+    original: true,
+    colores: [
+      { nombre: "Negro deslavado", tono: "#2a2c30", fotos: ["yla-spartan-sweats-black-1", "yla-spartan-sweats-black-2", "yla-spartan-sweats-black-3"] },
+    ],
+  },
+  {
+    id: "apex-compression",
+    marca: "YoungLA",
+    nombre: "Apex Compression Longsleeve",
+    precio: 1200,
+    categoria: "compresion",
+    original: true,
+    colores: [
+      { nombre: "Negro", tono: "#2b2d31", fotos: ["yla-apex-compression-black-1", "yla-apex-compression-black-2"] },
+    ],
+  },
+  {
+    id: "golds-iron-legacy-compression",
+    marca: "YoungLA",
+    nombre: "Gold's Iron Legacy Compression",
+    precio: 1200,
+    categoria: "compresion",
+    original: true,
+    colores: [
+      { nombre: "Azul marino", tono: "#1f2436", fotos: ["yla-golds-iron-legacy-navy-1", "yla-golds-iron-legacy-navy-2"] },
+    ],
+  },
+  {
+    id: "warrior-compression-tee-navy",
+    marca: "YoungLA",
+    nombre: "Warrior Compression Tee",
+    precio: 1200,
+    categoria: "compresion",
+    original: true,
+    colores: [
+      { nombre: "Azul marino", tono: "#1f2a4d", fotos: ["yla-warrior-compression-navy-1", "yla-warrior-compression-navy-2"] },
+    ],
+  },
   {
     id: "batman-compression",
     marca: "YoungLA",
