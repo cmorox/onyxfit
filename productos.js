@@ -181,7 +181,7 @@ window.ONYX_PRODUCTOS = [
     id: "golds-paradise-hoodie",
     marca: "YoungLA",
     nombre: "Gold's Paradise Hoodie",
-    precio: 1300,
+    precio: 1700,
     categoria: "hoodies",
     original: true,
     colores: [
