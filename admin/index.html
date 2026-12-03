@@ -1,0 +1,791 @@
+<!doctype html>
+<html lang="es-MX">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#111315">
+<title>Panel ONYX FIT</title>
+<link rel="icon" type="image/svg+xml" href="../img/isotipo.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,62..125,100..900;1,62..125,100..900&display=swap" rel="stylesheet">
+<style>
+/* Panel del catálogo: una columna, lista de prendas por sección (Tienda / G5), editor a pantalla completa, barra fija para publicar */
+:root {
+  --carbon: #111315; --carbon-2: #181b1e; --carbon-3: #22262a; --carbon-4: #2c3136;
+  --linea: rgba(244,244,239,.12); --hueso: #f4f4ef; --hueso-2: rgba(244,244,239,.7); --hueso-3: rgba(244,244,239,.45);
+  --rojo: #f04444; --rojo-suave: rgba(240,68,68,.15); --verde: #3ccf8a; --amarillo: #f2b33d;
+  --display: "Archivo", "Arial Black", system-ui, sans-serif;
+  --texto: "Archivo", system-ui, -apple-system, "Segoe UI", sans-serif;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--carbon); color: var(--hueso); font-family: var(--texto); font-size: 15px; line-height: 1.45;
+  padding: env(safe-area-inset-top, 0px) max(16px, env(safe-area-inset-right, 0px)) 120px max(16px, env(safe-area-inset-left, 0px)); }
+[hidden] { display: none !important; }
+button, input, select, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; }
+a { color: inherit; }
+:focus-visible { outline: 2px solid var(--rojo); outline-offset: 2px; }
+.wrap { max-width: 820px; margin: 0 auto; }
+
+.top { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 16px 0 10px; flex-wrap: wrap; }
+.marca { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; row-gap: 4px; }
+@media (max-width: 480px) { .marca span:not(.prueba) { display: none; } }
+.marca b { white-space: nowrap; font-family: var(--display); font-weight: 900; font-style: italic; font-stretch: 125%; font-variation-settings: "wdth" 125; font-size: 22px; text-transform: uppercase; }
+.marca b i { color: var(--rojo); }
+.marca span { font-size: 11px; font-weight: 700; letter-spacing: .18em; text-transform: uppercase; color: var(--hueso-3); }
+.top__acc { display: flex; gap: 8px; align-items: center; }
+.prueba { font-size: 11px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; background: var(--amarillo); color: var(--carbon); padding: 3px 8px; border-radius: 6px; }
+
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; background: var(--carbon-3); border: 1px solid var(--linea); border-radius: 10px; padding: 9px 14px; font-weight: 700; font-size: 14px; text-decoration: none; }
+.btn:hover { background: var(--carbon-4); }
+.btn--rojo { background: var(--rojo); border-color: var(--rojo); color: #fff; }
+.btn--rojo:hover { background: #d93a3a; }
+.btn--linea { background: none; }
+.btn--peligro { background: none; color: var(--rojo); border-color: transparent; }
+.btn--chico { padding: 6px 10px; font-size: 13px; border-radius: 8px; }
+.btn:disabled { opacity: .5; cursor: default; }
+
+.aviso { margin: 10px 0; padding: 12px 14px; border-radius: 10px; background: var(--carbon-3); font-size: 14px; display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.aviso--amarillo { background: rgba(242,179,61,.14); }
+.aviso--rojo { background: var(--rojo-suave); }
+.aviso p { margin: 0; flex: 1 1 220px; }
+
+.tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--linea); margin-top: 6px; }
+.tab { flex: 1; background: none; border: 0; border-bottom: 3px solid transparent; padding: 12px 6px 10px; font-weight: 800; text-transform: uppercase; letter-spacing: .08em; font-size: 13px; color: var(--hueso-3); }
+.tab[aria-selected="true"] { color: var(--hueso); border-bottom-color: var(--rojo); }
+.tab small { font-weight: 600; opacity: .7; margin-left: 4px; }
+.barra { display: flex; gap: 8px; margin: 14px 0 12px; }
+.buscar { flex: 1; min-width: 0; background: var(--carbon-2); border: 1px solid var(--linea); border-radius: 10px; padding: 10px 12px; }
+.ayuda-g5 { margin: 0 0 12px; color: var(--hueso-3); font-size: 13.5px; }
+
+.lista { display: flex; flex-direction: column; gap: 8px; }
+.fila { display: grid; grid-template-columns: 64px minmax(0, 1fr) auto; gap: 12px; align-items: center; background: var(--carbon-2); border: 1px solid var(--linea); border-radius: 12px; padding: 8px; }
+.fila.cambio { border-color: var(--amarillo); }
+.fila__foto { width: 64px; height: 72px; border-radius: 8px; object-fit: cover; background: var(--carbon-3); display: block; }
+.fila__info { min-width: 0; text-align: left; background: none; border: 0; padding: 0; }
+.fila__info small { display: block; font-size: 10.5px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--hueso-3); }
+.fila__info b { display: block; font-size: 15px; overflow-wrap: anywhere; }
+.fila__precio { font-family: var(--display); font-weight: 800; font-stretch: 112%; font-variation-settings: "wdth" 112; font-variant-numeric: tabular-nums; }
+.fila__precio s { color: var(--hueso-3); font-weight: 600; font-size: .85em; margin-right: 6px; }
+.chips { display: flex; gap: 4px; flex-wrap: wrap; margin-top: 4px; }
+.chip { font-size: 10.5px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; padding: 2px 7px; border-radius: 6px; background: var(--carbon-4); color: var(--hueso-2); }
+.chip--rojo { background: var(--rojo); color: #fff; }
+.chip--hueso { background: var(--hueso); color: var(--carbon); }
+.chip--amarillo { background: rgba(242,179,61,.18); color: var(--amarillo); }
+.mover { display: flex; flex-direction: column; gap: 4px; }
+.mover button { width: 36px; height: 32px; border-radius: 8px; border: 1px solid var(--linea); background: var(--carbon-3); font-size: 15px; line-height: 1; }
+.vacio { text-align: center; color: var(--hueso-3); padding: 40px 16px; border: 1px dashed var(--linea); border-radius: 14px; }
+.vacio b { display: block; color: var(--hueso); font-size: 16px; margin-bottom: 4px; }
+
+.pie { position: fixed; z-index: 5; left: 0; right: 0; bottom: 0; background: rgba(17,19,21,.96); border-top: 1px solid var(--linea); backdrop-filter: blur(8px);
+  padding: 12px max(16px, env(safe-area-inset-right, 0px)) calc(12px + env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px)); }
+.pie__in { max-width: 820px; margin: 0 auto; display: flex; gap: 10px; align-items: center; }
+.pie__txt { flex: 1; min-width: 0; font-size: 14px; color: var(--hueso-2); }
+.pie__txt b { color: var(--amarillo); }
+
+/* Login */
+.login { max-width: 520px; margin: 40px auto 0; }
+.login h1 { font-family: var(--display); font-weight: 900; font-style: italic; font-stretch: 115%; font-variation-settings: "wdth" 115; text-transform: uppercase; font-size: 26px; margin: 0 0 8px; }
+.login ol { padding-left: 20px; color: var(--hueso-2); display: flex; flex-direction: column; gap: 6px; }
+.login ol b { color: var(--hueso); }
+.login a { color: var(--rojo); }
+
+/* Editor y diálogos */
+dialog { border: 0; padding: 0; background: var(--carbon-2); color: var(--hueso); width: min(640px, 100%); max-width: 100%; max-height: 100dvh; border-radius: 18px; }
+dialog::backdrop { background: rgba(0,0,0,.65); }
+@media (max-width: 680px) { dialog.completo { width: 100%; height: 100dvh; max-height: 100dvh; margin: 0; border-radius: 0; } }
+.hoja { display: flex; flex-direction: column; max-height: 100dvh; height: 100%; }
+dialog:not(.completo) .hoja { max-height: 90dvh; }
+.hoja__cab { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: calc(14px + env(safe-area-inset-top, 0px)) 18px 12px; border-bottom: 1px solid var(--linea); }
+.hoja__cab h2 { margin: 0; font-family: var(--display); font-weight: 900; font-style: italic; font-stretch: 115%; font-variation-settings: "wdth" 115; text-transform: uppercase; font-size: 18px; }
+.x { background: none; border: 0; font-size: 28px; line-height: 1; color: var(--hueso-3); padding: 0 6px; }
+.hoja__cuerpo { padding: 16px 18px; overflow-y: auto; display: flex; flex-direction: column; gap: 14px; flex: 1; }
+.hoja__pie { padding: 12px 18px calc(12px + env(safe-area-inset-bottom, 0px)); border-top: 1px solid var(--linea); display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+.campo { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
+.campo > label, .lbl { font-size: 11.5px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: var(--hueso-3); }
+.campo input, .campo select, .campo textarea { background: var(--carbon); border: 1px solid var(--linea); border-radius: 9px; padding: 11px 12px; width: 100%; min-width: 0; }
+.campo small { color: var(--hueso-3); font-size: 12.5px; }
+.dos { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.seg { display: flex; gap: 6px; }
+.seg button { flex: 1; background: var(--carbon); border: 1px solid var(--linea); border-radius: 9px; padding: 10px 8px; font-weight: 800; font-size: 14px; color: var(--hueso-2); }
+.seg button[aria-pressed="true"] { border-color: var(--rojo); background: var(--rojo-suave); color: var(--hueso); }
+.interruptores { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.inter { display: flex; gap: 10px; align-items: flex-start; background: var(--carbon); border: 1px solid var(--linea); border-radius: 10px; padding: 10px 12px; cursor: pointer; }
+.inter input { width: 18px; height: 18px; margin: 2px 0 0; accent-color: var(--rojo); flex: none; }
+.inter span { font-weight: 700; font-size: 14px; }
+.inter small { display: block; font-weight: 500; color: var(--hueso-3); font-size: 12px; }
+.tallas { display: flex; gap: 6px; flex-wrap: wrap; }
+.tallas button { min-width: 46px; background: var(--carbon); border: 1px solid var(--linea); border-radius: 8px; padding: 8px 10px; font-weight: 800; font-size: 13.5px; color: var(--hueso-3); }
+.tallas button[aria-pressed="true"] { background: var(--hueso); color: var(--carbon); border-color: var(--hueso); }
+.color { background: var(--carbon-3); border-radius: 14px; padding: 12px; display: flex; flex-direction: column; gap: 10px; }
+.color__cab { display: grid; grid-template-columns: minmax(0, 1fr) 46px auto; gap: 8px; align-items: end; }
+.color__cab input[type="color"] { width: 46px; height: 44px; padding: 2px; border-radius: 9px; border: 1px solid var(--linea); background: var(--carbon); }
+.fotos { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; }
+.foto { flex: none; width: 96px; display: flex; flex-direction: column; gap: 4px; }
+.foto img { width: 96px; height: 108px; object-fit: cover; border-radius: 8px; background: var(--carbon); display: block; }
+.foto.nueva img { outline: 2px solid var(--amarillo); }
+.foto__acc { display: flex; gap: 2px; }
+.foto__acc button { flex: 1; height: 28px; border: 0; border-radius: 6px; background: var(--carbon-4); font-size: 13px; }
+.foto__acc button[data-act="foto-del"] { color: var(--rojo); }
+.foto i { font-size: 10px; font-style: normal; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--hueso-3); text-align: center; }
+.subir { position: relative; flex: none; width: 96px; height: 108px; border: 1.5px dashed var(--hueso-3); border-radius: 8px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; font-size: 12.5px; font-weight: 700; color: var(--hueso-2); cursor: pointer; text-align: center; }
+.subir b { font-size: 24px; line-height: 1; }
+.subir input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+.mini { font-size: 12.5px; color: var(--hueso-3); background: none; border: 0; padding: 0; text-decoration: underline; text-align: left; }
+
+/* Recortador */
+.recorte { display: flex; flex-direction: column; gap: 12px; align-items: center; }
+.recorte canvas { width: min(100%, 340px); aspect-ratio: 720 / 812; border-radius: 10px; touch-action: none; cursor: grab; background: var(--carbon); }
+.recorte input[type="range"] { width: min(100%, 340px); accent-color: var(--rojo); }
+.recorte p { margin: 0; font-size: 13px; color: var(--hueso-3); text-align: center; }
+.progreso { font-size: 13px; color: var(--hueso-3); }
+.toast { position: fixed; z-index: 30; left: 50%; bottom: calc(90px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); background: var(--hueso); color: var(--carbon); padding: 10px 16px; border-radius: 10px; font-weight: 700; font-size: 14px; max-width: calc(100% - 32px); }
+@media (max-width: 420px) { .interruptores { grid-template-columns: 1fr; } .fila { grid-template-columns: 56px minmax(0, 1fr) auto; } .fila__foto { width: 56px; height: 64px; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="marca"><b>Onyx <i>Fit</i></b><span>Panel del catálogo</span> <span class="prueba" id="prueba" hidden>Modo prueba</span></div>
+    <div class="top__acc">
+      <a class="btn btn--chico btn--linea" href="../" target="_blank" rel="noopener">Ver página ↗</a>
+      <button class="btn btn--chico btn--linea" id="salir" hidden>Salir</button>
+    </div>
+  </header>
+
+  <!-- Entrar -->
+  <section class="login" id="login" hidden>
+    <h1>Entrar al panel</h1>
+    <p>Para que el panel pueda cambiar tu página necesita una <b>llave de GitHub</b>. Se crea una sola vez y se queda guardada en este dispositivo.</p>
+    <ol>
+      <li>Abre <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">github.com/settings/personal-access-tokens/new</a> con tu cuenta <b>cmorox</b>.</li>
+      <li>En <b>Token name</b> pon «Panel ONYX FIT» y elige cuánto dura (por ejemplo, 1 año).</li>
+      <li>En <b>Repository access</b> elige <b>Only select repositories</b> y selecciona <b>onyxfit</b>.</li>
+      <li>En <b>Permissions → Repository permissions</b> busca <b>Contents</b> y ponlo en <b>Read and write</b>.</li>
+      <li>Toca <b>Generate token</b>, cópialo y pégalo aquí abajo.</li>
+    </ol>
+    <div class="campo" style="margin-top:14px"><label for="llave">Llave de GitHub</label><input id="llave" type="password" autocomplete="off" placeholder="github_pat_…"></div>
+    <p class="progreso" id="login-msg"></p>
+    <button class="btn btn--rojo" id="entrar">Entrar</button>
+    <p class="progreso" style="margin-top:16px">Úsalo solo en tu celular o tu compu. Quien tenga esta llave puede cambiar tu página.</p>
+  </section>
+
+  <!-- Catálogo -->
+  <section id="app" hidden>
+    <div id="avisos"></div>
+    <nav class="tabs" role="tablist">
+      <button class="tab" role="tab" data-vista="tienda">Tienda<small id="n-tienda"></small></button>
+      <button class="tab" role="tab" data-vista="g5">G5 · Remate<small id="n-g5"></small></button>
+    </nav>
+    <div class="barra">
+      <input class="buscar" id="buscar" type="search" placeholder="Buscar prenda" autocomplete="off">
+      <button class="btn btn--rojo" id="nueva">+ Prenda</button>
+    </div>
+    <p class="ayuda-g5" id="ayuda-g5" hidden>Las prendas de G5 salen en su propia sección de remate, debajo de la tienda. Si no hay ninguna, la sección no aparece.</p>
+    <div class="lista" id="lista"><div class="vacio"><b>Cargando catálogo…</b></div></div>
+  </section>
+</div>
+
+<div class="pie" id="pie" hidden><div class="pie__in">
+  <span class="pie__txt" id="pie-txt"></span>
+  <button class="btn btn--linea" id="descartar">Descartar</button>
+  <button class="btn btn--rojo" id="publicar">Publicar</button>
+</div></div>
+
+<dialog class="completo" id="editor"><form class="hoja" method="dialog" id="ed-form">
+  <div class="hoja__cab"><h2 id="ed-titulo">Prenda</h2><button type="button" class="x" data-cerrar aria-label="Cerrar">×</button></div>
+  <div class="hoja__cuerpo" id="ed"></div>
+  <div class="hoja__pie">
+    <button type="button" class="btn btn--peligro" id="ed-borrar" style="margin-right:auto">Borrar</button>
+    <button type="button" class="btn btn--linea" id="ed-duplicar">Duplicar</button>
+    <button type="button" class="btn btn--rojo" id="ed-listo">Listo</button>
+  </div>
+</form></dialog>
+
+<dialog id="recortador"><div class="hoja">
+  <div class="hoja__cab"><h2>Encuadrar foto <span id="rc-n" class="progreso"></span></h2><button type="button" class="x" id="rc-x" aria-label="Cancelar">×</button></div>
+  <div class="hoja__cuerpo recorte">
+    <canvas id="rc-canvas" width="720" height="812"></canvas>
+    <input type="range" id="rc-zoom" min="0" max="1000" value="0" aria-label="Acercar o alejar">
+    <p>Arrastra para mover. Desliza la barra para acercar o alejar. Si la alejas, el espacio vacío queda en color carbón.</p>
+  </div>
+  <div class="hoja__pie"><button type="button" class="btn btn--linea" id="rc-saltar">Saltar esta</button><button type="button" class="btn btn--rojo" id="rc-usar">Usar foto</button></div>
+</div></dialog>
+
+<dialog id="msg"><div class="hoja">
+  <div class="hoja__cab"><h2 id="msg-t"></h2><button type="button" class="x" data-cerrar-msg aria-label="Cerrar">×</button></div>
+  <div class="hoja__cuerpo" id="msg-c"></div>
+  <div class="hoja__pie" id="msg-p"></div>
+</div></dialog>
+
+<div class="toast" id="toast" hidden></div>
+
+<script>
+(function () {
+"use strict";
+var REPO = "cmorox/onyxfit", RAMA = "main";
+var AUTOR = { name: "cmorox", email: "119966112+cmorox@users.noreply.github.com" };
+var API = "https://api.github.com/repos/" + REPO;
+var PRUEBA = /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname) || location.protocol === "file:";
+var K_LLAVE = "onyx-panel-llave", K_BORRADOR = "onyx-panel-borrador";
+var TALLAS_STD = ["S", "M", "L", "XL", "XXL"];
+var ORDEN_TALLAS = ["XS", "S", "M", "L", "XL", "XXL", "2XL", "3XL"];
+var CATEGORIAS = [["compresion", "Compresión"], ["hoodies", "Hoodies y zip-ups"], ["baggy", "Baggy y sweats"], ["shorts", "Shorts"], ["playeras", "Playeras"]];
+
+function $(s, el) { return (el || document).querySelector(s); }
+function $$(s, el) { return Array.prototype.slice.call((el || document).querySelectorAll(s)); }
+function esc(v) { return String(v == null ? "" : v).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+function dinero(n) { return "$" + Number(n).toLocaleString("es-MX"); }
+function copia(o) { return JSON.parse(JSON.stringify(o)); }
+function slug(t) { return String(t || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 50); }
+function norm(t) { return String(t || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, ""); }
+function numero(v) { var s = String(v == null ? "" : v).replace(/[^\d.]/g, ""); return s === "" ? null : Math.round(Number(s)); }
+
+var S = {
+  llave: null, productos: [], original: "[]", textoOriginal: "", cabecera: "", head: null,
+  subidas: {}, // ref de la foto -> { path, blob, url }
+  vista: "tienda", ed: null
+};
+
+/* ---------- avisos ---------- */
+var toastT;
+function toast(t) { var el = $("#toast"); el.textContent = t; el.hidden = false; clearTimeout(toastT); toastT = setTimeout(function () { el.hidden = true; }, 2800); }
+function mensaje(titulo, html, botones) {
+  $("#msg-t").textContent = titulo; $("#msg-c").innerHTML = html;
+  $("#msg-p").innerHTML = "";
+  (botones || [{ t: "Entendido", rojo: true }]).forEach(function (b) {
+    var el = document.createElement("button"); el.type = "button"; el.className = "btn " + (b.rojo ? "btn--rojo" : b.peligro ? "btn--peligro" : "btn--linea"); el.textContent = b.t;
+    el.addEventListener("click", function () { $("#msg").close(); if (b.fn) b.fn(); });
+    $("#msg-p").appendChild(el);
+  });
+  if (!$("#msg").open) $("#msg").showModal();
+}
+$("#msg").addEventListener("click", function (e) { if (e.target === $("#msg") || e.target.closest("[data-cerrar-msg]")) $("#msg").close(); });
+
+/* ---------- GitHub ---------- */
+function gh(ruta, op) {
+  op = op || {};
+  var h = { Accept: op.raw ? "application/vnd.github.raw+json" : "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28", Authorization: "Bearer " + S.llave };
+  if (op.body) h["Content-Type"] = "application/json";
+  return fetch(API + ruta, { method: op.method || "GET", headers: h, body: op.body ? JSON.stringify(op.body) : undefined, cache: "no-store" })
+    .then(function (r) {
+      if (!r.ok) return r.text().then(function (t) { var e = new Error(t); e.status = r.status; throw e; });
+      return op.raw ? r.text() : r.json();
+    });
+}
+function leerArchivo(path, ref) { return gh("/contents/" + path + "?ref=" + encodeURIComponent(ref || RAMA), { raw: true }); }
+function errorGH(e) {
+  if (e && e.status === 401) return "La llave no sirve o ya expiró. Toca «Salir» y vuelve a entrar con una nueva.";
+  if (e && (e.status === 403 || e.status === 404)) return "La llave no tiene permiso para cambiar la página. Revisa que tenga el repositorio onyxfit y «Contents: Read and write».";
+  if (e && e.conflicto) return "Alguien cambió el catálogo mientras editabas (por ejemplo, desde otro dispositivo). Tus cambios siguen aquí: descarta, recarga y vuelve a hacerlos.";
+  if (e && (e.status === 409 || e.status === 422)) return "La página cambió mientras publicabas. Inténtalo de nuevo.";
+  return "No se pudo conectar con GitHub. Revisa tu internet e inténtalo otra vez.";
+}
+
+/* ---------- leer y escribir productos.js ---------- */
+function interpretar(texto) {
+  var w = {};
+  new Function("window", texto)(w); // productos.js es tu propio archivo del sitio
+  if (!Array.isArray(w.ONYX_PRODUCTOS)) throw new Error("productos.js no trae el catálogo");
+  return w.ONYX_PRODUCTOS;
+}
+var CABECERA = "/*\n" +
+"  CATÁLOGO ONYX FIT\n" +
+"  -----------------\n" +
+"  Se edita desde el panel (onyxfitmx.com/admin) o a mano. Si lo editas a mano, respeta el formato.\n\n" +
+"  - precio: número sin signo ni comas (1200). null = «Consultar».\n" +
+"  - precioAntes: opcional; precio anterior que sale tachado (remate).\n" +
+"  - categoria: \"compresion\", \"hoodies\", \"baggy\", \"shorts\" o \"playeras\".\n" +
+"  - g5: true = va en la sección G5 (remate) en lugar de la tienda.\n" +
+"  - colores: cada color con nombre, tono (bolita) y fotos (nombres en img/productos/; sin extensión = .webp).\n" +
+"  - original: true SOLO si la prenda está confirmada como original.\n" +
+"  - agotado: true = visible con la etiqueta «Agotado».\n" +
+"  - oculto: true = no sale en la página, pero se queda guardada.\n" +
+"  - sobrePedido: true = no está en existencia; entrega en 2 a 3 semanas.\n" +
+"  - enExistencia: [\"S\"] = en una prenda sobre pedido, las tallas que SÍ hay.\n" +
+"  - tallas: opcional; si no se pone se muestran S, M, L, XL y XXL. También puede ir dentro de un color.\n" +
+"*/\n";
+var ORDEN_CAMPOS = ["id", "marca", "nombre", "precio", "precioAntes", "categoria", "g5", "original", "agotado", "oculto", "sobrePedido", "enExistencia", "tallas"];
+function limpiar(p) {
+  var o = {};
+  ORDEN_CAMPOS.forEach(function (k) {
+    var v = p[k];
+    if (k === "precio") { o.precio = v == null || v === "" ? null : Number(v); return; }
+    if (v === undefined || v === null || v === false || v === "" || (Array.isArray(v) && !v.length)) return;
+    o[k] = v;
+  });
+  Object.keys(p).forEach(function (k) { if (k !== "colores" && !(k in o) && ORDEN_CAMPOS.indexOf(k) < 0 && p[k] !== undefined) o[k] = p[k]; });
+  o.colores = (p.colores || []).map(function (c) {
+    var r = { nombre: c.nombre, tono: c.tono || "#222222" };
+    if (c.tallas && c.tallas.length) r.tallas = c.tallas;
+    r.fotos = c.fotos || [];
+    Object.keys(c).forEach(function (k) { if (!(k in r) && c[k] !== undefined) r[k] = c[k]; });
+    return r;
+  });
+  return o;
+}
+function serializar(lista) {
+  return CABECERA + "window.ONYX_PRODUCTOS = " + JSON.stringify(lista.map(limpiar), null, 2) + ";\n";
+}
+function listaActual() { return JSON.stringify(S.productos.map(limpiar)); }
+
+/* ---------- cambios pendientes ---------- */
+function cambios() {
+  var antes = JSON.parse(S.original), ahora = S.productos.map(limpiar);
+  var mapa = {}; antes.forEach(function (p) { mapa[p.id] = JSON.stringify(p); });
+  var ids = {}, lista = [];
+  ahora.forEach(function (p) {
+    ids[p.id] = 1;
+    if (!(p.id in mapa)) lista.push({ id: p.id, t: "nueva" });
+    else if (mapa[p.id] !== JSON.stringify(p)) lista.push({ id: p.id, t: "editada" });
+  });
+  antes.forEach(function (p) { if (!ids[p.id]) lista.push({ id: p.id, t: "borrada", nombre: p.nombre }); });
+  if (!lista.length && JSON.stringify(ahora) !== S.original) lista.push({ t: "orden" });
+  return lista;
+}
+var guardarT;
+function huboCambio() {
+  pintar();
+  clearTimeout(guardarT);
+  guardarT = setTimeout(guardarBorrador, 600);
+}
+function guardarBorrador() {
+  var hay = cambios().length;
+  try {
+    if (!hay) { localStorage.removeItem(K_BORRADOR); return; }
+    var subs = Object.keys(S.subidas).map(function (ref) { var s = S.subidas[ref]; return { ref: ref, path: s.path, data: s.data }; });
+    localStorage.setItem(K_BORRADOR, JSON.stringify({ base: S.original, productos: S.productos, subidas: subs, fecha: Date.now() }));
+  } catch (e) { toast("No se pudo guardar el borrador en este dispositivo. Publica pronto."); }
+}
+
+/* ---------- pintar lista ---------- */
+function rutaFoto(f) {
+  if (S.subidas[f]) return S.subidas[f].url;
+  return "../img/productos/" + f + (/\.(webp|jpe?g|png)$/i.test(f) ? "" : ".webp");
+}
+function pintar() {
+  var enG5 = S.productos.filter(function (p) { return p.g5; }).length;
+  $("#n-tienda").textContent = S.productos.length - enG5;
+  $("#n-g5").textContent = enG5;
+  $$(".tab").forEach(function (t) { t.setAttribute("aria-selected", String(t.dataset.vista === S.vista)); });
+  $("#ayuda-g5").hidden = S.vista !== "g5";
+
+  var lista = cambios(), editadas = {};
+  lista.forEach(function (c) { if (c.id) editadas[c.id] = 1; });
+  var q = norm($("#buscar").value);
+  var filas = [];
+  S.productos.forEach(function (p, i) {
+    if (!!p.g5 !== (S.vista === "g5")) return;
+    if (q && norm(p.marca + " " + p.nombre + " " + (p.colores || []).map(function (c) { return c.nombre; }).join(" ")).indexOf(q) < 0) return;
+    filas.push([p, i]);
+  });
+  var el = $("#lista");
+  if (!filas.length) {
+    el.innerHTML = q ? '<div class="vacio"><b>No encontré esa prenda</b>Prueba con otra palabra.</div>'
+      : S.vista === "g5" ? '<div class="vacio"><b>No hay prendas en G5</b>Toca «+ Prenda» para agregar una al remate, o abre una prenda de la tienda y cámbiala a «G5 · Remate».</div>'
+      : '<div class="vacio"><b>La tienda está vacía</b>Toca «+ Prenda» para agregar la primera.</div>';
+  } else {
+    el.innerHTML = filas.map(function (f, k) {
+      var p = f[0], i = f[1], c0 = (p.colores || [])[0], foto = c0 && c0.fotos && c0.fotos[0];
+      var chips = [];
+      if (p.oculto) chips.push('<span class="chip chip--amarillo">Oculta</span>');
+      if (p.agotado) chips.push('<span class="chip chip--hueso">Agotado</span>');
+      if (p.sobrePedido) chips.push('<span class="chip">Sobre pedido</span>');
+      if ((p.colores || []).length > 1) chips.push('<span class="chip">' + p.colores.length + " colores</span>");
+      if (editadas[p.id]) chips.push('<span class="chip chip--amarillo">Sin publicar</span>');
+      var precio = p.precio != null ? (p.precioAntes && p.precioAntes > p.precio ? "<s>" + dinero(p.precioAntes) + "</s>" : "") + dinero(p.precio) : "Consultar";
+      return '<div class="fila' + (editadas[p.id] ? " cambio" : "") + '" data-i="' + i + '">' +
+        (foto ? '<img class="fila__foto" src="' + esc(rutaFoto(foto)) + '" alt="" loading="lazy">' : '<span class="fila__foto"></span>') +
+        '<button type="button" class="fila__info" data-act="abrir"><small>' + esc(p.marca) + "</small><b>" + esc(p.nombre) + '</b><span class="fila__precio">' + precio + '</span><span class="chips">' + chips.join("") + "</span></button>" +
+        '<div class="mover"><button type="button" data-act="subir" aria-label="Subir"' + (k === 0 ? " disabled" : "") + '>↑</button><button type="button" data-act="bajar" aria-label="Bajar"' + (k === filas.length - 1 ? " disabled" : "") + ">↓</button></div></div>";
+    }).join("");
+  }
+
+  var n = lista.length;
+  $("#pie").hidden = !n;
+  $("#pie-txt").innerHTML = n ? "<b>" + n + (n === 1 ? " cambio" : " cambios") + "</b> sin publicar" : "";
+}
+
+$$(".tab").forEach(function (t) { t.addEventListener("click", function () { S.vista = t.dataset.vista; pintar(); }); });
+$("#buscar").addEventListener("input", pintar);
+$("#lista").addEventListener("click", function (e) {
+  var b = e.target.closest("[data-act]"); if (!b) return;
+  var i = Number(b.closest(".fila").dataset.i);
+  if (b.dataset.act === "abrir") return abrirEditor(i);
+  // mover dentro de la misma sección
+  var g5 = !!S.productos[i].g5, paso = b.dataset.act === "subir" ? -1 : 1, j = i + paso;
+  while (j >= 0 && j < S.productos.length && !!S.productos[j].g5 !== g5) j += paso;
+  if (j < 0 || j >= S.productos.length) return;
+  var t = S.productos[i]; S.productos[i] = S.productos[j]; S.productos[j] = t;
+  huboCambio();
+});
+$("#nueva").addEventListener("click", function () { abrirEditor(-1); });
+
+/* ---------- editor ---------- */
+var dlgEd = $("#editor"), ed = $("#ed");
+function abrirEditor(i) {
+  var marcas = S.productos.map(function (p) { return p.marca; });
+  S.ed = { i: i, p: i >= 0 ? copia(S.productos[i]) : {
+    id: "", marca: marcas[0] || "YoungLA", nombre: "", precio: null, categoria: "compresion", g5: S.vista === "g5",
+    colores: [{ nombre: "", tono: "#1c1c1c", fotos: [] }] } };
+  $("#ed-titulo").textContent = i >= 0 ? "Editar prenda" : "Nueva prenda";
+  $("#ed-borrar").hidden = i < 0; $("#ed-duplicar").hidden = i < 0;
+  pintarEditor(true);
+  dlgEd.showModal();
+}
+function tallasDe(p) { return p.tallas && p.tallas.length ? p.tallas : TALLAS_STD; }
+function ordenar(ts) { return ts.slice().sort(function (a, b) { return ORDEN_TALLAS.indexOf(a) - ORDEN_TALLAS.indexOf(b); }); }
+function chipsTallas(lista, activas, atributo, extra) {
+  var todas = ORDEN_TALLAS.slice(); activas.forEach(function (t) { if (todas.indexOf(t) < 0) todas.push(t); });
+  return '<div class="tallas">' + (lista || todas).map(function (t) {
+    return '<button type="button" ' + atributo + '="' + esc(t) + '"' + (extra || "") + ' aria-pressed="' + (activas.indexOf(t) >= 0) + '">' + esc(t) + "</button>";
+  }).join("") + "</div>";
+}
+function pintarEditor(arriba) {
+  var p = S.ed.p, sc = ed.scrollTop;
+  var marcas = []; S.productos.forEach(function (x) { if (marcas.indexOf(x.marca) < 0) marcas.push(x.marca); });
+  ed.innerHTML =
+    '<div class="campo"><span class="lbl">Sección</span><div class="seg"><button type="button" data-seccion="tienda" aria-pressed="' + !p.g5 + '">Tienda</button><button type="button" data-seccion="g5" aria-pressed="' + !!p.g5 + '">G5 · Remate</button></div></div>' +
+    '<div class="dos"><div class="campo"><label for="e-marca">Marca</label><input id="e-marca" data-campo="marca" list="dl-marcas" value="' + esc(p.marca) + '"><datalist id="dl-marcas">' + marcas.map(function (m) { return '<option value="' + esc(m) + '">'; }).join("") + "</datalist></div>" +
+    '<div class="campo"><label for="e-cat">Categoría</label><select id="e-cat" data-campo="categoria">' + CATEGORIAS.map(function (c) { return '<option value="' + c[0] + '"' + (c[0] === p.categoria ? " selected" : "") + ">" + c[1] + "</option>"; }).join("") + "</select></div></div>" +
+    '<div class="campo"><label for="e-nombre">Nombre</label><input id="e-nombre" data-campo="nombre" value="' + esc(p.nombre) + '" placeholder="Ej. Batman Compression"></div>' +
+    '<div class="dos"><div class="campo"><label for="e-precio">Precio</label><input id="e-precio" data-campo="precio" data-num inputmode="numeric" value="' + (p.precio != null ? esc(p.precio) : "") + '" placeholder="Vacío = Consultar"></div>' +
+    '<div class="campo"><label for="e-antes">Precio antes</label><input id="e-antes" data-campo="precioAntes" data-num inputmode="numeric" value="' + (p.precioAntes != null ? esc(p.precioAntes) : "") + '" placeholder="Opcional"><small>Sale tachado junto al precio.</small></div></div>' +
+    '<div class="interruptores">' +
+      inter("agotado", "Agotado", "Se ve con la etiqueta «Agotado».") +
+      inter("oculto", "Ocultar", "No sale en la página, pero se queda guardada.") +
+      inter("sobrePedido", "Sobre pedido", "No la tienes; llega en 2 a 3 semanas.") +
+      inter("original", "Original", "Dice «Prenda original» en la ficha.") +
+    "</div>" +
+    '<div class="campo"><span class="lbl">Tallas que se pueden elegir</span>' + chipsTallas(null, tallasDe(p), "data-talla") + "</div>" +
+    (p.sobrePedido ? '<div class="campo"><span class="lbl">Tallas que sí tienes en existencia</span>' + chipsTallas(tallasDe(p), p.enExistencia || [], "data-exist") + "<small>Salen marcadas en la ficha; las demás se piden.</small></div>" : "") +
+    '<div class="campo"><span class="lbl">Colores y fotos</span><small>Cada color sale como una tarjeta aparte en la página. La primera foto es la principal y la segunda aparece al pasar el dedo o el mouse.</small></div>' +
+    p.colores.map(function (c, ci) {
+      return '<div class="color" data-ci="' + ci + '">' +
+        '<div class="color__cab"><div class="campo"><label for="c-n' + ci + '">Color</label><input id="c-n' + ci + '" data-ccampo="nombre" value="' + esc(c.nombre) + '" placeholder="Ej. Negro"></div>' +
+        '<input type="color" data-ccampo="tono" value="' + esc(/^#[0-9a-f]{6}$/i.test(c.tono || "") ? c.tono : "#222222") + '" aria-label="Tono de la bolita de color">' +
+        (p.colores.length > 1 ? '<button type="button" class="btn btn--chico btn--peligro" data-act="color-del">Quitar</button>' : "<span></span>") + "</div>" +
+        '<div class="fotos">' + (c.fotos || []).map(function (f, fi) {
+          return '<div class="foto' + (S.subidas[f] ? " nueva" : "") + '"><img src="' + esc(rutaFoto(f)) + '" alt="Foto ' + (fi + 1) + '"><i>' + (fi === 0 ? "Principal" : "Foto " + (fi + 1)) + "</i>" +
+            '<div class="foto__acc"><button type="button" data-act="foto-izq" data-fi="' + fi + '" aria-label="Mover a la izquierda"' + (fi === 0 ? " disabled" : "") + '>◀</button><button type="button" data-act="foto-der" data-fi="' + fi + '" aria-label="Mover a la derecha"' + (fi === c.fotos.length - 1 ? " disabled" : "") + '>▶</button><button type="button" data-act="foto-del" data-fi="' + fi + '" aria-label="Quitar foto">✕</button></div></div>';
+        }).join("") +
+        '<label class="subir"><b>+</b>Agregar fotos<input type="file" accept="image/*" multiple data-subir></label></div>' +
+        (c.tallas ? '<div class="campo"><span class="lbl">Tallas solo de este color</span>' + chipsTallas(null, c.tallas, "data-ctalla") + '<button type="button" class="mini" data-act="ctallas-off">Usar las mismas tallas que la prenda</button></div>'
+          : '<button type="button" class="mini" data-act="ctallas-on">Este color tiene tallas distintas</button>') +
+        "</div>";
+    }).join("") +
+    '<button type="button" class="btn" data-act="color-add" style="align-self:flex-start">+ Agregar otro color</button>';
+  ed.scrollTop = arriba ? 0 : sc;
+}
+function inter(k, t, d) {
+  return '<label class="inter"><input type="checkbox" data-check="' + k + '"' + (S.ed.p[k] ? " checked" : "") + "><span>" + t + "<small>" + d + "</small></span></label>";
+}
+function alternar(lista, t) { var i = lista.indexOf(t); if (i >= 0) lista.splice(i, 1); else lista.push(t); return ordenar(lista); }
+
+ed.addEventListener("input", function (e) {
+  var p = S.ed.p, el = e.target;
+  if (el.dataset.campo) p[el.dataset.campo] = el.hasAttribute("data-num") ? numero(el.value) : el.value;
+  if (el.dataset.ccampo) p.colores[Number(el.closest(".color").dataset.ci)][el.dataset.ccampo] = el.value;
+});
+ed.addEventListener("change", function (e) {
+  var el = e.target, p = S.ed.p;
+  if (el.dataset.check) { p[el.dataset.check] = el.checked; if (el.dataset.check === "sobrePedido") pintarEditor(); }
+  if (el.dataset.campo === "categoria") p.categoria = el.value;
+  if (el.hasAttribute("data-subir")) {
+    var ci = Number(el.closest(".color").dataset.ci), archivos = Array.prototype.slice.call(el.files || []);
+    el.value = "";
+    if (archivos.length) agregarFotos(ci, archivos);
+  }
+});
+ed.addEventListener("click", function (e) {
+  var b = e.target.closest("button"); if (!b) return;
+  var p = S.ed.p, caja = b.closest(".color"), ci = caja ? Number(caja.dataset.ci) : -1, c = ci >= 0 ? p.colores[ci] : null;
+  if (b.dataset.seccion) { p.g5 = b.dataset.seccion === "g5"; return pintarEditor(); }
+  if (b.dataset.talla) { var ts = alternar(tallasDe(p).slice(), b.dataset.talla); if (!ts.length) return toast("Deja al menos una talla"); p.tallas = ts.join() === TALLAS_STD.join() ? undefined : ts;
+    if (p.enExistencia) p.enExistencia = p.enExistencia.filter(function (t) { return ts.indexOf(t) >= 0; }); return pintarEditor(); }
+  if (b.dataset.exist) { p.enExistencia = alternar((p.enExistencia || []).slice(), b.dataset.exist); return pintarEditor(); }
+  if (b.dataset.ctalla) { var ct = alternar(c.tallas.slice(), b.dataset.ctalla); if (!ct.length) return toast("Deja al menos una talla"); c.tallas = ct; return pintarEditor(); }
+  var act = b.dataset.act, fi = Number(b.dataset.fi);
+  if (act === "color-add") { p.colores.push({ nombre: "", tono: "#1c1c1c", fotos: [] }); pintarEditor(); ed.scrollTop = ed.scrollHeight; return; }
+  if (act === "color-del") { p.colores.splice(ci, 1); return pintarEditor(); }
+  if (act === "foto-izq" || act === "foto-der") { var j = fi + (act === "foto-izq" ? -1 : 1); var t = c.fotos[fi]; c.fotos[fi] = c.fotos[j]; c.fotos[j] = t; return pintarEditor(); }
+  if (act === "foto-del") { c.fotos.splice(fi, 1); return pintarEditor(); }
+  if (act === "ctallas-on") { c.tallas = tallasDe(p).slice(); return pintarEditor(); }
+  if (act === "ctallas-off") { delete c.tallas; return pintarEditor(); }
+});
+dlgEd.addEventListener("click", function (e) { if (e.target.closest("[data-cerrar]")) cerrarEditor(); });
+dlgEd.addEventListener("cancel", function (e) { e.preventDefault(); cerrarEditor(); });
+$("#ed-form").addEventListener("submit", function (e) { e.preventDefault(); });
+function cerrarEditor() {
+  var antes = S.ed.i >= 0 ? JSON.stringify(limpiar(S.productos[S.ed.i])) : null;
+  var ahora = JSON.stringify(limpiar(S.ed.p));
+  var nueva = S.ed.i < 0 && (S.ed.p.nombre || S.ed.p.colores.some(function (c) { return c.fotos.length; }));
+  if ((antes !== null && antes !== ahora) || nueva) {
+    return mensaje("¿Salir sin guardar?", "<p style='margin:0'>Los cambios de esta prenda se van a perder.</p>",
+      [{ t: "Seguir editando" }, { t: "Salir sin guardar", peligro: true, fn: function () { dlgEd.close(); } }]);
+  }
+  dlgEd.close();
+}
+function idUnico(base, excepto) {
+  var id = base || "prenda", n = 2;
+  while (S.productos.some(function (p, i) { return p.id === id && i !== excepto; })) id = base + "-" + n++;
+  return id;
+}
+$("#ed-listo").addEventListener("click", function () {
+  var p = S.ed.p;
+  p.marca = (p.marca || "").trim(); p.nombre = (p.nombre || "").trim();
+  if (!p.nombre) return toast("Ponle nombre a la prenda");
+  if (!p.marca) return toast("Pon la marca");
+  for (var k = 0; k < p.colores.length; k++) {
+    var c = p.colores[k]; c.nombre = (c.nombre || "").trim();
+    if (!c.nombre) return toast("Ponle nombre a cada color");
+    if (!c.fotos.length) return toast("El color «" + c.nombre + "» necesita al menos una foto");
+  }
+  if (p.precioAntes != null && (p.precio == null || p.precioAntes <= p.precio)) p.precioAntes = null;
+  if (!p.sobrePedido) delete p.enExistencia;
+  if (S.ed.i >= 0) S.productos[S.ed.i] = p;
+  else {
+    p.id = idUnico(slug(p.marca === "YoungLA" ? p.nombre : p.marca + " " + p.nombre), -1);
+    // las nuevas van al inicio de su sección
+    var j = S.productos.findIndex(function (x) { return !!x.g5 === !!p.g5; });
+    S.productos.splice(j < 0 ? S.productos.length : j, 0, p);
+  }
+  if (S.vista !== (p.g5 ? "g5" : "tienda")) { S.vista = p.g5 ? "g5" : "tienda"; }
+  dlgEd.close();
+  huboCambio();
+  toast("Guardada. Toca «Publicar» para subirla a la página.");
+});
+$("#ed-duplicar").addEventListener("click", function () {
+  var p = copia(S.ed.p); p.nombre = p.nombre + " (copia)";
+  S.ed = { i: -1, p: p };
+  $("#ed-titulo").textContent = "Nueva prenda (copia)"; $("#ed-borrar").hidden = true; $("#ed-duplicar").hidden = true;
+  pintarEditor(true); toast("Copia lista: cambia lo que necesites y toca «Listo»");
+});
+$("#ed-borrar").addEventListener("click", function () {
+  var i = S.ed.i, n = S.productos[i].nombre;
+  mensaje("¿Borrar prenda?", "<p style='margin:0'>Se quita «" + esc(n) + "» del catálogo. Si solo quieres que no se vea por un tiempo, mejor usa «Ocultar».</p>",
+    [{ t: "Cancelar" }, { t: "Borrar", peligro: true, fn: function () { S.productos.splice(i, 1); dlgEd.close(); huboCambio(); toast("Prenda borrada (falta publicar)"); } }]);
+});
+
+/* ---------- fotos: encuadre ---------- */
+var rc = { cola: [], ci: 0, img: null, s: 1, min: 1, max: 3, cx: 0, cy: 0, total: 0, hechas: 0 };
+var canvas = $("#rc-canvas"), ctx = canvas.getContext("2d"), W = 720, H = 812;
+function agregarFotos(ci, archivos) {
+  rc.cola = archivos; rc.ci = ci; rc.total = archivos.length; rc.hechas = 0;
+  siguienteFoto();
+}
+function siguienteFoto() {
+  var f = rc.cola.shift();
+  if (!f) { if ($("#recortador").open) $("#recortador").close(); pintarEditor(); return; }
+  rc.hechas++;
+  $("#rc-n").textContent = rc.total > 1 ? "(" + rc.hechas + " de " + rc.total + ")" : "";
+  var url = URL.createObjectURL(f), img = new Image();
+  img.onload = function () {
+    rc.img = img;
+    var cover = Math.max(W / img.naturalWidth, H / img.naturalHeight), contain = Math.min(W / img.naturalWidth, H / img.naturalHeight);
+    rc.min = contain; rc.max = cover * 3; rc.s = cover; rc.cx = img.naturalWidth / 2; rc.cy = img.naturalHeight / 2;
+    $("#rc-zoom").value = String(Math.round(Math.log(rc.s / rc.min) / Math.log(rc.max / rc.min) * 1000));
+    dibujar();
+    if (!$("#recortador").open) $("#recortador").showModal();
+  };
+  img.onerror = function () { toast("Esa foto no se pudo abrir"); siguienteFoto(); };
+  img.src = url;
+}
+function limitar() {
+  var iw = rc.img.naturalWidth, ih = rc.img.naturalHeight, hw = W / 2 / rc.s, hh = H / 2 / rc.s;
+  rc.cx = iw * rc.s >= W ? Math.min(Math.max(rc.cx, hw), iw - hw) : iw / 2;
+  rc.cy = ih * rc.s >= H ? Math.min(Math.max(rc.cy, hh), ih - hh) : ih / 2;
+}
+function dibujar() {
+  limitar();
+  ctx.fillStyle = "#111315"; ctx.fillRect(0, 0, W, H);
+  ctx.imageSmoothingQuality = "high";
+  ctx.drawImage(rc.img, W / 2 - rc.cx * rc.s, H / 2 - rc.cy * rc.s, rc.img.naturalWidth * rc.s, rc.img.naturalHeight * rc.s);
+}
+function zoomA(s) { rc.s = Math.min(Math.max(s, rc.min), rc.max); $("#rc-zoom").value = String(Math.round(Math.log(rc.s / rc.min) / Math.log(rc.max / rc.min) * 1000)); dibujar(); }
+$("#rc-zoom").addEventListener("input", function (e) { rc.s = rc.min * Math.pow(rc.max / rc.min, Number(e.target.value) / 1000); dibujar(); });
+var punteros = {}, distIni = 0, sIni = 1;
+canvas.addEventListener("pointerdown", function (e) { canvas.setPointerCapture(e.pointerId); punteros[e.pointerId] = { x: e.clientX, y: e.clientY };
+  var ks = Object.keys(punteros); if (ks.length === 2) { var a = punteros[ks[0]], b = punteros[ks[1]]; distIni = Math.hypot(a.x - b.x, a.y - b.y); sIni = rc.s; } });
+canvas.addEventListener("pointermove", function (e) {
+  var prev = punteros[e.pointerId]; if (!prev) return;
+  var ks = Object.keys(punteros), f = W / canvas.clientWidth;
+  if (ks.length === 1) { rc.cx -= (e.clientX - prev.x) * f / rc.s; rc.cy -= (e.clientY - prev.y) * f / rc.s; }
+  punteros[e.pointerId] = { x: e.clientX, y: e.clientY };
+  if (ks.length === 2) { var a = punteros[ks[0]], b = punteros[ks[1]]; if (distIni) return zoomA(sIni * Math.hypot(a.x - b.x, a.y - b.y) / distIni); }
+  dibujar();
+});
+function soltar(e) { delete punteros[e.pointerId]; distIni = 0; }
+canvas.addEventListener("pointerup", soltar); canvas.addEventListener("pointercancel", soltar);
+canvas.addEventListener("wheel", function (e) { e.preventDefault(); zoomA(rc.s * (1 - e.deltaY * 0.0015)); }, { passive: false });
+function aBlob(tipo, calidad) { return new Promise(function (r) { canvas.toBlob(r, tipo, calidad); }); }
+$("#rc-usar").addEventListener("click", function () {
+  var btn = this; btn.disabled = true;
+  aBlob("image/webp", 0.86).then(function (b) {
+    if (b && b.type === "image/webp") return [b, ""];
+    return aBlob("image/jpeg", 0.88).then(function (j) { return [j, ".jpg"]; });
+  }).then(function (r) {
+    var blob = r[0], ext = r[1], p = S.ed.p, c = p.colores[rc.ci];
+    var base = slug((p.id || p.marca + " " + p.nombre) + " " + (c.nombre || "color")) || "prenda";
+    var ref = base + "-" + Date.now().toString(36) + ext;
+    var lector = new FileReader();
+    lector.onload = function () {
+      S.subidas[ref] = { path: "img/productos/" + ref + (ext ? "" : ".webp"), blob: blob, url: URL.createObjectURL(blob), data: lector.result };
+      c.fotos.push(ref);
+      btn.disabled = false;
+      siguienteFoto();
+    };
+    lector.readAsDataURL(blob);
+  });
+});
+$("#rc-saltar").addEventListener("click", siguienteFoto);
+$("#rc-x").addEventListener("click", function () { rc.cola = []; $("#recortador").close(); pintarEditor(); });
+$("#recortador").addEventListener("cancel", function (e) { e.preventDefault(); rc.cola = []; $("#recortador").close(); pintarEditor(); });
+
+/* ---------- publicar ---------- */
+$("#descartar").addEventListener("click", function () {
+  mensaje("¿Descartar cambios?", "<p style='margin:0'>Se pierden todos los cambios que no has publicado.</p>",
+    [{ t: "Cancelar" }, { t: "Descartar", peligro: true, fn: function () {
+      S.productos = JSON.parse(S.original); S.subidas = {}; try { localStorage.removeItem(K_BORRADOR); } catch (e) {} pintar(); toast("Cambios descartados"); } }]);
+});
+function aBase64(blob) {
+  return new Promise(function (ok, mal) { var r = new FileReader(); r.onload = function () { ok(String(r.result).split(",")[1]); }; r.onerror = mal; r.readAsDataURL(blob); });
+}
+function usadas() {
+  var refs = {};
+  S.productos.forEach(function (p) { (p.colores || []).forEach(function (c) { (c.fotos || []).forEach(function (f) { if (S.subidas[f]) refs[f] = S.subidas[f]; }); }); });
+  return refs;
+}
+function subirVersion(html) {
+  var v = 0; html.replace(/\?v=(\d+)/g, function (m, n) { v = Math.max(v, Number(n)); });
+  return html.replace(/\?v=\d+/g, "?v=" + (v + 1));
+}
+function resumen(lista) {
+  var n = { nueva: 0, editada: 0, borrada: 0 }; lista.forEach(function (c) { if (n[c.t] != null) n[c.t]++; });
+  var partes = [];
+  if (n.nueva) partes.push(n.nueva + (n.nueva === 1 ? " nueva" : " nuevas"));
+  if (n.editada) partes.push(n.editada + (n.editada === 1 ? " editada" : " editadas"));
+  if (n.borrada) partes.push(n.borrada + (n.borrada === 1 ? " borrada" : " borradas"));
+  return "Panel: " + (partes.join(", ") || "cambia el orden") + " (prendas)";
+}
+$("#publicar").addEventListener("click", function () {
+  var btn = this, lista = cambios(); if (!lista.length) return;
+  var texto = serializar(S.productos), fotos = usadas(), refs = Object.keys(fotos);
+  btn.disabled = true; $("#descartar").disabled = true;
+  var txt = $("#pie-txt");
+  function listo(nuevoHead) {
+    S.head = nuevoHead || S.head; S.textoOriginal = texto; S.original = listaActual(); S.subidas = {};
+    try { localStorage.removeItem(K_BORRADOR); } catch (e) {}
+    btn.disabled = false; $("#descartar").disabled = false; pintar();
+    mensaje(PRUEBA ? "Publicado (prueba)" : "¡Publicado!", PRUEBA
+      ? "<p style='margin:0'>Modo prueba: no se cambió la página real. Se habrían subido productos.js, index.html y " + refs.length + (refs.length === 1 ? " foto." : " fotos.") + "</p>"
+      : "<p style='margin:0'>En 1 a 2 minutos se ve en <a href='https://onyxfitmx.com/' target='_blank' rel='noopener'>onyxfitmx.com</a>. Si en tu celular sigue igual, recarga la página.</p>");
+  }
+  function fallo(e) {
+    btn.disabled = false; $("#descartar").disabled = false; pintar();
+    mensaje("No se publicó", "<p style='margin:0'>" + esc(errorGH(e)) + "</p>");
+  }
+  if (PRUEBA) {
+    window.__ultimaPublicacion = { productos: texto, fotos: refs.map(function (r) { return fotos[r].path; }) };
+    txt.textContent = "Publicando (prueba)…";
+    return setTimeout(function () { listo(null); }, 400);
+  }
+  var head, arbol = [];
+  txt.textContent = "Revisando la página…";
+  gh("/git/ref/heads/" + RAMA).then(function (ref) {
+    head = ref.object.sha;
+    if (head === S.head) return null;
+    return leerArchivo("productos.js", head).then(function (actual) { if (actual !== S.textoOriginal) { var e = new Error("conflicto"); e.conflicto = true; throw e; } });
+  }).then(function () {
+    var k = 0;
+    return refs.reduce(function (cadena, r) {
+      return cadena.then(function () {
+        txt.textContent = "Subiendo fotos " + (++k) + " de " + refs.length + "…";
+        return aBase64(fotos[r].blob).then(function (b64) { return gh("/git/blobs", { method: "POST", body: { content: b64, encoding: "base64" } }); })
+          .then(function (blob) { arbol.push({ path: fotos[r].path, mode: "100644", type: "blob", sha: blob.sha }); });
+      });
+    }, Promise.resolve());
+  }).then(function () {
+    txt.textContent = "Guardando catálogo…";
+    return Promise.all([gh("/git/commits/" + head), leerArchivo("index.html", head)]);
+  }).then(function (r) {
+    arbol.push({ path: "productos.js", mode: "100644", type: "blob", content: texto });
+    arbol.push({ path: "index.html", mode: "100644", type: "blob", content: subirVersion(r[1]) });
+    return gh("/git/trees", { method: "POST", body: { base_tree: r[0].tree.sha, tree: arbol } });
+  }).then(function (t) {
+    var ahora = new Date().toISOString();
+    return gh("/git/commits", { method: "POST", body: { message: resumen(lista), tree: t.sha, parents: [head], author: Object.assign({ date: ahora }, AUTOR), committer: Object.assign({ date: ahora }, AUTOR) } });
+  }).then(function (c) {
+    txt.textContent = "Publicando…";
+    return gh("/git/refs/heads/" + RAMA, { method: "PATCH", body: { sha: c.sha } }).then(function () { return c.sha; });
+  }).then(listo, fallo);
+});
+window.addEventListener("beforeunload", function (e) { if (S.productos.length && cambios().length) { e.preventDefault(); e.returnValue = ""; } });
+
+/* ---------- entrar y cargar ---------- */
+function cargar() {
+  $("#login").hidden = true; $("#app").hidden = false; $("#salir").hidden = PRUEBA;
+  var pedido = PRUEBA
+    ? fetch("../productos.js?t=" + Date.now(), { cache: "no-store" }).then(function (r) { if (!r.ok) throw new Error(r.status); return r.text(); }).then(function (t) { return { texto: t, head: null }; })
+    : gh("/git/ref/heads/" + RAMA).then(function (ref) { return leerArchivo("productos.js", ref.object.sha).then(function (t) { return { texto: t, head: ref.object.sha }; }); });
+  pedido.then(function (r) {
+    S.textoOriginal = r.texto; S.head = r.head;
+    S.productos = interpretar(r.texto); S.original = listaActual();
+    pintar();
+    revisarBorrador();
+  }).catch(function (e) {
+    if (e && e.status === 401) { salir(); $("#login-msg").textContent = errorGH(e); return; }
+    $("#lista").innerHTML = '<div class="vacio"><b>No se pudo cargar el catálogo</b>' + esc(errorGH(e)) + '<br><br><button class="btn" onclick="location.reload()">Reintentar</button></div>';
+  });
+}
+function revisarBorrador() {
+  var b; try { b = JSON.parse(localStorage.getItem(K_BORRADOR) || "null"); } catch (e) { b = null; }
+  if (!b || !b.productos) return;
+  var mismo = b.base === S.original;
+  var av = document.createElement("div"); av.className = "aviso aviso--amarillo";
+  av.innerHTML = "<p>Tienes cambios sin publicar del " + esc(new Date(b.fecha).toLocaleString("es-MX", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })) + "." +
+    (mismo ? "" : " Ojo: la página cambió desde entonces; revisa antes de publicar.") + '</p><button class="btn btn--chico" data-b="no">Descartar</button><button class="btn btn--chico btn--rojo" data-b="si">Recuperar</button>';
+  $("#avisos").appendChild(av);
+  av.addEventListener("click", function (e) {
+    var x = e.target.closest("[data-b]"); if (!x) return;
+    av.remove();
+    if (x.dataset.b === "no") { try { localStorage.removeItem(K_BORRADOR); } catch (er) {} return; }
+    Promise.all((b.subidas || []).map(function (s) {
+      return fetch(s.data).then(function (r) { return r.blob(); }).then(function (blob) { S.subidas[s.ref] = { path: s.path, blob: blob, url: URL.createObjectURL(blob), data: s.data }; });
+    })).then(function () { S.productos = b.productos; pintar(); toast("Cambios recuperados"); });
+  });
+}
+function salir() {
+  try { localStorage.removeItem(K_LLAVE); } catch (e) {}
+  S.llave = null; $("#app").hidden = true; $("#pie").hidden = true; $("#login").hidden = false; $("#salir").hidden = true;
+}
+$("#salir").addEventListener("click", function () {
+  if (cambios().length) return mensaje("Tienes cambios sin publicar", "<p style='margin:0'>Se quedan guardados en este dispositivo y los puedes recuperar al volver a entrar.</p>",
+    [{ t: "Cancelar" }, { t: "Salir", peligro: true, fn: function () { guardarBorrador(); salir(); } }]);
+  salir();
+});
+$("#entrar").addEventListener("click", function () {
+  var v = $("#llave").value.trim(), msg = $("#login-msg");
+  if (!v) { msg.textContent = "Pega la llave de GitHub."; return; }
+  S.llave = v; msg.textContent = "Revisando la llave…";
+  gh("").then(function (repo) {
+    if (repo.permissions && repo.permissions.push === false) { var e = new Error("sin permiso"); e.status = 403; throw e; }
+    try { localStorage.setItem(K_LLAVE, v); } catch (er) {}
+    $("#llave").value = ""; msg.textContent = "";
+    cargar();
+  }).catch(function (e) { S.llave = null; msg.textContent = errorGH(e); });
+});
+
+if (PRUEBA) { $("#prueba").hidden = false; cargar(); }
+else {
+  try { S.llave = localStorage.getItem(K_LLAVE); } catch (e) { S.llave = null; }
+  if (S.llave) cargar(); else $("#login").hidden = false;
+}
+})();
+</script>
+</body>
+</html>

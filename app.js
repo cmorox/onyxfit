@@ -22,12 +22,24 @@
     });
   }
 
+  /* Ruta de una foto: sin extensión se toma como .webp (las de siempre); el panel puede guardar .jpg */
+  function rutaFoto(f) {
+    return "img/productos/" + f + (/\.(webp|jpe?g|png)$/i.test(f) ? "" : ".webp") + "?v=" + VERSION;
+  }
+
   /* ---------- Tienda ---------- */
   var rejilla = document.getElementById("rejilla");
+  var rejillaG5 = document.getElementById("rejilla-g5");
+  var rejillas = [rejilla, rejillaG5].filter(Boolean);
+  function enRejillas(tipo, fn, opciones) {
+    rejillas.forEach(function (r) { r.addEventListener(tipo, fn, opciones); });
+  }
+  // Prendas que se muestran: «oculto: true» las quita de la página sin borrarlas del catálogo
+  var CATALOGO = (window.ONYX_PRODUCTOS || []).filter(function (p) { return !p.oculto && p.colores && p.colores.length; });
   /* Cada color se muestra como una tarjeta aparte (así se ve más surtido y cada foto luce sola).
      Para volver a una tarjeta por prenda con bolitas de color, cambia CADA_COLOR_APARTE a false. */
   var CADA_COLOR_APARTE = true;
-  var productos = (window.ONYX_PRODUCTOS || []).reduce(function (lista, p) {
+  var productos = CATALOGO.reduce(function (lista, p) {
     if (!CADA_COLOR_APARTE) return lista.concat([Object.assign({}, p, { _base: p, _ci: 0 })]);
     return lista.concat(p.colores.map(function (c, ci) {
       return Object.assign({}, p, { colores: [c], _base: p, _ci: ci });
@@ -39,6 +51,7 @@
   function mensaje(p, color) {
     var titulo = p.marca + " " + p.nombre;
     if (p.sobrePedido) return "Hola ONYX FIT, quiero pedir la " + titulo + " en color " + color + " (sobre pedido) que vi en su página. ¿Qué tallas puedo pedir?";
+    if (p.g5 && !p.agotado) return "Hola ONYX FIT, me interesa la " + titulo + " en color " + color + " del remate G5 que vi en su página. ¿Qué tallas quedan?";
     return p.agotado
       ? "Hola ONYX FIT, vi en su página la " + titulo + " (" + color + ") agotada. ¿Va a volver?"
       : "Hola ONYX FIT, me interesa la " + titulo + " en color " + color + " que vi en su página. ¿Qué tallas tienen?";
@@ -49,7 +62,7 @@
       .slice(0, 2)
       .map(function (f, i) {
         return (
-          '<img src="img/productos/' + f + '.webp?v=' + VERSION + '" alt="' + (i === 0 ? escapar(p.marca + " " + p.nombre + ", " + color.nombre) : "") +
+          '<img src="' + rutaFoto(f) + '" alt="' + (i === 0 ? escapar(p.marca + " " + p.nombre + ", " + color.nombre) : "") +
           '" loading="lazy" width="720" height="812">'
         );
       })
@@ -65,16 +78,23 @@
     return '<span class="producto__puntos" aria-hidden="true">' + html + "</span>";
   }
 
-  rejilla.innerHTML = productos
-    .map(function (p, idx) {
+  /* Precio con el de antes tachado (para el remate G5) */
+  function precioHTML(p, sinPrecio) {
+    if (p.precio == null) return sinPrecio;
+    var antes = p.precioAntes && p.precioAntes > p.precio ? "<s>" + precioMXN(p.precioAntes) + "</s>" : "";
+    return antes + precioMXN(p.precio) + "<small>MXN</small>";
+  }
+
+  function tarjeta(p, idx) {
       var titulo = p.marca + " " + p.nombre;
       var c0 = p.colores[0];
       var ficha = "#prenda/" + p.id + "/" + p._ci;
       var msj = mensaje(p, c0.nombre);
       var chip = p.agotado ? '<span class="producto__chip producto__chip--agotado">Agotado</span>'
+        : p.g5 ? '<span class="producto__chip producto__chip--remate">Remate</span>'
         : p.sobrePedido && p.enExistencia ? '<span class="producto__chip producto__chip--existe">Talla ' + escapar(p.enExistencia.join(", ")) + " disponible</span>"
         : p.sobrePedido ? '<span class="producto__chip producto__chip--pedido"><svg><use href="#i-reloj"/></svg>Sobre pedido</span>' : "";
-      var precio = p.precio != null ? precioMXN(p.precio) + "<small>MXN</small>" : "Consultar";
+      var precio = precioHTML(p, "Consultar");
       var muestras = p.colores.length > 1
         ? '<div class="muestras" role="radiogroup" aria-label="Color">' +
             p.colores.map(function (c, i) {
@@ -105,11 +125,19 @@
           "</div>" +
         "</article>"
       );
-    })
-    .join("");
+  }
+
+  rejilla.innerHTML = productos.map(function (p, idx) { return p.g5 ? "" : tarjeta(p, idx); }).join("");
+  if (rejillaG5) {
+    var htmlG5 = productos.map(function (p, idx) { return p.g5 ? tarjeta(p, idx) : ""; }).join("");
+    rejillaG5.innerHTML = htmlG5;
+    // La sección y sus enlaces del menú solo aparecen si hay prendas en remate
+    document.getElementById("g5").hidden = !htmlG5;
+    document.querySelectorAll("[data-g5]").forEach(function (a) { a.hidden = !htmlG5; });
+  }
 
   /* Cambio de color: foto, nombre y mensaje de WhatsApp */
-  rejilla.addEventListener("click", function (e) {
+  enRejillas("click", function (e) {
     var b = e.target.closest(".muestra");
     if (!b) return;
     var card = b.closest(".producto");
@@ -132,7 +160,7 @@
     card.querySelector(".producto__pedir").href = url;
   });
 
-  rejilla.addEventListener("scroll", function (e) {
+  enRejillas("scroll", function (e) {
     var foto = e.target;
     if (!foto.classList || !foto.classList.contains("producto__foto")) return;
     var i = Math.round(foto.scrollLeft / foto.clientWidth);
@@ -141,12 +169,12 @@
   }, true);
 
   /* Precarga las fotos de los otros colores al pasar el mouse por la tarjeta */
-  rejilla.addEventListener("pointerenter", function (e) {
+  enRejillas("pointerenter", function (e) {
     var card = e.target.closest && e.target.closest(".producto");
     if (!card || card.dataset.precargado) return;
     card.dataset.precargado = "1";
     productos[Number(card.dataset.i)].colores.slice(1).forEach(function (c) {
-      new Image().src = "img/productos/" + c.fotos[0] + ".webp?v=" + VERSION;
+      new Image().src = rutaFoto(c.fotos[0]);
     });
   }, true);
 
@@ -182,7 +210,7 @@
   var desdeClic = false;      // se abrió desde la tienda (entonces cerrar = volver atrás)
 
   function buscar(id) {
-    return (window.ONYX_PRODUCTOS || []).filter(function (p) { return p.id === id; })[0];
+    return CATALOGO.filter(function (p) { return p.id === id; })[0];
   }
 
   function mensajeFicha(base, color, talla) {
@@ -196,7 +224,7 @@
   function pintarFicha() {
     var base = actual.base, c = base.colores[actual.ci];
     fPista.innerHTML = c.fotos.map(function (f, i) {
-      return '<div class="ficha__foto"><img src="img/productos/' + f + ".webp?v=" + VERSION + '" alt="' +
+      return '<div class="ficha__foto"><img src="' + rutaFoto(f) + '" alt="' +
         escapar(base.marca + " " + base.nombre + ", " + c.nombre + " (foto " + (i + 1) + ")") + '" width="720" height="812"></div>';
     }).join("");
     fPista.scrollLeft = 0;
@@ -208,7 +236,7 @@
     var colores = base.colores.length > 1
       ? '<div class="ficha__colores">' + base.colores.map(function (k, i) {
           return '<button class="ficha__color' + (i === actual.ci ? " activo" : "") + '" data-color="' + i + '" aria-pressed="' + (i === actual.ci) +
-            '" aria-label="' + escapar(k.nombre) + '"><img src="img/productos/' + k.fotos[0] + ".webp?v=" + VERSION + '" alt="" width="72" height="81"></button>';
+            '" aria-label="' + escapar(k.nombre) + '"><img src="' + rutaFoto(k.fotos[0]) + '" alt="" width="72" height="81"></button>';
         }).join("") + "</div>"
       : "";
     var tallas = (c.tallas || base.tallas || TALLAS).map(function (t) {
@@ -216,9 +244,10 @@
       return '<button class="ficha__talla' + (t === actual.talla ? " activa" : "") + (lista ? " ficha__talla--hay" : "") + '" data-talla="' + t + '" aria-pressed="' + (t === actual.talla) + '"' +
         (lista ? ' title="En existencia"' : "") + ">" + t + "</button>";
     }).join("");
-    var precio = base.precio != null ? precioMXN(base.precio) + "<small>MXN</small>" : "Consultar precio";
+    var precio = precioHTML(base, "Consultar precio");
     fInfo.innerHTML =
       '<span class="producto__marca">' + escapar(base.marca) + "</span>" +
+      (base.g5 ? '<span class="ficha__pedido ficha__remate">Remate G5</span>' : "") +
       (base.sobrePedido ? '<span class="ficha__pedido"><svg><use href="#i-reloj"/></svg>' +
         (base.enExistencia ? "Talla " + escapar(base.enExistencia.join(", ")) + " en existencia · otras tallas en " + ENTREGA_SOBRE_PEDIDO
           : "Sobre pedido · entrega en " + ENTREGA_SOBRE_PEDIDO) + "</span>" : "") +
@@ -229,7 +258,9 @@
         '<div class="ficha__tallas">' + tallas + "</div>" +
         '<p class="ficha__nota">' + (base.sobrePedido && base.enExistencia && base.enExistencia.indexOf(actual.talla) >= 0 ? "Esta talla la tenemos lista para entregar."
           : base.sobrePedido && base.enExistencia ? "Las tallas con punto rojo están en existencia; las demás las pedimos a la tienda oficial de " + escapar(base.marca) + "."
-          : base.sobrePedido ? "La pedimos en tu talla a la tienda oficial de " + escapar(base.marca) + "." : "Elige tu talla y te confirmamos si está disponible.") + "</p></div>" +
+          : base.sobrePedido ? "La pedimos en tu talla a la tienda oficial de " + escapar(base.marca) + "."
+          : base.g5 ? "Pieza de remate: quedan pocas tallas. Elige la tuya y te confirmamos si sigue disponible."
+          : "Elige tu talla y te confirmamos si está disponible.") + "</p></div>" +
       '<a class="btn btn--rojo ficha__pedir" href="' + enlaceWA(mensajeFicha(base, c.nombre, actual.talla)) + '" target="_blank" rel="noopener"><svg><use href="#i-wa"/></svg>Pedir por WhatsApp</a>' +
       '<ul class="ficha__lista">' +
         (base.original ? "<li>Prenda original " + escapar(base.marca.split(" ")[0]) + "</li>" : "") +
@@ -276,7 +307,7 @@
     ocultarFicha();
   }
 
-  rejilla.addEventListener("click", function (e) {
+  enRejillas("click", function (e) {
     if (e.target.closest('a[href^="#prenda/"]')) desdeClic = true;
   });
   window.addEventListener("hashchange", leerHash);

@@ -463,3 +463,10 @@ html.ficha-abierta { overflow: hidden; }
 .producto__chip--existe { background: var(--hueso); color: var(--carbon); }
 .ficha__talla--hay { position: relative; }
 .ficha__talla--hay::after { content: ""; position: absolute; top: 5px; right: 5px; width: 7px; height: 7px; border-radius: 50%; background: var(--rojo); }
+
+/* G5: remate */
+[hidden] { display: none !important; }
+.g5__txt { color: var(--hueso-2); font-size: 17px; max-width: 520px; margin: 16px 0 0; }
+.producto__chip--remate { background: var(--rojo); color: #fff; }
+.producto__precio s, .ficha__precio s { color: var(--hueso-3); font-weight: 600; font-size: 0.7em; margin-right: 6px; text-decoration-thickness: 2px; }
+.ficha__remate { background: var(--rojo); color: #fff; }
