@@ -145,6 +145,80 @@ dialog:not(.completo) .hoja { max-height: 90dvh; }
 .progreso { font-size: 13px; color: var(--hueso-3); }
 .toast { position: fixed; z-index: 30; left: 50%; bottom: calc(90px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); background: var(--hueso); color: var(--carbon); padding: 10px 16px; border-radius: 10px; font-weight: 700; font-size: 14px; max-width: calc(100% - 32px); }
 @media (max-width: 420px) { .interruptores { grid-template-columns: 1fr; } .fila { grid-template-columns: 56px minmax(0, 1fr) auto; } .fila__foto { width: 56px; height: 64px; } }
+
+/* ---- Encargos, ventas e inventario ---- */
+.tabs { overflow-x: auto; scrollbar-width: none; }
+.tab { flex: 1 0 auto; padding-left: 10px; padding-right: 10px; }
+.tab__alerta { display: inline-block; background: var(--rojo); color: #fff !important; opacity: 1 !important; border-radius: 99px; padding: 0 6px; font-size: 11px; letter-spacing: 0; }
+.stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 16px 0 4px; }
+.stat { background: var(--carbon-2); border: 1px solid var(--linea); border-radius: 12px; padding: 10px 12px; min-width: 0; text-align: left; }
+button.stat[aria-pressed="true"] { border-color: var(--rojo); }
+.stat small { display: block; font-size: 10.5px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--hueso-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.stat strong { display: block; font-family: var(--display); font-weight: 800; font-stretch: 112%; font-variation-settings: "wdth" 112; font-size: 21px; line-height: 1.15; margin-top: 2px; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.stat em { display: block; font-style: normal; font-size: 12px; color: var(--hueso-3); overflow-wrap: anywhere; }
+.filtros { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px; margin-bottom: 10px; scrollbar-width: none; }
+.filtro { flex: none; background: var(--carbon-2); border: 1px solid var(--linea); border-radius: 99px; padding: 6px 12px; font-size: 13px; font-weight: 600; color: var(--hueso-2); }
+.filtro[aria-pressed="true"] { background: var(--hueso); color: var(--carbon); border-color: var(--hueso); }
+.filtro .n { opacity: .65; margin-left: 4px; }
+.estado { font-size: 12.5px; color: var(--hueso-3); margin-left: auto; align-self: center; }
+.tarjeta { background: var(--carbon-2); border: 1px solid var(--linea); border-radius: 14px; padding: 14px; min-width: 0; }
+.tarjeta__cab { display: flex; justify-content: space-between; gap: 10px; align-items: flex-start; }
+.tarjeta__quien { min-width: 0; flex: 1; }
+.tarjeta__quien h3 { margin: 0; font-size: 16px; font-weight: 800; overflow-wrap: anywhere; }
+.tarjeta__quien p { margin: 2px 0 0; color: var(--hueso-3); font-size: 13px; overflow-wrap: anywhere; }
+.pildora { flex: none; font-size: 11px; font-weight: 800; letter-spacing: .05em; text-transform: uppercase; padding: 4px 9px; border-radius: 99px; white-space: nowrap; }
+.st-pendiente { background: var(--rojo-suave); color: var(--rojo); }
+.st-pedido { background: rgba(106,168,255,.15); color: #6aa8ff; }
+.st-llego { background: rgba(242,179,61,.15); color: var(--amarillo); }
+.st-entregado { background: rgba(60,207,138,.14); color: var(--verde); }
+.st-cancelado { background: var(--carbon-3); color: var(--hueso-3); }
+.renglones { list-style: none; margin: 10px 0 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.renglones li { display: flex; align-items: center; gap: 10px; font-size: 14px; }
+.renglones .rn { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.renglones small { color: var(--hueso-3); }
+.renglones .rp { flex: none; font-variant-numeric: tabular-nums; color: var(--hueso-2); }
+.mini-foto { flex: none; width: 40px; height: 45px; border-radius: 7px; object-fit: cover; background: var(--carbon-3); display: block; }
+.mini-foto--lg { width: 60px; height: 68px; border-radius: 9px; }
+.mini-foto--xs { width: 26px; height: 29px; border-radius: 5px; }
+.cuentas { display: flex; gap: 14px; flex-wrap: wrap; margin-top: 10px; padding-top: 10px; border-top: 1px dashed var(--linea); font-size: 13px; color: var(--hueso-3); }
+.cuentas b { color: var(--hueso); font-variant-numeric: tabular-nums; }
+.cuentas .debe b { color: var(--rojo); }
+.nota { margin: 8px 0 0; font-size: 13.5px; color: var(--hueso-2); white-space: pre-wrap; overflow-wrap: anywhere; }
+.acciones { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 12px; }
+.dia { font-size: 11.5px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; color: var(--hueso-3); margin: 10px 2px -2px; display: flex; justify-content: space-between; }
+.prod__cab { display: flex; gap: 12px; align-items: flex-start; }
+.prod__nom { min-width: 0; flex: 1; }
+.prod__nom small { display: block; font-size: 10.5px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--hueso-3); }
+.prod__nom h3 { margin: 1px 0 0; font-size: 15.5px; font-weight: 800; overflow-wrap: anywhere; }
+.prod__precio { flex: none; text-align: right; }
+.prod__precio b { font-family: var(--display); font-weight: 800; font-size: 18px; font-variant-numeric: tabular-nums; }
+.prod__precio button { display: block; margin-left: auto; background: none; border: 0; padding: 0; color: var(--hueso-3); font-size: 12px; text-decoration: underline; }
+.inv-color { margin-top: 12px; }
+.inv-color__n { font-size: 13px; font-weight: 700; color: var(--hueso-2); display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.inv-color__n > span { display: flex; gap: 8px; align-items: center; }
+.tallas-stock { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 6px; margin-top: 6px; }
+.ts { display: grid; grid-template-columns: 30px 1fr 30px; align-items: center; background: var(--carbon-3); border-radius: 9px; overflow: hidden; border: 1px solid transparent; }
+.ts.hay { border-color: var(--verde); }
+.ts button { border: 0; background: none; height: 36px; font-size: 18px; font-weight: 700; color: var(--hueso-2); }
+.ts button:hover { background: var(--carbon-4); }
+.ts span { text-align: center; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.ts span b { display: block; font-size: 15px; }
+.ts span i { font-style: normal; font-size: 10.5px; color: var(--hueso-3); font-weight: 700; }
+.renglon { background: var(--carbon-3); border-radius: 12px; padding: 10px; display: flex; flex-direction: column; gap: 8px; }
+.renglon__top { display: flex; gap: 8px; align-items: center; }
+.renglon__top input { flex: 1; }
+.renglon .mini-foto { background: var(--carbon); }
+.renglon__r { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, .8fr) minmax(0, 1fr); gap: 6px; }
+.renglon input, .renglon select { background: var(--carbon); border: 1px solid var(--linea); border-radius: 9px; padding: 10px 11px; width: 100%; min-width: 0; }
+.renglon__x { flex: none; background: none; border: 0; color: var(--hueso-3); font-size: 22px; padding: 0 6px; }
+.pista { font-size: 12px; color: var(--hueso-3); }
+.pista b { color: var(--verde); }
+.total { display: flex; justify-content: space-between; font-weight: 800; font-size: 16px; }
+.check { display: flex; gap: 8px; align-items: center; font-size: 14px; }
+.check input { accent-color: var(--rojo); width: 18px; height: 18px; }
+.copiable { background: var(--carbon); border: 1px solid var(--linea); border-radius: 10px; padding: 12px; white-space: pre-wrap; font-size: 14px; user-select: all; overflow-wrap: anywhere; }
+@media (max-width: 480px) { .tab { font-size: 11.5px; letter-spacing: 0; padding-left: 3px; padding-right: 3px; } .tab small { margin-left: 2px; } #n-tienda, #n-g5 { display: none; } .stat small { letter-spacing: .03em; font-size: 10px; } .stat { padding: 9px 10px; } }
+@media (max-width: 420px) { .stat strong { font-size: 17px; } .renglon__r { grid-template-columns: 1fr 1fr; } .renglon__r .r-precio { grid-column: span 2; } }
 </style>
 </head>
 <body>
@@ -164,7 +238,7 @@ dialog:not(.completo) .hoja { max-height: 90dvh; }
     <ol>
       <li>Abre <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">github.com/settings/personal-access-tokens/new</a> con tu cuenta <b>cmorox</b>.</li>
       <li>En <b>Token name</b> pon «Panel ONYX FIT» y elige cuánto dura (por ejemplo, 1 año).</li>
-      <li>En <b>Repository access</b> elige <b>Only select repositories</b> y selecciona <b>onyxfit</b>.</li>
+      <li>En <b>Repository access</b> elige <b>Only select repositories</b> y selecciona los dos: <b>onyxfit</b> (tu página) y <b>onyxfit-datos</b> (encargos, ventas e inventario).</li>
       <li>En <b>Permissions → Repository permissions</b> busca <b>Contents</b> y ponlo en <b>Read and write</b>.</li>
       <li>Toca <b>Generate token</b>, cópialo y pégalo aquí abajo.</li>
     </ol>
@@ -179,14 +253,68 @@ dialog:not(.completo) .hoja { max-height: 90dvh; }
     <div id="avisos"></div>
     <nav class="tabs" role="tablist">
       <button class="tab" role="tab" data-vista="tienda">Tienda<small id="n-tienda"></small></button>
-      <button class="tab" role="tab" data-vista="g5">G5 · Remate<small id="n-g5"></small></button>
+      <button class="tab" role="tab" data-vista="g5">G5<small id="n-g5"></small></button>
+      <button class="tab" role="tab" data-vista="encargos">Encargos<small class="tab__alerta" id="n-entregar" hidden></small></button>
+      <button class="tab" role="tab" data-vista="ventas">Ventas</button>
+      <button class="tab" role="tab" data-vista="inventario">Inventario</button>
     </nav>
+    <div id="v-catalogo">
     <div class="barra">
       <input class="buscar" id="buscar" type="search" placeholder="Buscar prenda" autocomplete="off">
       <button class="btn btn--rojo" id="nueva">+ Prenda</button>
     </div>
     <p class="ayuda-g5" id="ayuda-g5" hidden>Las prendas de G5 salen en su propia sección de remate, debajo de la tienda. Si no hay ninguna, la sección no aparece.</p>
     <div class="lista" id="lista"><div class="vacio"><b>Cargando catálogo…</b></div></div>
+    </div>
+
+    <!-- Encargos (se guardan en el repositorio privado onyxfit-datos) -->
+    <div id="v-encargos" hidden>
+      <div class="aviso aviso--rojo" data-sin-datos hidden></div>
+      <div class="stats">
+        <button class="stat" data-encf="pendiente"><small>Por pedir</small><strong id="s-porpedir">–</strong><em>prendas</em></button>
+        <button class="stat" data-encf="llego"><small>Por entregar</small><strong id="s-porentregar">–</strong><em>encargos</em></button>
+        <div class="stat"><small>Por cobrar</small><strong id="s-porcobrar">–</strong><em>en activos</em></div>
+      </div>
+      <div class="barra">
+        <input class="buscar" id="q-enc" type="search" placeholder="Buscar cliente, teléfono o prenda" autocomplete="off">
+        <button class="btn btn--rojo" id="nuevo-enc">+ Encargo</button>
+      </div>
+      <div class="filtros" id="f-enc"></div>
+      <div class="barra" style="margin-top:0"><button class="btn btn--chico" id="btn-lista">Lista para pedir</button><span class="estado" data-estado></span></div>
+      <div class="lista" id="list-enc"><div class="vacio"><b>Cargando encargos…</b></div></div>
+    </div>
+
+    <!-- Ventas -->
+    <div id="v-ventas" hidden>
+      <div class="aviso aviso--rojo" data-sin-datos hidden></div>
+      <div class="barra">
+        <input class="buscar" id="q-ven" type="search" placeholder="Buscar cliente o prenda" autocomplete="off">
+        <input class="buscar" id="mes" type="month" style="flex:0 1 160px">
+      </div>
+      <div class="stats">
+        <div class="stat"><small>Vendido</small><strong id="s-vendido">–</strong><em id="s-ventasn">–</em></div>
+        <div class="stat"><small>Piezas</small><strong id="s-piezas">–</strong><em id="s-metodos">–</em></div>
+        <div class="stat"><small>Ganancia</small><strong id="s-ganancia">–</strong><em id="s-gananciaq">pon costos en Inventario</em></div>
+      </div>
+      <div class="barra" style="margin-top:0"><button class="btn btn--rojo" id="nueva-ven">+ Venta</button><span class="estado" data-estado></span></div>
+      <div class="lista" id="list-ven"><div class="vacio"><b>Cargando ventas…</b></div></div>
+    </div>
+
+    <!-- Inventario: piezas por color y talla + costo. Precios, nombres y fotos salen del catálogo. -->
+    <div id="v-inventario" hidden>
+      <div class="aviso aviso--rojo" data-sin-datos hidden></div>
+      <div class="stats">
+        <div class="stat"><small>Piezas</small><strong id="s-stock">–</strong><em id="s-stockp">–</em></div>
+        <div class="stat"><small>Valor a precio</small><strong id="s-valor">–</strong><em>de lo contado</em></div>
+        <button class="stat" data-invf="sincontar"><small>Sin contar</small><strong id="s-sincontar">–</strong><em>prendas</em></button>
+      </div>
+      <div class="barra">
+        <input class="buscar" id="q-inv" type="search" placeholder="Buscar prenda" autocomplete="off">
+      </div>
+      <div class="filtros" id="f-inv"></div>
+      <p class="ayuda-g5" style="margin-top:0">Toca + y − para anotar cuántas piezas tienes. Para agregar una prenda nueva o cambiar su precio, hazlo en Tienda o G5 (si no quieres que salga en la página, márcala como «Ocultar»). <span class="estado" data-estado></span></p>
+      <div class="lista" id="list-inv"><div class="vacio"><b>Cargando inventario…</b></div></div>
+    </div>
   </section>
 </div>
 
@@ -221,6 +349,13 @@ dialog:not(.completo) .hoja { max-height: 90dvh; }
   <div class="hoja__cuerpo" id="msg-c"></div>
   <div class="hoja__pie" id="msg-p"></div>
 </div></dialog>
+
+<dialog class="completo" id="hoja2"><form class="hoja" method="dialog" id="h2-form">
+  <div class="hoja__cab"><h2 id="h2-t"></h2><button type="button" class="x" data-cerrar2 aria-label="Cerrar">×</button></div>
+  <div class="hoja__cuerpo" id="h2-c"></div>
+  <div class="hoja__pie" id="h2-p"></div>
+</form></dialog>
+<datalist id="dl-prendas"></datalist>
 
 <div class="toast" id="toast" hidden></div>
 
@@ -410,7 +545,15 @@ function pintar() {
   $("#pie-txt").innerHTML = n ? "<b>" + n + (n === 1 ? " cambio" : " cambios") + "</b> sin publicar" : "";
 }
 
-$$(".tab").forEach(function (t) { t.addEventListener("click", function () { S.vista = t.dataset.vista; pintar(); }); });
+function mostrarVista() {
+  var cat = S.vista === "tienda" || S.vista === "g5";
+  $("#v-catalogo").hidden = !cat;
+  ["encargos", "ventas", "inventario"].forEach(function (v) { $("#v-" + v).hidden = S.vista !== v; });
+  $$(".tab").forEach(function (t) { t.setAttribute("aria-selected", String(t.dataset.vista === S.vista)); });
+  if (cat) pintar(); else if (window.ONYXPANEL.mostrar) window.ONYXPANEL.mostrar(S.vista);
+  try { localStorage.setItem("onyx-panel-vista", S.vista); } catch (e) {}
+}
+$$(".tab").forEach(function (t) { t.addEventListener("click", function () { S.vista = t.dataset.vista; mostrarVista(); }); });
 $("#buscar").addEventListener("input", pintar);
 $("#lista").addEventListener("click", function (e) {
   var b = e.target.closest("[data-act]"); if (!b) return;
@@ -737,6 +880,9 @@ function cargar() {
     S.productos = interpretar(r.texto); S.original = listaActual();
     pintar();
     revisarBorrador();
+    try { var v = localStorage.getItem("onyx-panel-vista"); if (v && $('.tab[data-vista="' + v + '"]')) S.vista = v; } catch (e) {}
+    mostrarVista();
+    if (window.ONYXPANEL.alCargar) window.ONYXPANEL.alCargar();
   }).catch(function (e) {
     if (e && e.status === 401) { salir(); $("#login-msg").textContent = errorGH(e); return; }
     $("#lista").innerHTML = '<div class="vacio"><b>No se pudo cargar el catálogo</b>' + esc(errorGH(e)) + '<br><br><button class="btn" onclick="location.reload()">Reintentar</button></div>';
@@ -780,11 +926,711 @@ $("#entrar").addEventListener("click", function () {
   }).catch(function (e) { S.llave = null; msg.textContent = errorGH(e); });
 });
 
+// Lo que comparte este archivo con la parte de encargos, ventas e inventario (segundo script)
+window.ONYXPANEL = {
+  S: S, PRUEBA: PRUEBA, AUTOR: AUTOR, esc: esc, dinero: dinero, norm: norm, copia: copia, toast: toast, mensaje: mensaje,
+  rutaFoto: rutaFoto, errorGH: errorGH, llave: function () { return S.llave; }, TALLAS_STD: TALLAS_STD,
+  alCargar: null, mostrar: null
+};
 if (PRUEBA) { $("#prueba").hidden = false; cargar(); }
 else {
   try { S.llave = localStorage.getItem(K_LLAVE); } catch (e) { S.llave = null; }
   if (S.llave) cargar(); else $("#login").hidden = false;
 }
+})();
+</script>
+
+<script>
+/* ======================================================================
+   ENCARGOS, VENTAS E INVENTARIO
+   Se guardan en el repositorio PRIVADO cmorox/onyxfit-datos (encargos.json, ventas.json,
+   inventario.json), nunca en la página pública. Inventario: solo piezas y costo; nombre,
+   precio y fotos salen del catálogo (productos.js).
+   ====================================================================== */
+(function () {
+"use strict";
+var P = window.ONYXPANEL;
+var DATOS = "cmorox/onyxfit-datos", API2 = "https://api.github.com/repos/" + DATOS;
+var ARCH = { enc: "encargos.json", ven: "ventas.json", inv: "inventario.json" };
+function vacio(k) { return k === "inv" ? { productos: {} } : []; }
+var esc = P.esc, norm = P.norm, toast = P.toast;
+function $(s, el) { return (el || document).querySelector(s); }
+function $$(s, el) { return Array.prototype.slice.call((el || document).querySelectorAll(s)); }
+var fmt = new Intl.NumberFormat("es-MX", { style: "currency", currency: "MXN", maximumFractionDigits: 0 });
+function money(n) { return fmt.format(Math.round(Number(n) || 0)); }
+function num(v) { var n = Number(String(v == null ? "" : v).replace(/[^\d.]/g, "")); return isFinite(n) ? n : 0; }
+function hoy() { var d = new Date(); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); }
+var MESES = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"];
+function fdate(iso) { if (!iso) return ""; var p = String(iso).slice(0, 10).split("-"); return Number(p[2]) + " " + MESES[Number(p[1]) - 1] + (p[0] !== String(new Date().getFullYear()) ? " " + p[0] : ""); }
+function hace(iso) { if (!iso) return ""; var d = Math.floor((Date.now() - new Date(iso).getTime()) / 864e5); return d <= 0 ? "hoy" : d === 1 ? "ayer" : "hace " + d + " días"; }
+function digitos(t) { return String(t || "").replace(/\D/g, ""); }
+function waLink(t) { var d = digitos(t); if (d.length === 10) d = "52" + d; return d.length >= 11 ? "https://wa.me/" + d : ""; }
+function fmtTel(t) { var d = digitos(t); return d.length === 10 ? d.slice(0, 3) + " " + d.slice(3, 6) + " " + d.slice(6) : (t || ""); }
+function nuevoId() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
+function totalDe(items) { return (items || []).reduce(function (s, i) { return s + num(i.precio); }, 0); }
+function clon(o) { return JSON.parse(JSON.stringify(o)); }
+
+var ESTADOS = {
+  pendiente: { t: "Por pedir", sig: "pedido", btn: "Ya lo pedí" },
+  pedido: { t: "Pedido a tienda", sig: "llego", btn: "Ya llegó" },
+  llego: { t: "Llegó · por entregar", sig: "entregado", btn: "Entregar" },
+  entregado: { t: "Entregado" },
+  cancelado: { t: "Cancelado" }
+};
+var ACTIVOS = ["pendiente", "pedido", "llego"];
+var METODOS = ["Efectivo", "Transferencia", "Tarjeta"];
+
+var D = { enc: [], ven: [], inv: { productos: {} } }, SHA = {}, OK = false, SIN_ACCESO = false, cargadoEn = 0;
+var UI = { encF: "activos", invF: "todos", mes: hoy().slice(0, 7) };
+
+/* ---------- GitHub (repositorio privado) ---------- */
+function gh2(ruta, op) {
+  op = op || {};
+  var h = { Accept: "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28", Authorization: "Bearer " + P.llave() };
+  if (op.body) h["Content-Type"] = "application/json";
+  return fetch(API2 + ruta, { method: op.method || "GET", headers: h, body: op.body ? JSON.stringify(op.body) : undefined, cache: "no-store" })
+    .then(function (r) {
+      if (!r.ok) return r.text().then(function (t) { var e = new Error(t); e.status = r.status; throw e; });
+      return r.json();
+    });
+}
+function aB64(texto) {
+  var b = new TextEncoder().encode(texto), s = "";
+  for (var i = 0; i < b.length; i += 0x8000) s += String.fromCharCode.apply(null, b.subarray(i, i + 0x8000));
+  return btoa(s);
+}
+function deB64(b64) {
+  var s = atob(String(b64).replace(/\s/g, "")), b = new Uint8Array(s.length);
+  for (var i = 0; i < s.length; i++) b[i] = s.charCodeAt(i);
+  return new TextDecoder().decode(b);
+}
+function errDatos(e) {
+  if (e && e.status === 401) return "La llave no sirve o ya expiró. Toca «Salir» y entra con una nueva.";
+  if (e && (e.status === 403 || e.status === 404)) return "Tu llave no tiene acceso al repositorio privado onyxfit-datos.";
+  return "No se pudo guardar. Revisa tu internet e inténtalo otra vez.";
+}
+
+// Leer un archivo: devuelve { datos, sha }. En modo prueba usa este navegador.
+function leer(k) {
+  if (P.PRUEBA) {
+    var t = null; try { t = localStorage.getItem("onyx-prueba-" + k); } catch (e) {}
+    return Promise.resolve({ datos: t ? JSON.parse(t) : vacio(k), sha: "prueba" });
+  }
+  return gh2("/contents/" + ARCH[k]).then(function (r) { return { datos: JSON.parse(deB64(r.content)), sha: r.sha }; })
+    .catch(function (e) { if (e.status === 404 && !SIN_ACCESO) return { datos: vacio(k), sha: null }; throw e; });
+}
+function escribir(k, datos, sha, mensaje) {
+  var texto = JSON.stringify(datos, null, 1) + "\n";
+  if (P.PRUEBA) {
+    return new Promise(function (ok) { setTimeout(function () { try { localStorage.setItem("onyx-prueba-" + k, texto); } catch (e) {} ok("prueba"); }, 250); });
+  }
+  var ahora = new Date().toISOString();
+  var body = { message: mensaje, content: aB64(texto), author: Object.assign({ date: ahora }, P.AUTOR), committer: Object.assign({ date: ahora }, P.AUTOR) };
+  if (sha) body.sha = sha;
+  return gh2("/contents/" + ARCH[k], { method: "PUT", body: body }).then(function (r) { return r.content.sha; });
+}
+
+// Todos los guardados van en fila, uno tras otro. fn recibe una copia de los datos y la cambia.
+var cola = Promise.resolve(), enCola = 0, ultimoError = false;
+function cambiar(k, fn, mensaje) {
+  enCola++; estado();
+  var tarea = cola.then(function () {
+    var intento = 0;
+    function prueba(base, sha) {
+      var datos = clon(base);
+      var r = fn(datos);
+      if (r === false) return Promise.resolve(); // nada que cambiar
+      return escribir(k, datos, sha, mensaje).then(function (nuevo) { D[k] = datos; SHA[k] = nuevo; }, function (e) {
+        if ((e.status === 409 || e.status === 422) && ++intento < 4) return leer(k).then(function (x) { return prueba(x.datos, x.sha); });
+        throw e;
+      });
+    }
+    return prueba(D[k], SHA[k]);
+  });
+  cola = tarea.catch(function () {});
+  return tarea.then(function () { enCola--; ultimoError = false; estado(); pintar(); },
+    function (e) { enCola--; ultimoError = true; estado(); pintar(); throw e; });
+}
+function estado() {
+  var t = enCola || pendientesInv() ? "Guardando…" : ultimoError ? "No se guardó" : OK ? "Guardado ✓" : "";
+  $$("[data-estado]").forEach(function (el) { el.textContent = t; el.style.color = ultimoError && !enCola ? "var(--rojo)" : ""; });
+}
+window.addEventListener("beforeunload", function (e) { if (enCola || pendientesInv()) { e.preventDefault(); e.returnValue = ""; } });
+
+/* ---------- cargar ---------- */
+function cargarDatos() {
+  var acceso = P.PRUEBA ? Promise.resolve() : gh2("").catch(function (e) { if (e.status === 404 || e.status === 403) SIN_ACCESO = true; throw e; });
+  return acceso.then(function () { return Promise.all(["enc", "ven", "inv"].map(leer)); }).then(function (r) {
+    ["enc", "ven", "inv"].forEach(function (k, i) { D[k] = r[i].datos; SHA[k] = r[i].sha; });
+    if (!Array.isArray(D.enc)) D.enc = []; if (!Array.isArray(D.ven)) D.ven = [];
+    if (!D.inv || typeof D.inv.productos !== "object") D.inv = { productos: {} };
+    OK = true; cargadoEn = Date.now(); avisoSinDatos(""); estado(); pintar();
+  }).catch(function (e) {
+    avisoSinDatos(SIN_ACCESO
+      ? "<p><b>Tu llave no tiene acceso a tus datos privados (onyxfit-datos).</b> Toca «Salir», crea una llave nueva en GitHub y en «Repository access» selecciona los dos repositorios: <b>onyxfit</b> y <b>onyxfit-datos</b>.</p>"
+      : "<p>" + esc(errDatos(e)) + '</p><button class="btn btn--chico" data-recargar>Reintentar</button>');
+    pintar();
+  });
+}
+function avisoSinDatos(html) { $$("[data-sin-datos]").forEach(function (el) { el.innerHTML = html; el.hidden = !html; }); }
+document.addEventListener("click", function (e) { if (e.target.closest("[data-recargar]")) { avisoSinDatos(""); cargarDatos(); } });
+// Al volver a la pestaña (por ejemplo, después de usar el celular), trae lo que cambió en otro dispositivo
+document.addEventListener("visibilitychange", function () {
+  if (document.visibilityState === "visible" && OK && !enCola && !pendientesInv() && Date.now() - cargadoEn > 20000 && !$("#hoja2").open) cargarDatos();
+});
+
+/* ---------- catálogo (de productos.js) ---------- */
+function catalogo() {
+  var l = P.S.productos || [];
+  return l.filter(function (p) { return !p.g5; }).concat(l.filter(function (p) { return p.g5; }));
+}
+function porId(id) { return (P.S.productos || []).find(function (p) { return p.id === id; }); }
+function nombreDe(p) {
+  var rep = (P.S.productos || []).some(function (q) { return q !== p && norm(q.nombre) === norm(p.nombre); });
+  return p.nombre + (rep && p.g5 ? " (G5)" : "");
+}
+function porNombre(t) {
+  var n = norm(t).trim(); if (!n) return null;
+  var l = catalogo();
+  return l.find(function (p) { return norm(nombreDe(p)) === n; }) || l.find(function (p) { return norm(p.nombre) === n; }) || l.find(function (p) { return norm(p.marca + " " + p.nombre) === n; }) || null;
+}
+function tallasDe(p, color) { var c = color && (p.colores || []).find(function (x) { return x.nombre === color; }); return (c && c.tallas && c.tallas.length ? c.tallas : p.tallas && p.tallas.length ? p.tallas : P.TALLAS_STD).slice(); }
+function fotoDe(p, color) {
+  if (!p) return "";
+  var cs = p.colores || [];
+  var c = color ? cs.find(function (x) { return norm(x.nombre) === norm(color); }) : null;
+  var f = (c && c.fotos && c.fotos[0]) || (cs[0] && cs[0].fotos && cs[0].fotos[0]);
+  return f ? P.rutaFoto(f) : "";
+}
+function mini(src, cls) { return src ? '<img class="mini-foto ' + (cls || "") + '" src="' + esc(src) + '" alt="" loading="lazy">' : '<span class="mini-foto ' + (cls || "") + '"></span>'; }
+function costoDe(id) { var x = D.inv.productos[id]; return x && x.costo != null && x.costo !== "" ? Number(x.costo) : null; }
+function costoItem(i) { var p = i.invId ? porId(i.invId) : porNombre(i.prod); return p ? costoDe(p.id) : null; }
+
+/* ---------- inventario: piezas con cambios pendientes ---------- */
+// Los toques en + y − se juntan y se guardan ~1 segundo después del último
+var PEND = {}, VUELO = {}, invTimer = null;
+function pendientesInv() { return Object.keys(PEND).length + Object.keys(VUELO).length; }
+function clave(id, color, talla) { return id + "\u0001" + color + "\u0001" + (talla == null ? "" : talla); }
+function aplicar(datos, cambios) {
+  Object.keys(cambios).forEach(function (k) {
+    var p = k.split("\u0001"), id = p[0], color = p[1], talla = p[2], v = cambios[k];
+    var prod = datos.productos[id] || (datos.productos[id] = {});
+    var st = prod.stock || (prod.stock = {});
+    if (v === "contar") { if (!st[color]) st[color] = {}; return; }
+    if (v === "nocontar") { delete st[color]; return; }
+    var c = st[color] || (st[color] = {});
+    c[talla] = Math.max(0, (Number(c[talla]) || 0) + v);
+  });
+  return datos;
+}
+function sumar(dest, k, v) {
+  if (typeof v === "string") { dest[k] = v; return; }
+  dest[k] = (typeof dest[k] === "number" ? dest[k] : 0) + v;
+  if (dest[k] === 0) delete dest[k];
+}
+function stockVisible(id) {
+  var vista = { productos: {} };
+  vista.productos[id] = clon(D.inv.productos[id] || {});
+  // aplicar en orden: lo que se está guardando y luego lo pendiente
+  aplicar(vista, filtrar(VUELO, id)); aplicar(vista, filtrar(PEND, id));
+  return vista.productos[id].stock || {};
+}
+function filtrar(m, id) { var r = {}; Object.keys(m).forEach(function (k) { if (k.indexOf(id + "\u0001") === 0) r[k] = m[k]; }); return r; }
+function moverStock(id, color, talla, delta, ya) {
+  sumar(PEND, clave(id, color, talla), delta);
+  clearTimeout(invTimer);
+  if (ya) guardarInv(); else invTimer = setTimeout(guardarInv, 900);
+  estado(); pintar();
+}
+function marcarContar(id, color, quitar) { PEND[clave(id, color)] = quitar ? "nocontar" : "contar"; clearTimeout(invTimer); guardarInv(); pintar(); }
+function guardarInv() {
+  clearTimeout(invTimer);
+  if (!Object.keys(PEND).length) return;
+  var lote = PEND; PEND = {};
+  Object.keys(lote).forEach(function (k) { sumar(VUELO, k, lote[k]); });
+  cambiar("inv", function (datos) { aplicar(datos, lote); }, "Inventario").then(function () {
+    Object.keys(lote).forEach(function (k) { if (typeof lote[k] === "number") { sumar(VUELO, k, -lote[k]); } else if (VUELO[k] === lote[k]) delete VUELO[k]; });
+    estado(); pintar();
+  }, function (e) {
+    Object.keys(lote).forEach(function (k) { if (typeof lote[k] === "number") sumar(VUELO, k, -lote[k]); else delete VUELO[k]; sumar(PEND, k, lote[k]); });
+    estado(); pintar();
+    P.mensaje("No se guardó el inventario", "<p style='margin:0'>" + esc(errDatos(e)) + " Tus cambios siguen en pantalla.</p>", [{ t: "Después" }, { t: "Reintentar", rojo: true, fn: guardarInv }]);
+  });
+}
+function piezasDe(id) {
+  var st = stockVisible(id), n = 0, contado = false;
+  Object.keys(st).forEach(function (c) { contado = true; Object.keys(st[c]).forEach(function (t) { n += Number(st[c][t]) || 0; }); });
+  return contado ? n : null;
+}
+
+/* ---------- pintar ---------- */
+var vistaActual = null;
+function pintar() {
+  var n = D.enc.filter(function (e) { return e.estado === "llego"; }).length;
+  var b = $("#n-entregar"); b.textContent = n; b.hidden = !n;
+  if (vistaActual === "encargos") pintarEnc();
+  else if (vistaActual === "ventas") pintarVen();
+  else if (vistaActual === "inventario") pintarInv();
+}
+function vacioHTML(t, d) { return '<div class="vacio"><b>' + t + "</b>" + (d || "") + "</div>"; }
+
+function renglonesHTML(items) {
+  return '<ul class="renglones">' + (items || []).map(function (i) {
+    var p = i.invId ? porId(i.invId) : porNombre(i.prod);
+    return "<li>" + mini(fotoDe(p, i.color)) + '<span class="rn">' + esc(i.prod || "Prenda") + " <small>" + esc([i.color, i.talla].filter(Boolean).join(" · ")) + '</small></span><span class="rp">' + (i.precio ? money(i.precio) : "") + "</span></li>";
+  }).join("") + "</ul>";
+}
+
+function pintarEnc() {
+  var act = D.enc.filter(function (e) { return ACTIVOS.indexOf(e.estado) >= 0; });
+  $("#s-porpedir").textContent = OK ? D.enc.filter(function (e) { return e.estado === "pendiente"; }).reduce(function (s, e) { return s + (e.items || []).length; }, 0) : "–";
+  $("#s-porentregar").textContent = OK ? D.enc.filter(function (e) { return e.estado === "llego"; }).length : "–";
+  $("#s-porcobrar").textContent = OK ? money(act.reduce(function (s, e) { return s + Math.max(0, totalDe(e.items) - num(e.anticipo)); }, 0)) : "–";
+  $$("[data-encf]").forEach(function (x) { x.setAttribute("aria-pressed", String(UI.encF === x.dataset.encf)); });
+  var cuenta = { activos: act.length, todos: D.enc.length };
+  Object.keys(ESTADOS).forEach(function (k) { cuenta[k] = D.enc.filter(function (e) { return e.estado === k; }).length; });
+  $("#f-enc").innerHTML = [["activos", "Activos"], ["pendiente", "Por pedir"], ["pedido", "Pedidos"], ["llego", "Por entregar"], ["entregado", "Entregados"], ["cancelado", "Cancelados"], ["todos", "Todos"]]
+    .map(function (c) { return '<button class="filtro" data-f="' + c[0] + '" aria-pressed="' + (UI.encF === c[0]) + '">' + c[1] + '<span class="n">' + cuenta[c[0]] + "</span></button>"; }).join("");
+  if (!OK) return;
+  var q = norm($("#q-enc").value);
+  var l = D.enc.filter(function (e) { return UI.encF === "todos" || (UI.encF === "activos" ? ACTIVOS.indexOf(e.estado) >= 0 : e.estado === UI.encF); });
+  if (q) l = l.filter(function (e) { return norm([e.cliente, e.tel, digitos(e.tel), e.notas].concat((e.items || []).map(function (i) { return i.prod + " " + i.color + " " + i.talla; })).join(" ")).indexOf(q) >= 0; });
+  var orden = { llego: 0, pendiente: 1, pedido: 2, entregado: 3, cancelado: 4 };
+  l.sort(function (a, b) { return (orden[a.estado] - orden[b.estado]) || String(b.creado).localeCompare(String(a.creado)); });
+  if (!l.length) {
+    $("#list-enc").innerHTML = D.enc.length ? vacioHTML("Nada por aquí", "Prueba otro filtro o búsqueda.")
+      : vacioHTML("Aún no hay encargos", "Toca «+ Encargo» cuando un cliente te pida algo: anota su nombre, su número y la prenda.");
+    return;
+  }
+  $("#list-enc").innerHTML = l.map(function (e) {
+    var st = ESTADOS[e.estado] || ESTADOS.pendiente, tot = totalDe(e.items), ant = num(e.anticipo), resta = Math.max(0, tot - ant), wa = waLink(e.tel);
+    return '<article class="tarjeta" data-id="' + esc(e.id) + '"><div class="tarjeta__cab"><div class="tarjeta__quien"><h3>' + esc(e.cliente || "Sin nombre") + "</h3><p>" +
+      (e.tel ? esc(fmtTel(e.tel)) + " · " : "") + esc(fdate(e.creado)) + " (" + hace(e.creado) + ")</p></div>" +
+      '<span class="pildora st-' + esc(e.estado) + '">' + st.t + "</span></div>" + renglonesHTML(e.items) +
+      '<div class="cuentas"><span>Total <b>' + money(tot) + "</b></span><span>Anticipo <b>" + money(ant) + '</b></span><span class="' + (resta && ACTIVOS.indexOf(e.estado) >= 0 ? "debe" : "") + '">Resta <b>' + money(resta) + "</b></span></div>" +
+      (e.notas ? '<p class="nota">' + esc(e.notas) + "</p>" : "") +
+      '<div class="acciones">' + (st.sig ? '<button class="btn btn--chico btn--rojo" data-act="sig">' + st.btn + "</button>" : "") +
+      (wa ? '<a class="btn btn--chico" href="' + wa + '" target="_blank" rel="noopener">WhatsApp</a>' : "") +
+      (e.tel ? '<button class="btn btn--chico btn--linea" data-act="tel">Copiar número</button>' : "") +
+      '<button class="btn btn--chico btn--linea" data-act="editar">Editar</button></div></article>';
+  }).join("");
+}
+
+function pintarVen() {
+  if (!$("#mes").value) $("#mes").value = UI.mes;
+  var mes = $("#mes").value || UI.mes;
+  var delMes = D.ven.filter(function (v) { return String(v.fecha || "").indexOf(mes) === 0; });
+  var tot = delMes.reduce(function (s, v) { return s + num(v.total); }, 0), piezas = 0, gan = 0, conCosto = 0, porM = {};
+  delMes.forEach(function (v) {
+    porM[v.metodo || "Otro"] = (porM[v.metodo || "Otro"] || 0) + num(v.total);
+    (v.items || []).forEach(function (i) { piezas++; var c = costoItem(i); if (c != null) { gan += num(i.precio) - c; conCosto++; } });
+  });
+  $("#s-vendido").textContent = OK ? money(tot) : "–";
+  $("#s-ventasn").textContent = delMes.length + (delMes.length === 1 ? " venta" : " ventas");
+  $("#s-piezas").textContent = OK ? piezas : "–";
+  $("#s-metodos").textContent = Object.keys(porM).length ? Object.keys(porM).map(function (k) { return k.slice(0, 5) + ". " + money(porM[k]); }).join(" · ") : "este mes";
+  $("#s-ganancia").textContent = conCosto ? money(gan) : "–";
+  $("#s-gananciaq").textContent = conCosto ? (conCosto === piezas ? "de todas las piezas" : "de " + conCosto + " de " + piezas + " piezas") : "pon costos en Inventario";
+  if (!OK) return;
+  var q = norm($("#q-ven").value);
+  var l = q ? D.ven.filter(function (v) { return norm([v.cliente, v.tel, v.notas, v.metodo].concat((v.items || []).map(function (i) { return i.prod + " " + i.color + " " + i.talla; })).join(" ")).indexOf(q) >= 0; }) : delMes;
+  l = l.slice().sort(function (a, b) { return String(b.fecha).localeCompare(String(a.fecha)) || String(b.creado).localeCompare(String(a.creado)); });
+  if (!l.length) {
+    $("#list-ven").innerHTML = D.ven.length ? vacioHTML("Sin ventas en este mes", "Cambia el mes arriba o busca por nombre.")
+      : vacioHTML("Aún no hay ventas", "Toca «+ Venta» cada vez que vendas algo. Si la prenda está contada en tu inventario, se descuenta sola. Al entregar un encargo también se registra aquí.");
+    return;
+  }
+  var html = "", dia = "";
+  l.forEach(function (v) {
+    if (v.fecha !== dia) {
+      dia = v.fecha;
+      html += '<div class="dia"><span>' + esc(fdate(v.fecha)) + "</span><span>" + money(l.filter(function (x) { return x.fecha === v.fecha; }).reduce(function (s, x) { return s + num(x.total); }, 0)) + "</span></div>";
+    }
+    var wa = waLink(v.tel);
+    html += '<article class="tarjeta" data-id="' + esc(v.id) + '"><div class="tarjeta__cab"><div class="tarjeta__quien"><h3>' + esc(v.cliente || "Venta de mostrador") + "</h3><p>" +
+      esc([v.metodo, v.tel ? fmtTel(v.tel) : "", v.encargoId ? "de un encargo" : ""].filter(Boolean).join(" · ")) + '</p></div><span class="prod__precio"><b>' + money(v.total) + "</b></span></div>" +
+      renglonesHTML(v.items) + (v.notas ? '<p class="nota">' + esc(v.notas) + "</p>" : "") +
+      '<div class="acciones">' + (wa ? '<a class="btn btn--chico" href="' + wa + '" target="_blank" rel="noopener">WhatsApp</a>' : "") +
+      '<button class="btn btn--chico btn--linea" data-act="editar">Editar</button></div></article>';
+  });
+  $("#list-ven").innerHTML = html;
+}
+
+var FILTROS_INV = {
+  todos: function () { return true; },
+  existencia: function (p) { return (piezasDe(p.id) || 0) > 0; },
+  sincontar: function (p) { return piezasDe(p.id) == null && !p.sobrePedido; },
+  agotado: function (p) { return piezasDe(p.id) === 0 && !p.sobrePedido; },
+  sobrepedido: function (p) { return !!p.sobrePedido; }
+};
+function pintarInv() {
+  var cat = catalogo(), piezas = 0, valor = 0, sinContar = 0, conPiezas = 0;
+  cat.forEach(function (p) { var n = piezasDe(p.id); if (n == null) { if (!p.sobrePedido) sinContar++; } else { piezas += n; valor += n * num(p.precio); if (n > 0) conPiezas++; } });
+  $("#s-stock").textContent = OK ? piezas : "–";
+  $("#s-stockp").textContent = conPiezas + (conPiezas === 1 ? " prenda" : " prendas");
+  $("#s-valor").textContent = OK ? money(valor) : "–";
+  $("#s-sincontar").textContent = OK ? sinContar : "–";
+  $$("[data-invf]").forEach(function (x) { x.setAttribute("aria-pressed", String(UI.invF === x.dataset.invf)); });
+  $("#f-inv").innerHTML = [["todos", "Todas"], ["existencia", "Con piezas"], ["sincontar", "Sin contar"], ["agotado", "Agotadas"], ["sobrepedido", "Sobre pedido"]]
+    .map(function (c) { return '<button class="filtro" data-f="' + c[0] + '" aria-pressed="' + (UI.invF === c[0]) + '">' + c[1] + '<span class="n">' + cat.filter(FILTROS_INV[c[0]]).length + "</span></button>"; }).join("");
+  if (!OK) return;
+  var q = norm($("#q-inv").value);
+  var l = cat.filter(FILTROS_INV[UI.invF] || FILTROS_INV.todos);
+  if (q) l = l.filter(function (p) { return norm(p.marca + " " + p.nombre + " " + (p.colores || []).map(function (c) { return c.nombre; }).join(" ")).indexOf(q) >= 0; });
+  if (!l.length) { $("#list-inv").innerHTML = cat.length ? vacioHTML("Nada por aquí", "Prueba otro filtro o búsqueda.") : vacioHTML("Tu catálogo está vacío", "Agrega prendas en Tienda o G5."); return; }
+  $("#list-inv").innerHTML = l.map(function (p) {
+    var n = piezasDe(p.id), st = stockVisible(p.id), chips = [];
+    if (p.g5) chips.push('<span class="chip chip--rojo">G5</span>');
+    if (p.oculto) chips.push('<span class="chip">Oculta</span>');
+    if (p.sobrePedido) chips.push('<span class="chip">Sobre pedido</span>');
+    if (n == null && !p.sobrePedido) chips.push('<span class="chip chip--amarillo">Sin contar</span>');
+    else if (n === 0 && !p.sobrePedido) chips.push('<span class="chip chip--rojo">Agotada</span>');
+    else if (n > 0) chips.push('<span class="chip chip--hueso">' + n + (n === 1 ? " pieza" : " piezas") + "</span>");
+    var colores = (p.colores || []).map(function (c) { return c.nombre; });
+    Object.keys(st).forEach(function (c) { if (colores.indexOf(c) < 0) colores.push(c); }); // color que ya no está en el catálogo
+    var varios = colores.length > 1;
+    var cols = colores.map(function (cn) {
+      var enCat = (p.colores || []).some(function (c) { return c.nombre === cn; });
+      var tit = "<span>" + (varios ? mini(fotoDe(p, cn), "mini-foto--xs") : "") + esc(cn) + (enCat ? "" : ' <small style="color:var(--hueso-3)">(ya no está en el catálogo)</small>') + "</span>";
+      var dc = ' data-color="' + esc(cn) + '"';
+      if (!st[cn]) return '<div class="inv-color"><div class="inv-color__n">' + tit + '<button class="btn btn--chico" data-act="contar"' + dc + ">Contar piezas</button></div></div>";
+      var tallas = tallasDe(p, cn);
+      Object.keys(st[cn]).forEach(function (t) { if (tallas.indexOf(t) < 0 && st[cn][t] > 0) tallas.push(t); });
+      var tot = tallas.reduce(function (s, t) { return s + (Number(st[cn][t]) || 0); }, 0);
+      return '<div class="inv-color"><div class="inv-color__n">' + tit + "<b>" + tot + '</b></div><div class="tallas-stock">' + tallas.map(function (t) {
+        var k = Number(st[cn][t]) || 0, dt = dc + ' data-talla="' + esc(t) + '"';
+        return '<div class="ts' + (k ? " hay" : "") + '"><button data-act="menos"' + dt + ' aria-label="Quitar una ' + esc(t) + '">−</button><span><i>' + esc(t) + "</i><b>" + k + '</b></span><button data-act="mas"' + dt + ' aria-label="Agregar una ' + esc(t) + '">+</button></div>';
+      }).join("") + "</div></div>";
+    }).join("");
+    var costo = costoDe(p.id), margen = costo != null && num(p.precio) ? Math.round((num(p.precio) - costo) / num(p.precio) * 100) : null;
+    return '<article class="tarjeta" data-id="' + esc(p.id) + '"><div class="prod__cab">' + mini(fotoDe(p), "mini-foto--lg") +
+      '<div class="prod__nom"><small>' + esc(p.marca) + "</small><h3>" + esc(p.nombre) + '</h3><span class="chips">' + chips.join("") + "</span></div>" +
+      '<div class="prod__precio"><b>' + (p.precio != null ? money(p.precio) : "Consultar") + '</b><button data-act="costo">' + (costo != null ? "costo " + money(costo) + (margen != null ? " · " + margen + "%" : "") : "poner costo") + "</button></div></div>" +
+      cols + "</article>";
+  }).join("");
+}
+
+/* ---------- eventos de las listas ---------- */
+$("#f-enc").addEventListener("click", function (e) { var b = e.target.closest("[data-f]"); if (b) { UI.encF = b.dataset.f; pintarEnc(); } });
+$("#f-inv").addEventListener("click", function (e) { var b = e.target.closest("[data-f]"); if (b) { UI.invF = b.dataset.f; pintarInv(); } });
+$$("[data-encf]").forEach(function (b) { b.addEventListener("click", function () { UI.encF = UI.encF === b.dataset.encf ? "activos" : b.dataset.encf; pintarEnc(); }); });
+$$("[data-invf]").forEach(function (b) { b.addEventListener("click", function () { UI.invF = UI.invF === b.dataset.invf ? "todos" : b.dataset.invf; pintarInv(); }); });
+$("#q-enc").addEventListener("input", pintarEnc);
+$("#q-ven").addEventListener("input", pintarVen);
+$("#q-inv").addEventListener("input", pintarInv);
+$("#mes").addEventListener("change", function () { UI.mes = $("#mes").value || hoy().slice(0, 7); pintarVen(); });
+$$("[data-estado]").forEach(function (el) { el.addEventListener("click", function () { if (Object.keys(PEND).length) guardarInv(); }); });
+
+function listo() { if (OK) return true; toast(SIN_ACCESO ? "Tu llave no tiene acceso a onyxfit-datos" : "Todavía cargando tus datos…"); return false; }
+function copiar(t, msg) {
+  if (navigator.clipboard && navigator.clipboard.writeText) return navigator.clipboard.writeText(t).then(function () { toast(msg || "Copiado"); }, function () { toast("Mantén presionado el texto para copiarlo"); });
+  toast("Mantén presionado el texto para copiarlo"); return Promise.resolve();
+}
+function fallo(e) { toast(errDatos(e)); }
+
+$("#list-enc").addEventListener("click", function (e) {
+  var b = e.target.closest("[data-act]"); if (!b || !listo()) return;
+  var enc = D.enc.find(function (x) { return x.id === b.closest(".tarjeta").dataset.id; }); if (!enc) return;
+  var act = b.dataset.act;
+  if (act === "editar") return abrirEncargo(enc);
+  if (act === "tel") return copiar(digitos(enc.tel), "Número copiado");
+  if (act === "sig") {
+    var sig = ESTADOS[enc.estado].sig;
+    if (sig === "entregado") return abrirEntrega(enc);
+    b.disabled = true;
+    cambiar("enc", function (l) { var x = l.find(function (y) { return y.id === enc.id; }); if (!x) return false; x.estado = sig; x.actualizado = new Date().toISOString(); }, "Encargo: " + ESTADOS[sig].t)
+      .then(function () { toast(ESTADOS[sig].t); }, function (er) { b.disabled = false; fallo(er); });
+  }
+});
+$("#list-ven").addEventListener("click", function (e) {
+  var b = e.target.closest("[data-act]"); if (!b || !listo()) return;
+  var v = D.ven.find(function (x) { return x.id === b.closest(".tarjeta").dataset.id; }); if (v) abrirVenta(v);
+});
+$("#list-inv").addEventListener("click", function (e) {
+  var b = e.target.closest("[data-act]"); if (!b || !listo()) return;
+  var id = b.closest(".tarjeta").dataset.id, act = b.dataset.act;
+  if (act === "costo") return abrirCosto(id);
+  if (act === "mas" || act === "menos") {
+    if (act === "menos" && !(Number((stockVisible(id)[b.dataset.color] || {})[b.dataset.talla]) > 0)) return;
+    return moverStock(id, b.dataset.color, b.dataset.talla, act === "mas" ? 1 : -1);
+  }
+  if (act === "contar") return marcarContar(id, b.dataset.color);
+});
+$("#nuevo-enc").addEventListener("click", function () { if (listo()) abrirEncargo(null); });
+$("#nueva-ven").addEventListener("click", function () { if (listo()) abrirVenta(null); });
+$("#btn-lista").addEventListener("click", function () { if (listo()) abrirLista(); });
+
+/* ---------- hoja (diálogo) ---------- */
+var hoja = $("#hoja2");
+function abrirHoja(titulo, cuerpo, pie) {
+  $("#h2-t").textContent = titulo; $("#h2-c").innerHTML = cuerpo; $("#h2-p").innerHTML = pie;
+  if (!hoja.open) hoja.showModal();
+  $("#h2-c").scrollTop = 0;
+}
+function cerrarHoja() { if (hoja.open) hoja.close(); }
+hoja.addEventListener("click", function (e) { if (e.target === hoja || e.target.closest("[data-cerrar2]")) cerrarHoja(); });
+$("#h2-form").addEventListener("submit", function (e) { e.preventDefault(); });
+function segHTML(id, ops, val) { return '<div class="seg" id="' + id + '">' + ops.map(function (o) { return '<button type="button" data-v="' + esc(o) + '" aria-pressed="' + (o === val) + '">' + esc(o) + "</button>"; }).join("") + "</div>"; }
+function segVal(id) { var b = $("#" + id + ' [aria-pressed="true"]'); return b ? b.dataset.v : ""; }
+$("#h2-c").addEventListener("click", function (e) {
+  var b = e.target.closest(".seg button"); if (!b) return;
+  $$("button", b.parentElement).forEach(function (x) { x.setAttribute("aria-pressed", String(x === b)); });
+});
+function confirmar(titulo, texto, ok, fn) { P.mensaje(titulo, "<p style='margin:0'>" + esc(texto) + "</p>", [{ t: "Cancelar" }, { t: ok, peligro: true, fn: fn }]); }
+
+/* ---------- renglones de prendas (encargos y ventas) ---------- */
+function llenarDatalist() {
+  var sig = (P.S.productos || []).map(function (p) { return p.id + p.nombre + p.precio; }).join("|");
+  if (llenarDatalist.sig === sig) return; llenarDatalist.sig = sig;
+  $("#dl-prendas").innerHTML = catalogo().map(function (p) { return '<option value="' + esc(nombreDe(p)) + '">' + esc(p.marca + (p.precio != null ? " · " + money(p.precio) : "") + (p.g5 ? " · G5" : "")) + "</option>"; }).join("");
+}
+var sec = 0;
+function renglonHTML(it, modo) {
+  var k = ++sec;
+  return '<div class="renglon" data-k="' + k + '"><div class="renglon__top"><span class="r-foto">' + mini("") + '</span><input class="r-prod" list="dl-prendas" placeholder="Prenda (escribe para buscar)" value="' + esc(it.prod || "") + '" autocomplete="off"><button type="button" class="renglon__x" data-quitar aria-label="Quitar prenda">×</button></div>' +
+    '<div class="renglon__r"><input class="r-color" list="dl-c' + k + '" placeholder="Color" value="' + esc(it.color || "") + '" autocomplete="off"><datalist id="dl-c' + k + '"></datalist>' +
+    '<select class="r-talla" aria-label="Talla"></select><input class="r-precio" inputmode="numeric" placeholder="Precio $" value="' + (it.precio ? esc(it.precio) : "") + '"></div>' +
+    (modo === "venta" ? '<div class="pista r-pista"></div>' : "") + "</div>";
+}
+function hidratar(row, it, modo) {
+  var p = porNombre($(".r-prod", row).value), color = $(".r-color", row).value;
+  $(".r-foto", row).innerHTML = mini(fotoDe(p, color));
+  $("datalist", row).innerHTML = p ? (p.colores || []).map(function (c) { return '<option value="' + esc(c.nombre) + '">'; }).join("") : "";
+  var cn = p && (p.colores || []).find(function (c) { return norm(c.nombre) === norm(color); });
+  var tallas = p ? tallasDe(p, cn ? cn.nombre : null) : ["XS"].concat(P.TALLAS_STD);
+  var cur = it ? it.talla : $(".r-talla", row).value;
+  var ops = [""].concat(tallas); if (cur && ops.indexOf(cur) < 0) ops.push(cur);
+  $(".r-talla", row).innerHTML = ops.map(function (t) { return '<option value="' + esc(t) + '"' + (t === cur ? " selected" : "") + ">" + (t ? esc(t) : "Talla") + "</option>"; }).join("");
+  if (modo === "venta") {
+    var h = $(".r-pista", row);
+    if (!p) { h.textContent = $(".r-prod", row).value ? "No está en el catálogo: no se descontará nada del inventario." : ""; return; }
+    if (!cn) { h.textContent = "Elige el color para ver cuántas hay."; return; }
+    var st = stockVisible(p.id)[cn.nombre];
+    if (!st) { h.textContent = "Este color no está contado en el inventario: no se descontará."; return; }
+    var hay = Object.keys(st).filter(function (t) { return st[t] > 0; }).map(function (t) { return t + "×" + st[t]; }).join(", ");
+    h.innerHTML = hay ? "En inventario: <b>" + esc(hay) + "</b>" : "No hay piezas de este color en el inventario.";
+  }
+}
+function conectarRenglones(caja, modo, alCambiar) {
+  caja.addEventListener("input", function (e) {
+    var row = e.target.closest(".renglon"); if (!row) return;
+    if (e.target.classList.contains("r-prod")) {
+      var p = porNombre(e.target.value);
+      if (p) {
+        if (!$(".r-precio", row).value && p.precio != null) $(".r-precio", row).value = p.precio;
+        if ((p.colores || []).length === 1 && !$(".r-color", row).value) $(".r-color", row).value = p.colores[0].nombre;
+      }
+    }
+    hidratar(row, null, modo); alCambiar();
+  });
+  caja.addEventListener("change", function (e) { var row = e.target.closest(".renglon"); if (row) { hidratar(row, null, modo); alCambiar(); } });
+  caja.addEventListener("click", function (e) { if (e.target.closest("[data-quitar]")) { e.target.closest(".renglon").remove(); alCambiar(); } });
+}
+function agregarRenglon(caja, it, modo) {
+  caja.insertAdjacentHTML("beforeend", renglonHTML(it || {}, modo));
+  var row = caja.lastElementChild; hidratar(row, it || {}, modo); return row;
+}
+function leerRenglones(caja) {
+  return $$(".renglon", caja).map(function (row) {
+    var prod = $(".r-prod", row).value.trim(), p = porNombre(prod), color = $(".r-color", row).value.trim();
+    if (p) { var c = (p.colores || []).find(function (x) { return norm(x.nombre) === norm(color); }); if (c) color = c.nombre; }
+    return { prod: p ? nombreDe(p) : prod, invId: p ? p.id : null, color: color, talla: $(".r-talla", row).value, precio: num($(".r-precio", row).value) };
+  }).filter(function (i) { return i.prod; });
+}
+
+/* ---------- encargo ---------- */
+function abrirEncargo(enc) {
+  llenarDatalist();
+  var e = enc || { estado: "pendiente", items: [{}] };
+  abrirHoja(enc ? "Editar encargo" : "Nuevo encargo",
+    '<div class="dos"><div class="campo"><label for="f-cli">Cliente</label><input id="f-cli" value="' + esc(e.cliente || "") + '" placeholder="Nombre" autocomplete="off"></div>' +
+    '<div class="campo"><label for="f-tel">WhatsApp</label><input id="f-tel" inputmode="tel" value="' + esc(e.tel || "") + '" placeholder="10 dígitos" autocomplete="off"></div></div>' +
+    '<div class="campo"><span class="lbl">Qué pidió</span><div id="f-items" style="display:flex;flex-direction:column;gap:8px"></div><button type="button" class="btn btn--chico" id="f-add" style="align-self:flex-start">+ Otra prenda</button></div>' +
+    '<div class="total"><span>Total</span><b id="f-total">$0</b></div>' +
+    '<div class="dos"><div class="campo"><label for="f-ant">Anticipo</label><input id="f-ant" inputmode="numeric" value="' + (e.anticipo ? esc(e.anticipo) : "") + '" placeholder="$0"></div>' +
+    '<div class="campo"><label for="f-est">Estado</label><select id="f-est">' + Object.keys(ESTADOS).map(function (k) { return '<option value="' + k + '"' + (k === e.estado ? " selected" : "") + ">" + ESTADOS[k].t + "</option>"; }).join("") + "</select></div></div>" +
+    '<div class="campo"><label for="f-not">Notas</label><textarea id="f-not" rows="3" placeholder="Ej. lo quiere para el viernes, entrega en Pachuca">' + esc(e.notas || "") + "</textarea></div>",
+    (enc ? '<button type="button" class="btn btn--peligro" id="f-del" style="margin-right:auto">Borrar</button>' : "") +
+    '<button type="button" class="btn btn--linea" data-cerrar2>Cancelar</button><button type="button" class="btn btn--rojo" id="f-save">Guardar</button>');
+  var caja = $("#f-items");
+  function upd() { $("#f-total").textContent = money(totalDe(leerRenglones(caja))); }
+  conectarRenglones(caja, "encargo", upd);
+  (e.items && e.items.length ? e.items : [{}]).forEach(function (it) { agregarRenglon(caja, it, "encargo"); });
+  upd();
+  $("#f-add").addEventListener("click", function () { $(".r-prod", agregarRenglon(caja, {}, "encargo")).focus(); });
+  if (!enc) setTimeout(function () { $("#f-cli").focus(); }, 50);
+  $("#f-save").addEventListener("click", function (ev) {
+    var items = leerRenglones(caja), cliente = $("#f-cli").value.trim(), tel = $("#f-tel").value.trim();
+    if (!cliente && !tel) { toast("Pon al menos el nombre o el número"); return; }
+    if (!items.length) { toast("Anota qué prenda pidió"); return; }
+    var ahora = new Date().toISOString();
+    var dato = { id: enc ? enc.id : nuevoId(), cliente: cliente, tel: tel, items: items, anticipo: num($("#f-ant").value), estado: $("#f-est").value, notas: $("#f-not").value.trim(),
+      creado: enc ? enc.creado : ahora, actualizado: ahora, ventaId: enc ? (enc.ventaId || null) : null };
+    if (enc && enc.entregado) dato.entregado = enc.entregado;
+    ev.target.disabled = true;
+    cambiar("enc", function (l) { var i = l.findIndex(function (x) { return x.id === dato.id; }); if (i >= 0) l[i] = dato; else l.push(dato); }, enc ? "Actualiza encargo" : "Encargo nuevo")
+      .then(function () { cerrarHoja(); toast(enc ? "Encargo guardado" : "Encargo anotado"); }, function (er) { ev.target.disabled = false; fallo(er); });
+  });
+  if (enc) $("#f-del").addEventListener("click", function () {
+    confirmar("¿Borrar encargo?", "Se borra el encargo de " + (enc.cliente || "este cliente") + ". No se puede deshacer.", "Borrar", function () {
+      cambiar("enc", function (l) { var i = l.findIndex(function (x) { return x.id === enc.id; }); if (i < 0) return false; l.splice(i, 1); }, "Borra encargo")
+        .then(function () { cerrarHoja(); toast("Encargo borrado"); }, fallo);
+    });
+  });
+}
+
+/* ---------- entregar ---------- */
+function elegibles(items) {
+  // Marca qué prendas se pueden descontar del inventario (contadas y con piezas)
+  var usados = {};
+  return items.map(function (it) {
+    var d = false;
+    if (it.invId && it.color && it.talla) {
+      var st = stockVisible(it.invId)[it.color], k = it.invId + "|" + it.color + "|" + it.talla;
+      if (st && (Number(st[it.talla]) || 0) > (usados[k] || 0)) { d = true; usados[k] = (usados[k] || 0) + 1; }
+    }
+    return Object.assign({}, it, { descontado: d });
+  });
+}
+function descontar(items, signo) {
+  var n = 0;
+  items.forEach(function (i) { if (i.descontado) { sumar(PEND, clave(i.invId, i.color, i.talla), signo); n++; } });
+  if (n) guardarInv();
+  return n;
+}
+function abrirEntrega(enc) {
+  var tot = totalDe(enc.items), resta = Math.max(0, tot - num(enc.anticipo)), items = enc.items || [];
+  var desc = elegibles(items).filter(function (i) { return i.descontado; }).length;
+  abrirHoja("Entregar encargo",
+    '<p style="margin:0">' + esc(enc.cliente || "Cliente") + " · " + items.length + (items.length === 1 ? " prenda" : " prendas") + "</p>" + renglonesHTML(items) +
+    '<div class="total"><span>Te falta cobrar</span><b>' + money(resta) + "</b></div>" +
+    '<div class="campo"><span class="lbl">¿Cómo te pagó?</span>' + segHTML("e-met", METODOS, "Efectivo") + "</div>" +
+    '<label class="check"><input type="checkbox" id="e-venta"' + (enc.ventaId ? " disabled" : " checked") + "> " + (enc.ventaId ? "Ya está registrado en ventas" : "Registrar en ventas (" + money(tot) + ")") + "</label>" +
+    '<label class="check"><input type="checkbox" id="e-inv"' + (desc && !enc.ventaId ? " checked" : " disabled") + "> " + (desc ? "Descontar " + desc + (desc === 1 ? " pieza" : " piezas") + " del inventario" : "Estas prendas no están contadas en el inventario") + "</label>",
+    '<button type="button" class="btn btn--linea" data-cerrar2>Cancelar</button><button type="button" class="btn btn--rojo" id="e-ok">Marcar entregado</button>');
+  $("#e-ok").addEventListener("click", function (ev) {
+    ev.target.disabled = true;
+    var ahora = new Date().toISOString(), ventaId = enc.ventaId || null, regVenta = $("#e-venta").checked && !ventaId, bajar = $("#e-inv").checked, vitems = null;
+    var paso = Promise.resolve();
+    if (regVenta) {
+      ventaId = nuevoId();
+      vitems = bajar ? elegibles(items) : items.map(function (i) { return Object.assign({}, i, { descontado: false }); });
+      var venta = { id: ventaId, fecha: hoy(), cliente: enc.cliente || "", tel: enc.tel || "", items: vitems, total: tot, metodo: segVal("e-met"), notas: "", encargoId: enc.id, creado: ahora };
+      paso = cambiar("ven", function (l) { l.push(venta); }, "Venta (encargo entregado)");
+    }
+    paso.then(function () {
+      if (vitems) descontar(vitems, -1);
+      else if (bajar && !regVenta) descontar(elegibles(items), -1);
+      return cambiar("enc", function (l) { var x = l.find(function (y) { return y.id === enc.id; }); if (!x) return false; x.estado = "entregado"; x.ventaId = ventaId; x.entregado = ahora; x.actualizado = ahora; }, "Encargo entregado");
+    }).then(function () { cerrarHoja(); toast(regVenta ? "Entregado y registrado en ventas" : "Entregado"); }, function (er) { ev.target.disabled = false; fallo(er); });
+  });
+}
+
+/* ---------- lista para pedir ---------- */
+function abrirLista() {
+  var pend = D.enc.filter(function (e) { return e.estado === "pendiente"; }), junto = {};
+  pend.forEach(function (e) { (e.items || []).forEach(function (i) { var k = [i.prod, i.color, i.talla].filter(Boolean).join(" · "); junto[k] = (junto[k] || 0) + 1; }); });
+  var texto = Object.keys(junto).sort().map(function (k) { return junto[k] + "× " + k; }).join("\n");
+  abrirHoja("Lista para pedir",
+    pend.length ? '<p class="pista" style="margin:0">Todo lo de los encargos «Por pedir» (' + pend.length + (pend.length === 1 ? " encargo" : " encargos") + "), junto.</p>" + '<div class="copiable">' + esc(texto) + "</div>" +
+      '<label class="check"><input type="checkbox" id="l-marcar"> Marcar estos encargos como «Pedido a tienda»</label>'
+      : vacioHTML("No hay nada por pedir", "Los encargos nuevos entran como «Por pedir»."),
+    '<button type="button" class="btn btn--linea" data-cerrar2>Cerrar</button>' + (pend.length ? '<button type="button" class="btn btn--rojo" id="l-copiar">Copiar lista</button>' : ""));
+  if (!pend.length) return;
+  $("#l-copiar").addEventListener("click", function () {
+    copiar(texto, "Lista copiada").then(function () {
+      if (!$("#l-marcar").checked) return;
+      var ids = pend.map(function (e) { return e.id; }), ahora = new Date().toISOString();
+      cambiar("enc", function (l) { l.forEach(function (x) { if (ids.indexOf(x.id) >= 0 && x.estado === "pendiente") { x.estado = "pedido"; x.actualizado = ahora; } }); }, "Encargos pedidos a tienda")
+        .then(function () { cerrarHoja(); toast("Lista copiada y encargos marcados como pedidos"); }, fallo);
+    });
+  });
+}
+
+/* ---------- venta ---------- */
+function abrirVenta(v) {
+  llenarDatalist();
+  var e = v || { fecha: hoy(), metodo: "Efectivo", items: [{}] };
+  abrirHoja(v ? "Editar venta" : "Nueva venta",
+    '<div class="campo"><span class="lbl">Qué vendiste</span><div id="v-items" style="display:flex;flex-direction:column;gap:8px"></div><button type="button" class="btn btn--chico" id="v-add" style="align-self:flex-start">+ Otra prenda</button></div>' +
+    '<div class="total"><span>Total</span><b id="v-total">$0</b></div>' +
+    '<div class="campo"><span class="lbl">Pago</span>' + segHTML("v-met", METODOS, e.metodo || "Efectivo") + "</div>" +
+    '<div class="dos"><div class="campo"><label for="v-cli">Cliente (opcional)</label><input id="v-cli" value="' + esc(e.cliente || "") + '" autocomplete="off"></div>' +
+    '<div class="campo"><label for="v-tel">WhatsApp (opcional)</label><input id="v-tel" inputmode="tel" value="' + esc(e.tel || "") + '" autocomplete="off"></div></div>' +
+    '<div class="dos"><div class="campo"><label for="v-fecha">Fecha</label><input id="v-fecha" type="date" value="' + esc(e.fecha || hoy()) + '"></div><div></div></div>' +
+    '<div class="campo"><label for="v-not">Notas</label><textarea id="v-not" rows="2">' + esc(e.notas || "") + "</textarea></div>" +
+    '<p class="pista" style="margin:0">' + (v ? "Cambiar las prendas de una venta ya guardada no mueve el inventario. Si te equivocaste de prenda, bórrala y regístrala de nuevo." : "Las prendas que estén contadas en tu inventario se descuentan al guardar.") + "</p>",
+    (v ? '<button type="button" class="btn btn--peligro" id="v-del" style="margin-right:auto">Borrar</button>' : "") +
+    '<button type="button" class="btn btn--linea" data-cerrar2>Cancelar</button><button type="button" class="btn btn--rojo" id="v-save">Guardar venta</button>');
+  var caja = $("#v-items");
+  function upd() { $("#v-total").textContent = money(totalDe(leerRenglones(caja))); }
+  conectarRenglones(caja, "venta", upd);
+  (e.items && e.items.length ? e.items : [{}]).forEach(function (it) { agregarRenglon(caja, it, "venta"); });
+  upd();
+  $("#v-add").addEventListener("click", function () { $(".r-prod", agregarRenglon(caja, {}, "venta")).focus(); });
+  $("#v-save").addEventListener("click", function (ev) {
+    var items = leerRenglones(caja);
+    if (!items.length) { toast("Anota qué prenda vendiste"); return; }
+    if (v) items = items.map(function (it, i) { var o = v.items[i]; return Object.assign({}, it, { descontado: !!(o && o.descontado && o.invId === it.invId && o.color === it.color && o.talla === it.talla) }); });
+    else items = elegibles(items);
+    var dato = { id: v ? v.id : nuevoId(), fecha: $("#v-fecha").value || hoy(), cliente: $("#v-cli").value.trim(), tel: $("#v-tel").value.trim(), items: items, total: totalDe(items),
+      metodo: segVal("v-met"), notas: $("#v-not").value.trim(), encargoId: v ? (v.encargoId || null) : null, creado: v ? v.creado : new Date().toISOString() };
+    ev.target.disabled = true;
+    cambiar("ven", function (l) { var i = l.findIndex(function (x) { return x.id === dato.id; }); if (i >= 0) l[i] = dato; else l.push(dato); }, v ? "Actualiza venta" : "Venta nueva").then(function () {
+      var n = v ? 0 : descontar(items, -1);
+      cerrarHoja(); toast(v ? "Venta guardada" : "Venta registrada" + (n ? " · " + n + (n === 1 ? " pieza descontada" : " piezas descontadas") : ""));
+    }, function (er) { ev.target.disabled = false; fallo(er); });
+  });
+  if (v) $("#v-del").addEventListener("click", function () {
+    var vuelven = (v.items || []).filter(function (i) { return i.descontado; }).length;
+    confirmar("¿Borrar venta?", "Se borra la venta de " + money(v.total) + "." + (vuelven ? " " + (vuelven === 1 ? "La pieza que se descontó regresa" : "Las " + vuelven + " piezas que se descontaron regresan") + " al inventario." : "") + " No se puede deshacer.", "Borrar", function () {
+      cambiar("ven", function (l) { var i = l.findIndex(function (x) { return x.id === v.id; }); if (i < 0) return false; l.splice(i, 1); }, "Borra venta").then(function () {
+        descontar(v.items || [], 1);
+        if (v.encargoId && D.enc.some(function (x) { return x.id === v.encargoId; }))
+          cambiar("enc", function (l) { var x = l.find(function (y) { return y.id === v.encargoId; }); if (!x) return false; x.ventaId = null; }, "Encargo sin venta").catch(fallo);
+        cerrarHoja(); toast("Venta borrada");
+      }, fallo);
+    });
+  });
+}
+
+/* ---------- costo ---------- */
+function abrirCosto(id) {
+  var p = porId(id); if (!p) return;
+  var c = costoDe(id);
+  var tieneConteo = !!Object.keys(stockVisible(id)).length;
+  abrirHoja("Costo",
+    '<div class="prod__cab">' + mini(fotoDe(p), "mini-foto--lg") + '<div class="prod__nom"><small>' + esc(p.marca) + "</small><h3>" + esc(p.nombre) + "</h3>" +
+      '<span class="pista">Precio en la página: ' + (p.precio != null ? money(p.precio) : "Consultar") + "</span></div></div>" +
+    '<div class="campo"><label for="c-costo">Lo que te cuesta cada pieza</label><input id="c-costo" inputmode="numeric" value="' + (c != null ? esc(c) : "") + '" placeholder="Para calcular tu ganancia"><small id="c-margen"></small></div>' +
+    '<p class="pista" style="margin:0">Solo tú lo ves. El precio, el nombre y las fotos se cambian en Tienda o G5.</p>' +
+    (tieneConteo ? '<button type="button" class="mini" id="c-nocontar" style="align-self:flex-start">Dejar de contar las piezas de esta prenda</button>' : ""),
+    '<button type="button" class="btn btn--linea" data-cerrar2>Cancelar</button><button type="button" class="btn btn--rojo" id="c-ok">Guardar</button>');
+  function margen() {
+    var v = $("#c-costo").value.trim(), pr = num(p.precio);
+    $("#c-margen").textContent = v !== "" && pr ? "Ganas " + money(pr - num(v)) + " por pieza (" + Math.round((pr - num(v)) / pr * 100) + "%)" : "";
+  }
+  $("#c-costo").addEventListener("input", margen); margen();
+  $("#c-ok").addEventListener("click", function (ev) {
+    var v = $("#c-costo").value.trim(), nuevo = v === "" ? null : num(v);
+    ev.target.disabled = true;
+    cambiar("inv", function (d) { var x = d.productos[id] || (d.productos[id] = {}); if (nuevo == null) delete x.costo; else x.costo = nuevo; }, "Costo")
+      .then(function () { cerrarHoja(); toast("Costo guardado"); }, function (er) { ev.target.disabled = false; fallo(er); });
+  });
+  if (tieneConteo) $("#c-nocontar").addEventListener("click", function () {
+    confirmar("¿Dejar de contar?", "Se borran las piezas anotadas de " + p.nombre + " (todos los colores). La prenda queda como «Sin contar».", "Dejar de contar", function () {
+      Object.keys(stockVisible(id)).forEach(function (cn) { PEND[clave(id, cn)] = "nocontar"; });
+      guardarInv(); cerrarHoja();
+    });
+  });
+}
+
+/* ---------- conexión con el panel ---------- */
+P.mostrar = function (v) { vistaActual = v; llenarDatalist(); pintar(); if (OK && Date.now() - cargadoEn > 60000 && !enCola && !pendientesInv()) cargarDatos(); };
+P.alCargar = function () { cargarDatos(); };
+if (P.S.productos && P.S.productos.length) cargarDatos();
+// Cuando vuelves a Tienda o G5, la vista de datos se queda quieta
+$$(".tab").forEach(function (t) { t.addEventListener("click", function () { if (t.dataset.vista === "tienda" || t.dataset.vista === "g5") vistaActual = null; }); });
 })();
 </script>
 </body>
