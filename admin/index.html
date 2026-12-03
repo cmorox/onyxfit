@@ -325,7 +325,7 @@ button.stat[aria-pressed="true"] { border-color: var(--rojo); }
         <input class="buscar" id="q-inv" type="search" placeholder="Buscar prenda" autocomplete="off">
       </div>
       <div class="filtros" id="f-inv"></div>
-      <p class="ayuda-g5" style="margin-top:0">Toca + y − para anotar cuántas piezas tienes. Para agregar una prenda nueva o cambiar su precio, hazlo en Tienda o G5 (si no quieres que salga en la página, márcala como «Ocultar»). <span class="estado" data-estado></span></p>
+      <p class="ayuda-g5" style="margin-top:0">Toca + y − para anotar cuántas piezas tienes. Las tallas que queden en 0 salen en la página con reloj de «sobre pedido»: cuando termines, toca <b>Publicar</b> abajo. Para agregar una prenda nueva o cambiar su precio, hazlo en Tienda o G5 (si no quieres que salga en la página, márcala como «Ocultar»). <span class="estado" data-estado></span></p>
       <div class="lista" id="list-inv"><div class="vacio"><b>Cargando inventario…</b></div></div>
     </div>
   </section>
@@ -950,6 +950,7 @@ $("#entrar").addEventListener("click", function () {
 window.ONYXPANEL = {
   S: S, PRUEBA: PRUEBA, AUTOR: AUTOR, esc: esc, dinero: dinero, norm: norm, copia: copia, toast: toast, mensaje: mensaje,
   rutaFoto: rutaFoto, errorGH: errorGH, llave: function () { return S.llave; }, TALLAS_STD: TALLAS_STD,
+  ORDEN_TALLAS: ORDEN_TALLAS, huboCambio: function () { huboCambio(); },
   alCargar: null, mostrar: null
 };
 // Sin llave guardada, /admin se ve como una página que no existe. Para entrar se abre
@@ -1077,7 +1078,7 @@ function cambiar(k, fn, mensaje) {
       var datos = clon(base);
       var r = fn(datos);
       if (r === false) return Promise.resolve(); // nada que cambiar
-      return escribir(k, datos, sha, mensaje).then(function (nuevo) { D[k] = datos; SHA[k] = nuevo; }, function (e) {
+      return escribir(k, datos, sha, mensaje).then(function (nuevo) { D[k] = datos; SHA[k] = nuevo; if (k === "inv") tallasDesdeInventario(); }, function (e) {
         if ((e.status === 409 || e.status === 422) && ++intento < 4) return leer(k).then(function (x) { return prueba(x.datos, x.sha); });
         throw e;
       });
@@ -1102,6 +1103,7 @@ function cargarDatos() {
     if (!Array.isArray(D.enc)) D.enc = []; if (!Array.isArray(D.ven)) D.ven = [];
     if (!D.inv || typeof D.inv.productos !== "object") D.inv = { productos: {} };
     OK = true; cargadoEn = Date.now(); avisoSinDatos(""); estado(); pintar();
+    tallasDesdeInventario();
   }).catch(function (e) {
     avisoSinDatos(SIN_ACCESO
       ? "<p><b>Tu llave no tiene acceso a tus datos privados (onyxfit-datos).</b> Toca «Salir», crea una llave nueva en GitHub y en «Repository access» selecciona los dos repositorios: <b>onyxfit</b> y <b>onyxfit-datos</b>.</p>"
@@ -1115,6 +1117,52 @@ document.addEventListener("click", function (e) { if (e.target.closest("[data-re
 document.addEventListener("visibilitychange", function () {
   if (document.visibilityState === "visible" && OK && !enCola && !pendientesInv() && Date.now() - cargadoEn > 20000 && !$("#hoja2").open) cargarDatos();
 });
+
+/* ---------- inventario → tallas de la página ----------
+   Por cada color CONTADO en el inventario, las tallas con piezas quedan «en existencia» y las demás
+   salen en la página con reloj de «sobre pedido». Los colores sin contar no se tocan.
+   G5 y prendas agotadas se quedan como están (no se vuelven a pedir).
+   Solo cambia el catálogo en el panel: se ve en la página cuando tocas «Publicar». */
+var avisoTallas = 0;
+function tallasDesdeInventario() {
+  var S = P.S, inv = (D.inv && D.inv.productos) || {};
+  if (!S.productos || !S.productos.length) return;
+  var orden = function (ts) { return ts.slice().sort(function (a, b) { return P.ORDEN_TALLAS.indexOf(a) - P.ORDEN_TALLAS.indexOf(b); }); };
+  var tocadas = 0;
+  S.productos.forEach(function (p) {
+    var reg = inv[p.id];
+    if (p.g5 || p.agotado || !reg || !reg.stock) return;
+    var colores = p.colores || [];
+    if (!colores.some(function (c) { return reg.stock[c.nombre]; })) return;
+    var antes = JSON.stringify(p);
+    var eraPedido = !!p.sobrePedido;
+    var base = p.enExistencia; // existencia vieja a nivel prenda: pasa a cada color
+    delete p.enExistencia;
+    colores.forEach(function (c) {
+      var st = reg.stock[c.nombre];
+      var ofrecidas = c.tallas && c.tallas.length ? c.tallas : p.tallas && p.tallas.length ? p.tallas : P.TALLAS_STD;
+      if (!st) {
+        // Sin contar: si la prenda ya era «sobre pedido» conserva lo que tenía; si no, sigue viéndose disponible
+        if (!c.enExistencia) c.enExistencia = eraPedido ? (base || []).slice() : ofrecidas.slice();
+        return;
+      }
+      var hay = orden(Object.keys(st).filter(function (t) { return Number(st[t]) > 0; }));
+      // Una pieza de una talla que no se ofrece (p. ej. XXL) se agrega a las tallas de ese color
+      var extra = hay.filter(function (t) { return ofrecidas.indexOf(t) < 0; });
+      if (extra.length) c.tallas = orden(ofrecidas.concat(extra));
+      c.enExistencia = hay;
+    });
+    p.sobrePedido = true;
+    if (JSON.stringify(p) !== antes) tocadas++;
+  });
+  if (!tocadas) return;
+  P.huboCambio();
+  // Un solo aviso por rato, aunque guardes muchas veces seguidas
+  if (Date.now() - avisoTallas > 20000) {
+    avisoTallas = Date.now();
+    toast("Tallas de " + tocadas + (tocadas === 1 ? " prenda" : " prendas") + " al día con tu inventario. Toca «Publicar» para verlas en la página.");
+  }
+}
 
 /* ---------- catálogo (de productos.js) ---------- */
 function catalogo() {
