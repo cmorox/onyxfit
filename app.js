@@ -226,8 +226,17 @@
       el.classList.add("visible");
     });
   }
+  var barraFiltros = document.querySelector(".filtros-barra");
   filtros.forEach(function (b) {
-    b.addEventListener("click", function () { filtrar(b.dataset.filtro); });
+    b.addEventListener("click", function () {
+      filtrar(b.dataset.filtro);
+      var fila = b.parentNode;
+      fila.scrollTo({ left: b.offsetLeft - fila.offsetLeft - (fila.clientWidth - b.offsetWidth) / 2, behavior: "smooth" });
+      // Si ya habías bajado, regresa al inicio de la lista para ver lo filtrado desde la primera prenda
+      if (barraFiltros && rejilla.getBoundingClientRect().top < barraFiltros.getBoundingClientRect().bottom) {
+        window.scrollTo({ top: window.scrollY + rejilla.getBoundingClientRect().top - barraFiltros.getBoundingClientRect().bottom - 12 });
+      }
+    });
   });
   document.querySelectorAll("[data-ir-filtro]").forEach(function (a) {
     a.addEventListener("click", function () { filtrar(a.dataset.irFiltro); });
@@ -286,7 +295,6 @@
           : "Sobre pedido · entrega en " + ENTREGA_SOBRE_PEDIDO) + "</span>" : "") +
       '<h2 class="ficha__nombre" id="ficha-nombre">' + escapar(base.nombre) + "</h2>" +
       '<p class="ficha__precio">' + precio + "</p>" +
-      '<div class="ficha__bloque"><p class="ficha__etiqueta">Color: <b>' + escapar(c.nombre) + "</b></p>" + colores + "</div>" +
       '<div class="ficha__bloque"><p class="ficha__etiqueta">Talla' + (actual.talla ? ": <b>" + actual.talla + "</b>" : "") + "</p>" +
         '<div class="ficha__tallas">' + tallas + "</div>" +
         '<p class="ficha__nota">' + (base.sobrePedido && base.enExistencia && base.enExistencia.indexOf(actual.talla) >= 0 ? "Esta talla la tenemos lista para entregar."
@@ -294,7 +302,11 @@
           : base.sobrePedido ? "La pedimos en tu talla a la tienda oficial de " + escapar(base.marca) + "."
           : base.g5 ? "Quedan pocas tallas de esta pieza. Elige la tuya y te confirmamos si sigue disponible."
           : "Elige tu talla y te confirmamos si está disponible.") + "</p></div>" +
-      '<a class="btn btn--rojo ficha__pedir" href="' + enlaceWA(mensajeFicha(base, c.nombre, actual.talla)) + '" target="_blank" rel="noopener"><svg><use href="#i-wa"/></svg>Pedir por WhatsApp</a>' +
+      '<div class="ficha__bloque"><p class="ficha__etiqueta">Color: <b>' + escapar(c.nombre) + "</b></p>" + colores + "</div>" +
+      // Sin talla, el botón pide elegirla; con talla, la lleva en el texto y en el mensaje
+      (actual.talla
+        ? '<a class="btn btn--rojo ficha__pedir" href="' + enlaceWA(mensajeFicha(base, c.nombre, actual.talla)) + '" target="_blank" rel="noopener"><svg><use href="#i-wa"/></svg>Pedir talla ' + escapar(actual.talla) + " por WhatsApp</a>"
+        : '<button type="button" class="btn ficha__pedir ficha__pedir--falta">Elige tu talla</button>') +
       '<ul class="ficha__lista">' +
         (base.original ? "<li>Prenda original " + escapar(base.marca.split(" ")[0]) + "</li>" : "") +
         (base.sobrePedido ? "<li>Original, pedida a la tienda oficial de " + escapar(base.marca) + "</li><li>Llega en " + ENTREGA_SOBRE_PEDIDO + "</li>" : "") +
@@ -305,11 +317,18 @@
       '<button class="ficha__compartir" type="button"><svg><use href="#i-compartir"/></svg><span>Compartir esta prenda</span></button>';
   }
 
+  // Si el color solo tiene una talla, queda elegida
+  function tallaUnica() {
+    var lista = actual.base.colores[actual.ci].tallas || actual.base.tallas || TALLAS;
+    if (lista.length === 1) actual.talla = lista[0];
+  }
+
   function abrirFicha(id, ci) {
     var base = buscar(id);
     if (!base) return false;
     ci = Math.min(Math.max(Number(ci) || 0, 0), base.colores.length - 1);
     actual = { base: base, ci: ci, talla: null };
+    tallaUnica();
     pintarFicha();
     if (!dlg.open) {
       dlg.showModal();
@@ -354,8 +373,18 @@
       actual.ci = Number(col.dataset.color);
       var lista = actual.base.colores[actual.ci].tallas || actual.base.tallas || TALLAS;
       if (lista.indexOf(actual.talla) < 0) actual.talla = null;
+      tallaUnica();
       history.replaceState(null, "", "#prenda/" + actual.base.id + "/" + actual.ci);
       return pintarFicha();
+    }
+    if (e.target.closest(".ficha__pedir--falta")) {
+      var caja = dlg.querySelector(".ficha__tallas");
+      caja.scrollIntoView({ block: "center", behavior: "smooth" });
+      caja.classList.remove("pide");
+      void caja.offsetWidth;
+      caja.classList.add("pide");
+      setTimeout(function () { caja.classList.remove("pide"); }, 1400);
+      return;
     }
     var t = e.target.closest(".ficha__talla");
     if (t) {
@@ -446,6 +475,40 @@
     });
   } else {
     elementos.forEach(function (el) { el.classList.add("visible"); });
+  }
+
+  /* WhatsApp flotante: se esconde mientras ves la tienda (cada prenda ya tiene «Pedir») */
+  var waFlot = document.querySelector(".wa-flotante");
+  var secTienda = document.getElementById("tienda");
+  if (waFlot && secTienda && "IntersectionObserver" in window) {
+    new IntersectionObserver(function (es) {
+      waFlot.classList.toggle("fuera", es[0].isIntersecting);
+    }, { rootMargin: "-35% 0px -35% 0px" }).observe(secTienda);
+  }
+
+  /* Fotos de la portada: abren la ficha de su prenda (si sigue a la venta) */
+  var fotosPortada = document.querySelector(".portada__fotos");
+  if (fotosPortada) {
+    var ligadas = 0;
+    fotosPortada.querySelectorAll(".portada__foto img").forEach(function (img) {
+      var nombre = img.getAttribute("src").split("/").pop().replace(/\.(webp|jpe?g|png)$/i, "");
+      var hallada = null;
+      CATALOGO.some(function (p) {
+        return p.colores.some(function (c, ci) {
+          if (c.fotos.some(function (f) { return f.replace(/\.(webp|jpe?g|png)$/i, "") === nombre; })) { hallada = { p: p, ci: ci }; return true; }
+          return false;
+        });
+      });
+      if (!hallada) return;
+      var a = document.createElement("a");
+      a.href = "#prenda/" + hallada.p.id + "/" + hallada.ci;
+      a.setAttribute("aria-label", "Ver " + hallada.p.marca + " " + hallada.p.nombre);
+      a.addEventListener("click", function () { desdeClic = true; });
+      img.parentNode.insertBefore(a, img);
+      a.appendChild(img);
+      ligadas++;
+    });
+    if (ligadas) fotosPortada.removeAttribute("aria-hidden");
   }
 
   document.getElementById("anio").textContent = new Date().getFullYear();

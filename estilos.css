@@ -8,7 +8,7 @@
   --linea: rgba(244, 244, 239, 0.12);
   --hueso: #f4f4ef;
   --hueso-2: rgba(244, 244, 239, 0.68);
-  --hueso-3: rgba(244, 244, 239, 0.45);
+  --hueso-3: rgba(244, 244, 239, 0.56);
   --rojo: #f04444;
   --rojo-osc: #af242c;
   --ancho: 1320px;
@@ -314,6 +314,9 @@ h1, h2, h3, h4 { margin: 0; }
 .wa-flotante { position: fixed; z-index: 60; right: 20px; bottom: 20px; width: 58px; height: 58px; border-radius: 50%; display: grid; place-items: center; background: #25d366; color: #fff; box-shadow: 0 12px 30px -8px rgba(0, 0, 0, 0.6); transition: transform 0.3s var(--curva); }
 .wa-flotante svg { font-size: 30px; }
 .wa-flotante:hover { transform: scale(1.07); }
+/* Se esconde mientras ves la tienda: cada prenda ya tiene su botón «Pedir» */
+.wa-flotante { transition: transform 0.3s var(--curva), opacity 0.25s; }
+.wa-flotante.fuera { opacity: 0; transform: scale(0.6); pointer-events: none; }
 
 /* Aparición al hacer scroll */
 @media (prefers-reduced-motion: no-preference) {
@@ -424,6 +427,10 @@ html.ficha-abierta { overflow: hidden; }
 .ficha__talla.activa { background: var(--hueso); color: var(--carbon); border-color: var(--hueso); }
 .ficha__nota { margin: 10px 0 0; font-size: 13px; color: var(--hueso-3); }
 .ficha__pedir { width: 100%; margin-top: 6px; }
+/* Sin talla elegida el botón pide elegirla (gris) */
+.ficha__pedir--falta { background: var(--carbon-3); color: var(--hueso); border: 1.5px solid rgba(244, 244, 239, 0.3); }
+.ficha__tallas.pide .ficha__talla { border-color: var(--rojo); }
+@media (prefers-reduced-motion: no-preference) { .ficha__tallas.pide { animation: pide 0.45s var(--curva); } @keyframes pide { 20%, 60% { transform: translateX(-6px); } 40%, 80% { transform: translateX(6px); } } }
 .ficha__lista { list-style: none; margin: 18px 0 0; padding: 0; display: grid; gap: 8px; font-size: 14px; color: var(--hueso-2); }
 .ficha__lista li { display: flex; align-items: center; gap: 10px; }
 .ficha__lista li::before { content: ""; flex-shrink: 0; width: 8px; height: 8px; background: var(--rojo); clip-path: polygon(0 0, 35% 0, 50% 30%, 65% 0, 100% 0, 68% 50%, 100% 100%, 65% 100%, 50% 70%, 35% 100%, 0 100%, 32% 50%); }
@@ -454,7 +461,7 @@ html.ficha-abierta { overflow: hidden; }
 .ficha__pedido svg { font-size: 15px; color: var(--rojo); }
 .nota-tallas b { color: var(--hueso); }
 @media (max-width: 640px) {
-  .producto__chip { top: 8px; right: 8px; padding: 4px 8px; font-size: 9.5px; letter-spacing: 0.08em; }
+  .producto__chip { top: 8px; right: 8px; padding: 5px 8px; font-size: 11px; letter-spacing: 0.04em; }
   .producto__chip--pedido { gap: 4px; }
   .producto__chip--pedido svg { font-size: 11px; }
 }
@@ -463,6 +470,12 @@ html.ficha-abierta { overflow: hidden; }
 .producto__chip--existe { background: var(--hueso); color: var(--carbon); }
 .ficha__talla--hay { position: relative; }
 .ficha__talla--hay::after { content: ""; position: absolute; top: 5px; right: 5px; width: 7px; height: 7px; border-radius: 50%; background: var(--rojo); }
+
+/* Filtros fijos arriba al bajar por la tienda */
+.seccion__cabeza--tienda { margin-bottom: 14px; }
+.filtros-barra { position: sticky; top: 72px; z-index: 20; margin: 0 calc(var(--gutter) * -1) 22px; padding: 10px var(--gutter); background: rgba(17, 19, 21, 0.9); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); }
+@media (max-width: 640px) { .filtros-barra { top: 62px; } }
+.portada__foto a { display: block; width: 100%; height: 100%; }
 
 /* G5: selector Tienda | G5 arriba de la tienda */
 [hidden] { display: none !important; }

@@ -18,7 +18,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,62..125,100..900;1,62..125,100..900&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="estilos.css?v=25">
+  <link rel="stylesheet" href="estilos.css?v=26">
 </head>
 <body>
 
@@ -183,11 +183,12 @@
         <button class="vista vista--g5" data-vista="g5" role="tab" aria-selected="false" aria-controls="g5">G5<small data-n="g5"></small></button>
       </div>
       <div id="panel-tienda" role="tabpanel">
-        <div class="seccion__cabeza seccion__cabeza--fila">
-          <div>
-            <p class="etiqueta">Disponible ahora</p>
-            <h2 id="t-tienda" class="titulo">La <em>tienda</em></h2>
-          </div>
+        <div class="seccion__cabeza seccion__cabeza--tienda">
+          <p class="etiqueta">Disponible ahora</p>
+          <h2 id="t-tienda" class="titulo">La <em>tienda</em></h2>
+        </div>
+        <!-- Se queda fija arriba mientras bajas por la tienda -->
+        <div class="filtros-barra">
           <div class="filtros" role="tablist" aria-label="Filtrar por categoría">
             <button class="filtro activo" data-filtro="todo" role="tab" aria-selected="true">Todo</button>
             <button class="filtro" data-filtro="existencia" role="tab" aria-selected="false">En existencia</button>
@@ -336,7 +337,7 @@
     <button class="ficha__cerrar" aria-label="Cerrar"><svg><use href="#i-cerrar"/></svg></button>
   </dialog>
 
-  <script src="productos.js?v=25"></script>
-  <script src="app.js?v=25"></script>
+  <script src="productos.js?v=26"></script>
+  <script src="app.js?v=26"></script>
 </body>
 </html>
