@@ -153,6 +153,22 @@
     document.querySelectorAll("[data-n=g5]").forEach(function (s) { s.textContent = nG5; });
   }
 
+  /* «Recién llegado» (celular): una tarjeta por prenda, en el orden del catálogo (las nuevas van primero) */
+  var filaRecien = document.getElementById("recien-fila");
+  if (filaRecien) {
+    var recien = productos.filter(function (p) { return p._ci === 0 && !p.g5 && !p.agotado; }).slice(0, 10);
+    filaRecien.innerHTML = recien.map(function (p) {
+      var c = p.colores[0];
+      return '<a class="recien__item" href="#prenda/' + p.id + '/0">' +
+        '<img src="' + rutaFoto(c.fotos[0]) + '" alt="' + escapar(p.marca + " " + p.nombre) + '" loading="lazy" width="720" height="812">' +
+        '<span class="recien__n">' + escapar(p.nombre) + "</span>" +
+        '<span class="recien__p">' + (p.precio == null ? "Consultar" : (p.precioAntes > p.precio ? "<s>" + precioMXN(p.precioAntes) + "</s>" : "") + precioMXN(p.precio)) + "</span></a>";
+    }).join("");
+    filaRecien.parentNode.hidden = !recien.length;
+    // Al cerrar la ficha, vuelve aquí (no a la portada)
+    filaRecien.addEventListener("click", function (e) { if (e.target.closest("a")) desdeClic = true; });
+  }
+
   /* Selector Tienda | G5: G5 se ve en el mismo lugar que la tienda, sin bajar todo el catálogo */
   var vistas = document.querySelectorAll(".vista");
   var panelTienda = document.getElementById("panel-tienda");

@@ -18,7 +18,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,62..125,100..900;1,62..125,100..900&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="estilos.css?v=28">
+  <link rel="stylesheet" href="estilos.css?v=29">
 </head>
 <body>
 
@@ -100,6 +100,14 @@
           <figure class="portada__foto portada__foto--2"><img src="img/productos/youngla-warrior-tee-frente.webp" alt="" width="720" height="812"></figure>
           <figure class="portada__foto portada__foto--3"><img src="img/productos/yla-op-sweats-black-leg-1.webp" alt="" width="720" height="812"></figure>
         </div>
+        <!-- En celular: prendas que se deslizan de lado, para ver ropa desde la primera pantalla -->
+        <div class="recien" hidden>
+          <div class="recien__cab">
+            <p class="etiqueta"><span class="punto"></span>Recién llegado</p>
+            <a href="#tienda">Ver todo</a>
+          </div>
+          <div class="recien__fila" id="recien-fila"></div>
+        </div>
       </div>
     </section>
 
@@ -125,54 +133,12 @@
       </div>
     </section>
 
-    <!-- Beneficios -->
+    <!-- Beneficios: tira corta -->
     <section class="beneficios contenedor" aria-label="Por qué ONYX FIT">
-      <div class="beneficio aparece">
-        <span class="beneficio__num">01</span>
-        <h3>Entregas en Pachuca y Xicotepec</h3>
-        <p>Acordamos punto y hora por WhatsApp.</p>
-      </div>
-      <div class="beneficio aparece">
-        <span class="beneficio__num">02</span>
-        <h3>Envíos a todo México</h3>
-        <p>Si vives en otro lugar, te lo enviamos por paquetería hasta la puerta de tu casa.</p>
-      </div>
-      <div class="beneficio aparece">
-        <span class="beneficio__num">03</span>
-        <h3>Sin aduana ni impuestos</h3>
-        <p>Nos encargamos del envío internacional y la importación por ti.</p>
-      </div>
-      <div class="beneficio aparece">
-        <span class="beneficio__num">04</span>
-        <h3>Atención directa</h3>
-        <p>Pide por WhatsApp o por DM en <a href="https://www.instagram.com/onyxfit.mx/" target="_blank" rel="noopener">@onyxfit.mx</a>.</p>
-      </div>
-    </section>
-
-    <!-- Categorías -->
-    <section class="seccion contenedor" aria-labelledby="t-cat">
-      <div class="seccion__cabeza">
-        <p class="etiqueta">Colecciones</p>
-        <h2 id="t-cat" class="titulo">Compra por <em>categoría</em></h2>
-      </div>
-      <div class="categorias">
-        <a class="categoria aparece" href="#tienda" data-ir-filtro="compresion">
-          <img src="img/productos/yla-batman-compression-burgundy-1.webp" alt="Playera de compresión YoungLA Batman" loading="lazy" width="720" height="812">
-          <span class="categoria__txt"><small>Gym</small>Compresión</span>
-        </a>
-        <a class="categoria aparece" href="#tienda" data-ir-filtro="hoodies">
-          <img src="img/productos/yla-golds-hoodie-black-1.webp" alt="Hoodie YoungLA Gold's Paradise" loading="lazy" width="720" height="812">
-          <span class="categoria__txt"><small>Streetwear</small>Hoodies y zip-ups</span>
-        </a>
-        <a class="categoria aparece" href="#tienda" data-ir-filtro="baggy">
-          <img src="img/productos/yla-tree-camo-green-1.webp" alt="YoungLA Tree Camo Baggy Sweats" loading="lazy" width="720" height="812">
-          <span class="categoria__txt"><small>Oversized</small>Baggy y sweats</span>
-        </a>
-        <a class="categoria aparece" href="#tienda" data-ir-filtro="shorts">
-          <img src="img/productos/yla-op-shorts-black-1.webp" alt="YoungLA × One Piece Shorts" loading="lazy" width="720" height="812">
-          <span class="categoria__txt"><small>Gym</small>Shorts</span>
-        </a>
-      </div>
+      <div class="beneficio"><span class="beneficio__num">01</span><h3>Entregas en Pachuca y Xicotepec</h3></div>
+      <div class="beneficio"><span class="beneficio__num">02</span><h3>Envíos a todo México</h3></div>
+      <div class="beneficio"><span class="beneficio__num">03</span><h3>Sin aduana ni impuestos</h3></div>
+      <div class="beneficio"><span class="beneficio__num">04</span><h3>Pide por WhatsApp o DM</h3></div>
     </section>
 
     <!-- Tienda -->
@@ -337,7 +303,7 @@
     <button class="ficha__cerrar" aria-label="Cerrar"><svg><use href="#i-cerrar"/></svg></button>
   </dialog>
 
-  <script src="productos.js?v=28"></script>
-  <script src="app.js?v=28"></script>
+  <script src="productos.js?v=29"></script>
+  <script src="app.js?v=29"></script>
 </body>
 </html>
