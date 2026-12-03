@@ -48,8 +48,18 @@
 
   var ENTREGA_SOBRE_PEDIDO = "2 a 3 semanas";
 
+  /* Tallas en existencia de un color. Solo cuenta en prendas «sobrePedido»: las tallas que no
+     estén aquí se piden a la tienda oficial. Puede ir en el color o en la prenda. */
+  function existencia(p, color) {
+    if (!p.sobrePedido) return null;
+    var c = p.colores.filter(function (x) { return x.nombre === color; })[0];
+    return (c && c.enExistencia) || p.enExistencia || [];
+  }
+
   function mensaje(p, color) {
     var titulo = p.marca + " " + p.nombre;
+    var ex = existencia(p, color);
+    if (ex && ex.length && !p.agotado) return "Hola ONYX FIT, me interesa la " + titulo + " en color " + color + " que vi en su página. ¿Qué tallas tienen?";
     if (p.sobrePedido) return "Hola ONYX FIT, quiero pedir la " + titulo + " en color " + color + " (sobre pedido) que vi en su página. ¿Qué tallas puedo pedir?";
     if (p.g5 && !p.agotado) return "Hola ONYX FIT, me interesa la " + titulo + " en color " + color + " de la sección G5 que vi en su página. ¿Qué tallas quedan?";
     return p.agotado
@@ -90,10 +100,12 @@
       var c0 = p.colores[0];
       var ficha = "#prenda/" + p.id + "/" + p._ci;
       var msj = mensaje(p, c0.nombre);
+      var ex = existencia(p, c0.nombre);
+      var pedido = !p.sobrePedido ? "no" : ex.length ? "mixto" : "si";
+      // Con alguna talla en existencia no lleva etiqueta: las demás tallas salen con reloj en la ficha
       var chip = p.agotado ? '<span class="producto__chip producto__chip--agotado">Agotado</span>'
         : p.g5 ? '<span class="producto__chip producto__chip--g5">G5</span>'
-        : p.sobrePedido && p.enExistencia ? '<span class="producto__chip producto__chip--existe">Talla ' + escapar(p.enExistencia.join(", ")) + " disponible</span>"
-        : p.sobrePedido ? '<span class="producto__chip producto__chip--pedido"><svg><use href="#i-reloj"/></svg>Sobre pedido</span>' : "";
+        : pedido === "si" ? '<span class="producto__chip producto__chip--pedido"><svg><use href="#i-reloj"/></svg>Sobre pedido</span>' : "";
       var precio = precioHTML(p, "Consultar");
       var muestras = p.colores.length > 1
         ? '<div class="muestras" role="radiogroup" aria-label="Color">' +
@@ -108,7 +120,7 @@
         ? p.colores.length + " colores · <span data-nombre-color>" + escapar(c0.nombre) + "</span>"
         : "<span data-nombre-color>" + escapar(c0.nombre) + "</span>";
       return (
-        '<article class="producto aparece" data-categoria="' + p.categoria + '" data-pedido="' + (p.sobrePedido ? (p.enExistencia ? "mixto" : "si") : "no") + '" data-i="' + idx + '">' +
+        '<article class="producto aparece" data-categoria="' + p.categoria + '" data-pedido="' + pedido + '" data-i="' + idx + '">' +
           '<div class="producto__media">' + chip +
             '<a class="producto__foto" href="' + ficha + '" aria-label="Ver ' + escapar(titulo + ", " + c0.nombre) + '">' + fotosHTML(p, c0) + "</a>" +
             puntosHTML(c0) +
@@ -243,7 +255,7 @@
   });
 
   /* ---------- Ficha de la prenda (ventana con foto grande, colores y tallas) ---------- */
-  var TALLAS = ["S", "M", "L", "XL", "XXL"];
+  var TALLAS = ["S", "M", "L", "XL"];
   var dlg = document.getElementById("ficha");
   var fPista = document.getElementById("ficha-pista");
   var fPuntos = document.getElementById("ficha-puntos");
@@ -257,7 +269,8 @@
 
   function mensajeFicha(base, color, talla) {
     var titulo = base.marca + " " + base.nombre;
-    var hay = base.enExistencia && base.enExistencia.indexOf(talla) >= 0;
+    var ex = existencia(base, color);
+    var hay = ex && ex.indexOf(talla) >= 0;
     if (talla && base.sobrePedido && !hay) return "Hola ONYX FIT, quiero pedir la " + titulo + " en color " + color + ", talla " + talla + " (sobre pedido), que vi en su página.";
     if (talla) return "Hola ONYX FIT, me interesa la " + titulo + " en color " + color + ", talla " + talla + ", que vi en su página. ¿La tienen disponible?";
     return mensaje(base, color);
@@ -281,35 +294,41 @@
             '" aria-label="' + escapar(k.nombre) + '"><img src="' + rutaFoto(k.fotos[0]) + '" alt="" width="72" height="81"></button>';
         }).join("") + "</div>"
       : "";
+    var ex = existencia(base, c.nombre);
+    var mixto = !!(ex && ex.length);
+    var pedirTalla = mixto && actual.talla && ex.indexOf(actual.talla) < 0;
+    // En prendas con tallas en existencia, las demás llevan un reloj (sobre pedido)
     var tallas = (c.tallas || base.tallas || TALLAS).map(function (t) {
-      var lista = base.sobrePedido && base.enExistencia && base.enExistencia.indexOf(t) >= 0;
-      return '<button class="ficha__talla' + (t === actual.talla ? " activa" : "") + (lista ? " ficha__talla--hay" : "") + '" data-talla="' + t + '" aria-pressed="' + (t === actual.talla) + '"' +
-        (lista ? ' title="En existencia"' : "") + ">" + t + "</button>";
+      var reloj = mixto && ex.indexOf(t) < 0;
+      return '<button class="ficha__talla' + (t === actual.talla ? " activa" : "") + (reloj ? " ficha__talla--pedido" : "") + '" data-talla="' + t + '" aria-pressed="' + (t === actual.talla) + '"' +
+        (reloj ? ' title="Sobre pedido" aria-label="' + t + ', sobre pedido"' : "") + ">" + t + (reloj ? '<svg><use href="#i-reloj"/></svg>' : "") + "</button>";
     }).join("");
     var precio = precioHTML(base, "Consultar precio");
     fInfo.innerHTML =
       '<span class="producto__marca">' + escapar(base.marca) + "</span>" +
       (base.g5 ? '<span class="ficha__pedido ficha__g5">Sección G5</span>' : "") +
       (base.sobrePedido ? '<span class="ficha__pedido"><svg><use href="#i-reloj"/></svg>' +
-        (base.enExistencia ? "Talla " + escapar(base.enExistencia.join(", ")) + " en existencia · otras tallas en " + ENTREGA_SOBRE_PEDIDO
+        (mixto ? "Tallas con reloj: sobre pedido, llegan en " + ENTREGA_SOBRE_PEDIDO
           : "Sobre pedido · entrega en " + ENTREGA_SOBRE_PEDIDO) + "</span>" : "") +
       '<h2 class="ficha__nombre" id="ficha-nombre">' + escapar(base.nombre) + "</h2>" +
       '<p class="ficha__precio">' + precio + "</p>" +
       '<div class="ficha__bloque"><p class="ficha__etiqueta">Talla' + (actual.talla ? ": <b>" + actual.talla + "</b>" : "") + "</p>" +
         '<div class="ficha__tallas">' + tallas + "</div>" +
-        '<p class="ficha__nota">' + (base.sobrePedido && base.enExistencia && base.enExistencia.indexOf(actual.talla) >= 0 ? "Esta talla la tenemos lista para entregar."
-          : base.sobrePedido && base.enExistencia ? "Las tallas con punto rojo están en existencia; las demás las pedimos a la tienda oficial de " + escapar(base.marca) + "."
+        '<p class="ficha__nota">' + (mixto && actual.talla && !pedirTalla ? "Esta talla la tenemos lista para entregar."
+          : pedirTalla ? "Esta talla la pedimos a la tienda oficial de " + escapar(base.marca) + ": llega en " + ENTREGA_SOBRE_PEDIDO + "."
+          : mixto ? "Las tallas sin reloj las tenemos listas; las que tienen reloj las pedimos a la tienda oficial de " + escapar(base.marca) + "."
           : base.sobrePedido ? "La pedimos en tu talla a la tienda oficial de " + escapar(base.marca) + "."
           : base.g5 ? "Quedan pocas tallas de esta pieza. Elige la tuya y te confirmamos si sigue disponible."
           : "Elige tu talla y te confirmamos si está disponible.") + "</p></div>" +
       '<div class="ficha__bloque"><p class="ficha__etiqueta">Color: <b>' + escapar(c.nombre) + "</b></p>" + colores + "</div>" +
       // Sin talla, el botón pide elegirla; con talla, la lleva en el texto y en el mensaje
       (actual.talla
-        ? '<a class="btn btn--rojo ficha__pedir" href="' + enlaceWA(mensajeFicha(base, c.nombre, actual.talla)) + '" target="_blank" rel="noopener"><svg><use href="#i-wa"/></svg>Pedir talla ' + escapar(actual.talla) + " por WhatsApp</a>"
+        ? '<a class="btn btn--rojo ficha__pedir" href="' + enlaceWA(mensajeFicha(base, c.nombre, actual.talla)) + '" target="_blank" rel="noopener"><svg><use href="#i-wa"/></svg>Pedir talla ' + escapar(actual.talla) + (pedirTalla ? " sobre pedido" : " por WhatsApp") + "</a>"
         : '<button type="button" class="btn ficha__pedir ficha__pedir--falta">Elige tu talla</button>') +
       '<ul class="ficha__lista">' +
         (base.original ? "<li>Prenda original " + escapar(base.marca.split(" ")[0]) + "</li>" : "") +
-        (base.sobrePedido ? "<li>Original, pedida a la tienda oficial de " + escapar(base.marca) + "</li><li>Llega en " + ENTREGA_SOBRE_PEDIDO + "</li>" : "") +
+        (base.sobrePedido && !mixto ? "<li>Original, pedida a la tienda oficial de " + escapar(base.marca) + "</li><li>Llega en " + ENTREGA_SOBRE_PEDIDO + "</li>" : "") +
+        (mixto ? "<li>Tallas sobre pedido: se piden a la tienda oficial de " + escapar(base.marca) + " y llegan en " + ENTREGA_SOBRE_PEDIDO + "</li>" : "") +
         "<li>Entregas en Pachuca y Xicotepec</li>" +
         "<li>Envíos a todo México hasta tu puerta</li>" +
         "<li>Sin aduana ni impuestos de importación</li>" +

@@ -379,7 +379,7 @@ var AUTOR = { name: "cmorox", email: "119966112+cmorox@users.noreply.github.com"
 var API = "https://api.github.com/repos/" + REPO;
 var PRUEBA = /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname) || location.protocol === "file:";
 var K_LLAVE = "onyx-panel-llave", K_BORRADOR = "onyx-panel-borrador";
-var TALLAS_STD = ["S", "M", "L", "XL", "XXL"];
+var TALLAS_STD = ["S", "M", "L", "XL"];
 var ORDEN_TALLAS = ["XS", "S", "M", "L", "XL", "XXL", "2XL", "3XL"];
 var CATEGORIAS = [["compresion", "Compresión"], ["hoodies", "Hoodies y zip-ups"], ["baggy", "Baggy y sweats"], ["shorts", "Shorts"], ["playeras", "Playeras"]];
 
@@ -452,9 +452,9 @@ var CABECERA = "/*\n" +
 "  - original: true SOLO si la prenda está confirmada como original.\n" +
 "  - agotado: true = visible con la etiqueta «Agotado».\n" +
 "  - oculto: true = no sale en la página, pero se queda guardada.\n" +
-"  - sobrePedido: true = no está en existencia; entrega en 2 a 3 semanas.\n" +
-"  - enExistencia: [\"S\"] = en una prenda sobre pedido, las tallas que SÍ hay.\n" +
-"  - tallas: opcional; si no se pone se muestran S, M, L, XL y XXL. También puede ir dentro de un color.\n" +
+"  - sobrePedido: true = las tallas que no tengas se piden a la tienda oficial (2 a 3 semanas).\n" +
+"  - enExistencia: [\"M\"] = con sobrePedido, las tallas que SÍ tienes (las demás salen con reloj). Va dentro de cada color o en la prenda.\n" +
+"  - tallas: opcional; si no se pone se muestran S, M, L y XL. También puede ir dentro de un color.\n" +
 "*/\n";
 var ORDEN_CAMPOS = ["id", "marca", "nombre", "precio", "precioAntes", "categoria", "g5", "original", "agotado", "oculto", "sobrePedido", "enExistencia", "tallas"];
 function limpiar(p) {
@@ -613,11 +613,10 @@ function pintarEditor(arriba) {
     '<div class="interruptores">' +
       inter("agotado", "Agotado", "Se ve con la etiqueta «Agotado».") +
       inter("oculto", "Ocultar", "No sale en la página, pero se queda guardada.") +
-      inter("sobrePedido", "Sobre pedido", "No la tienes; llega en 2 a 3 semanas.") +
+      inter("sobrePedido", "Sobre pedido", "Las tallas que no tengas se piden (2 a 3 semanas). Abajo, en cada color, marca las que sí tienes.") +
       inter("original", "Original", "Dice «Prenda original» en la ficha.") +
     "</div>" +
     '<div class="campo"><span class="lbl">Tallas que se pueden elegir</span>' + chipsTallas(null, tallasDe(p), "data-talla") + "</div>" +
-    (p.sobrePedido ? '<div class="campo"><span class="lbl">Tallas que sí tienes en existencia</span>' + chipsTallas(tallasDe(p), p.enExistencia || [], "data-exist") + "<small>Salen marcadas en la ficha; las demás se piden.</small></div>" : "") +
     '<div class="campo"><span class="lbl">Colores y fotos</span><small>Cada color sale como una tarjeta aparte en la página. La primera foto es la principal y la segunda aparece al pasar el dedo o el mouse.</small></div>' +
     p.colores.map(function (c, ci) {
       return '<div class="color" data-ci="' + ci + '">' +
@@ -629,6 +628,7 @@ function pintarEditor(arriba) {
             '<div class="foto__acc"><button type="button" data-act="foto-izq" data-fi="' + fi + '" aria-label="Mover a la izquierda"' + (fi === 0 ? " disabled" : "") + '>◀</button><button type="button" data-act="foto-der" data-fi="' + fi + '" aria-label="Mover a la derecha"' + (fi === c.fotos.length - 1 ? " disabled" : "") + '>▶</button><button type="button" data-act="foto-del" data-fi="' + fi + '" aria-label="Quitar foto">✕</button></div></div>';
         }).join("") +
         '<label class="subir"><b>+</b>Agregar fotos<input type="file" accept="image/*" multiple data-subir></label></div>' +
+        (p.sobrePedido ? '<div class="campo"><span class="lbl">Tallas que sí tienes de este color</span>' + chipsTallas(c.tallas || tallasDe(p), c.enExistencia || p.enExistencia || [], "data-cexist") + "<small>Las que no marques salen con reloj de «sobre pedido». Si no marcas ninguna, el color sale como «Sobre pedido».</small></div>" : "") +
         (c.tallas ? '<div class="campo"><span class="lbl">Tallas solo de este color</span>' + chipsTallas(null, c.tallas, "data-ctalla") + '<button type="button" class="mini" data-act="ctallas-off">Usar las mismas tallas que la prenda</button></div>'
           : '<button type="button" class="mini" data-act="ctallas-on">Este color tiene tallas distintas</button>') +
         "</div>";
@@ -661,9 +661,15 @@ ed.addEventListener("click", function (e) {
   var p = S.ed.p, caja = b.closest(".color"), ci = caja ? Number(caja.dataset.ci) : -1, c = ci >= 0 ? p.colores[ci] : null;
   if (b.dataset.seccion) { p.g5 = b.dataset.seccion === "g5"; return pintarEditor(); }
   if (b.dataset.talla) { var ts = alternar(tallasDe(p).slice(), b.dataset.talla); if (!ts.length) return toast("Deja al menos una talla"); p.tallas = ts.join() === TALLAS_STD.join() ? undefined : ts;
-    if (p.enExistencia) p.enExistencia = p.enExistencia.filter(function (t) { return ts.indexOf(t) >= 0; }); return pintarEditor(); }
-  if (b.dataset.exist) { p.enExistencia = alternar((p.enExistencia || []).slice(), b.dataset.exist); return pintarEditor(); }
-  if (b.dataset.ctalla) { var ct = alternar(c.tallas.slice(), b.dataset.ctalla); if (!ct.length) return toast("Deja al menos una talla"); c.tallas = ct; return pintarEditor(); }
+    if (p.enExistencia) p.enExistencia = p.enExistencia.filter(function (t) { return ts.indexOf(t) >= 0; });
+    p.colores.forEach(function (k) { if (k.enExistencia && !k.tallas) k.enExistencia = k.enExistencia.filter(function (t) { return ts.indexOf(t) >= 0; }); }); return pintarEditor(); }
+  if (b.dataset.cexist) {
+    // La existencia pasa a guardarse por color (si estaba en la prenda, se copia a cada color)
+    if (p.enExistencia) { p.colores.forEach(function (k) { if (!k.enExistencia) k.enExistencia = p.enExistencia.slice(); }); delete p.enExistencia; }
+    c.enExistencia = ordenar(alternar((c.enExistencia || []).slice(), b.dataset.cexist)); return pintarEditor();
+  }
+  if (b.dataset.ctalla) { var ct = alternar(c.tallas.slice(), b.dataset.ctalla); if (!ct.length) return toast("Deja al menos una talla"); c.tallas = ct;
+    if (c.enExistencia) c.enExistencia = c.enExistencia.filter(function (t) { return ct.indexOf(t) >= 0; }); return pintarEditor(); }
   var act = b.dataset.act, fi = Number(b.dataset.fi);
   if (act === "color-add") { p.colores.push({ nombre: "", tono: "#1c1c1c", fotos: [] }); pintarEditor(); ed.scrollTop = ed.scrollHeight; return; }
   if (act === "color-del") { p.colores.splice(ci, 1); return pintarEditor(); }
@@ -701,7 +707,7 @@ $("#ed-listo").addEventListener("click", function () {
     if (!c.fotos.length) return toast("El color «" + c.nombre + "» necesita al menos una foto");
   }
   if (p.precioAntes != null && (p.precio == null || p.precioAntes <= p.precio)) p.precioAntes = null;
-  if (!p.sobrePedido) delete p.enExistencia;
+  if (!p.sobrePedido) { delete p.enExistencia; p.colores.forEach(function (k) { delete k.enExistencia; }); }
   if (S.ed.i >= 0) S.productos[S.ed.i] = p;
   else {
     p.id = idUnico(slug(p.marca === "YoungLA" ? p.nombre : p.marca + " " + p.nombre), -1);

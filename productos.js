@@ -11,9 +11,9 @@
   - original: true SOLO si la prenda está confirmada como original.
   - agotado: true = visible con la etiqueta «Agotado».
   - oculto: true = no sale en la página, pero se queda guardada.
-  - sobrePedido: true = no está en existencia; entrega en 2 a 3 semanas.
-  - enExistencia: ["S"] = en una prenda sobre pedido, las tallas que SÍ hay.
-  - tallas: opcional; si no se pone se muestran S, M, L, XL y XXL. También puede ir dentro de un color.
+  - sobrePedido: true = las tallas que no tengas se piden a la tienda oficial (2 a 3 semanas).
+  - enExistencia: ["M"] = con sobrePedido, las tallas que SÍ tienes (las demás salen con reloj). Va dentro de cada color o en la prenda.
+  - tallas: opcional; si no se pone se muestran S, M, L y XL. También puede ir dentro de un color.
 */
 window.ONYX_PRODUCTOS = [
   {

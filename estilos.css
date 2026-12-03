@@ -468,8 +468,10 @@ html.ficha-abierta { overflow: hidden; }
 
 /* ---------- Talla en existencia dentro de una prenda sobre pedido ---------- */
 .producto__chip--existe { background: var(--hueso); color: var(--carbon); }
-.ficha__talla--hay { position: relative; }
-.ficha__talla--hay::after { content: ""; position: absolute; top: 5px; right: 5px; width: 7px; height: 7px; border-radius: 50%; background: var(--rojo); }
+/* Talla sobre pedido: reloj rojo en la esquina */
+.ficha__talla--pedido { position: relative; color: var(--hueso-2); border-style: dashed; }
+.ficha__talla--pedido svg { position: absolute; top: 4px; right: 4px; font-size: 11px; color: var(--rojo); }
+.ficha__talla--pedido.activa svg { color: var(--rojo-osc); }
 
 /* Filtros fijos arriba al bajar por la tienda */
 .seccion__cabeza--tienda { margin-bottom: 14px; }
