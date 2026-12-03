@@ -276,7 +276,7 @@ button.stat[aria-pressed="true"] { border-color: var(--rojo); }
       <input class="buscar" id="buscar" type="search" placeholder="Buscar prenda" autocomplete="off">
       <button class="btn btn--rojo" id="nueva">+ Prenda</button>
     </div>
-    <p class="ayuda-g5" id="ayuda-g5" hidden>Las prendas de G5 salen en su propia sección de remate, debajo de la tienda. Si no hay ninguna, la sección no aparece.</p>
+    <p class="ayuda-g5" id="ayuda-g5" hidden>Las prendas de G5 salen en la pestaña «G5», arriba de la tienda (junto a «Tienda»). Si no hay ninguna, la pestaña no aparece.</p>
     <div class="lista" id="lista"><div class="vacio"><b>Cargando catálogo…</b></div></div>
     </div>
 
@@ -445,9 +445,9 @@ var CABECERA = "/*\n" +
 "  -----------------\n" +
 "  Se edita desde el panel (onyxfitmx.com/admin) o a mano. Si lo editas a mano, respeta el formato.\n\n" +
 "  - precio: número sin signo ni comas (1200). null = «Consultar».\n" +
-"  - precioAntes: opcional; precio anterior que sale tachado (remate).\n" +
+"  - precioAntes: opcional; precio anterior que sale tachado.\n" +
 "  - categoria: \"compresion\", \"hoodies\", \"baggy\", \"shorts\" o \"playeras\".\n" +
-"  - g5: true = va en la sección G5 (remate) en lugar de la tienda.\n" +
+"  - g5: true = va en la sección G5 en lugar de la tienda.\n" +
 "  - colores: cada color con nombre, tono (bolita) y fotos (nombres en img/productos/; sin extensión = .webp).\n" +
 "  - original: true SOLO si la prenda está confirmada como original.\n" +
 "  - agotado: true = visible con la etiqueta «Agotado».\n" +
@@ -533,7 +533,7 @@ function pintar() {
   var el = $("#lista");
   if (!filas.length) {
     el.innerHTML = q ? '<div class="vacio"><b>No encontré esa prenda</b>Prueba con otra palabra.</div>'
-      : S.vista === "g5" ? '<div class="vacio"><b>No hay prendas en G5</b>Toca «+ Prenda» para agregar una al remate, o abre una prenda de la tienda y cámbiala a «G5 · Remate».</div>'
+      : S.vista === "g5" ? '<div class="vacio"><b>No hay prendas en G5</b>Toca «+ Prenda» para agregar una a G5, o abre una prenda de la tienda y cámbiala a «G5».</div>'
       : '<div class="vacio"><b>La tienda está vacía</b>Toca «+ Prenda» para agregar la primera.</div>';
   } else {
     el.innerHTML = filas.map(function (f, k) {
@@ -604,7 +604,7 @@ function pintarEditor(arriba) {
   var p = S.ed.p, sc = ed.scrollTop;
   var marcas = []; S.productos.forEach(function (x) { if (marcas.indexOf(x.marca) < 0) marcas.push(x.marca); });
   ed.innerHTML =
-    '<div class="campo"><span class="lbl">Sección</span><div class="seg"><button type="button" data-seccion="tienda" aria-pressed="' + !p.g5 + '">Tienda</button><button type="button" data-seccion="g5" aria-pressed="' + !!p.g5 + '">G5 · Remate</button></div></div>' +
+    '<div class="campo"><span class="lbl">Sección</span><div class="seg"><button type="button" data-seccion="tienda" aria-pressed="' + !p.g5 + '">Tienda</button><button type="button" data-seccion="g5" aria-pressed="' + !!p.g5 + '">G5</button></div></div>' +
     '<div class="dos"><div class="campo"><label for="e-marca">Marca</label><input id="e-marca" data-campo="marca" list="dl-marcas" value="' + esc(p.marca) + '"><datalist id="dl-marcas">' + marcas.map(function (m) { return '<option value="' + esc(m) + '">'; }).join("") + "</datalist></div>" +
     '<div class="campo"><label for="e-cat">Categoría</label><select id="e-cat" data-campo="categoria">' + CATEGORIAS.map(function (c) { return '<option value="' + c[0] + '"' + (c[0] === p.categoria ? " selected" : "") + ">" + c[1] + "</option>"; }).join("") + "</select></div></div>" +
     '<div class="campo"><label for="e-nombre">Nombre</label><input id="e-nombre" data-campo="nombre" value="' + esc(p.nombre) + '" placeholder="Ej. Batman Compression"></div>' +
@@ -1415,7 +1415,7 @@ function buscarPrendas(q) {
   var pal = norm(q).trim().split(/\s+/).filter(Boolean); if (!pal.length) return [];
   var n0 = norm(q).trim();
   return catalogo().map(function (p, i) {
-    var txt = norm(p.marca + " " + nombreDe(p) + " " + (p.colores || []).map(function (c) { return c.nombre; }).join(" ") + (p.g5 ? " g5 remate" : ""));
+    var txt = norm(p.marca + " " + nombreDe(p) + " " + (p.colores || []).map(function (c) { return c.nombre; }).join(" ") + (p.g5 ? " g5" : ""));
     if (!pal.every(function (w) { return txt.indexOf(w) >= 0; })) return null;
     var nom = norm(nombreDe(p));
     return { p: p, r: nom.indexOf(n0) === 0 ? 0 : nom.indexOf(n0) >= 0 ? 1 : (" " + nom).indexOf(" " + pal[0]) >= 0 ? 2 : 3, i: i };

@@ -51,7 +51,7 @@
   function mensaje(p, color) {
     var titulo = p.marca + " " + p.nombre;
     if (p.sobrePedido) return "Hola ONYX FIT, quiero pedir la " + titulo + " en color " + color + " (sobre pedido) que vi en su página. ¿Qué tallas puedo pedir?";
-    if (p.g5 && !p.agotado) return "Hola ONYX FIT, me interesa la " + titulo + " en color " + color + " del remate G5 que vi en su página. ¿Qué tallas quedan?";
+    if (p.g5 && !p.agotado) return "Hola ONYX FIT, me interesa la " + titulo + " en color " + color + " de la sección G5 que vi en su página. ¿Qué tallas quedan?";
     return p.agotado
       ? "Hola ONYX FIT, vi en su página la " + titulo + " (" + color + ") agotada. ¿Va a volver?"
       : "Hola ONYX FIT, me interesa la " + titulo + " en color " + color + " que vi en su página. ¿Qué tallas tienen?";
@@ -78,7 +78,7 @@
     return '<span class="producto__puntos" aria-hidden="true">' + html + "</span>";
   }
 
-  /* Precio con el de antes tachado (para el remate G5) */
+  /* Precio con el de antes tachado (para la sección G5) */
   function precioHTML(p, sinPrecio) {
     if (p.precio == null) return sinPrecio;
     var antes = p.precioAntes && p.precioAntes > p.precio ? "<s>" + precioMXN(p.precioAntes) + "</s>" : "";
@@ -91,7 +91,7 @@
       var ficha = "#prenda/" + p.id + "/" + p._ci;
       var msj = mensaje(p, c0.nombre);
       var chip = p.agotado ? '<span class="producto__chip producto__chip--agotado">Agotado</span>'
-        : p.g5 ? '<span class="producto__chip producto__chip--remate">Remate</span>'
+        : p.g5 ? '<span class="producto__chip producto__chip--g5">G5</span>'
         : p.sobrePedido && p.enExistencia ? '<span class="producto__chip producto__chip--existe">Talla ' + escapar(p.enExistencia.join(", ")) + " disponible</span>"
         : p.sobrePedido ? '<span class="producto__chip producto__chip--pedido"><svg><use href="#i-reloj"/></svg>Sobre pedido</span>' : "";
       var precio = precioHTML(p, "Consultar");
@@ -131,10 +131,43 @@
   if (rejillaG5) {
     var htmlG5 = productos.map(function (p, idx) { return p.g5 ? tarjeta(p, idx) : ""; }).join("");
     rejillaG5.innerHTML = htmlG5;
-    // La sección y sus enlaces del menú solo aparecen si hay prendas en remate
-    document.getElementById("g5").hidden = !htmlG5;
+    // El selector Tienda | G5 y los enlaces del menú solo aparecen si hay prendas en G5
     document.querySelectorAll("[data-g5]").forEach(function (a) { a.hidden = !htmlG5; });
+    var nG5 = rejillaG5.children.length;
+    var nTienda = rejilla.children.length;
+    document.querySelectorAll("[data-n=tienda]").forEach(function (s) { s.textContent = nTienda; });
+    document.querySelectorAll("[data-n=g5]").forEach(function (s) { s.textContent = nG5; });
   }
+
+  /* Selector Tienda | G5: G5 se ve en el mismo lugar que la tienda, sin bajar todo el catálogo */
+  var vistas = document.querySelectorAll(".vista");
+  var panelTienda = document.getElementById("panel-tienda");
+  var panelG5 = document.getElementById("g5");
+  function verVista(v, subir) {
+    if (!panelG5 || !rejillaG5 || !rejillaG5.children.length) v = "tienda";
+    vistas.forEach(function (b) {
+      var activo = b.dataset.vista === v;
+      b.classList.toggle("activa", activo);
+      b.setAttribute("aria-selected", activo ? "true" : "false");
+    });
+    if (panelTienda) panelTienda.hidden = v === "g5";
+    if (panelG5) {
+      panelG5.hidden = v !== "g5";
+      if (v === "g5") panelG5.querySelectorAll(".producto").forEach(function (el) { el.classList.add("visible"); });
+    }
+    // Después de que el menú móvil se cierre (si no, el salto se pasa de largo)
+    if (subir) setTimeout(function () { document.getElementById("tienda").scrollIntoView(); }, 0);
+  }
+  vistas.forEach(function (b) {
+    b.addEventListener("click", function () { verVista(b.dataset.vista); });
+  });
+  document.querySelectorAll('a[href="#g5"]').forEach(function (a) {
+    a.addEventListener("click", function (e) { e.preventDefault(); verVista("g5", true); });
+  });
+  document.querySelectorAll('a[href="#tienda"], [data-ir-filtro]').forEach(function (a) {
+    a.addEventListener("click", function () { verVista("tienda"); });
+  });
+  if (location.hash === "#g5") verVista("g5", true);
 
   /* Cambio de color: foto, nombre y mensaje de WhatsApp */
   enRejillas("click", function (e) {
@@ -247,7 +280,7 @@
     var precio = precioHTML(base, "Consultar precio");
     fInfo.innerHTML =
       '<span class="producto__marca">' + escapar(base.marca) + "</span>" +
-      (base.g5 ? '<span class="ficha__pedido ficha__remate">Remate G5</span>' : "") +
+      (base.g5 ? '<span class="ficha__pedido ficha__g5">Sección G5</span>' : "") +
       (base.sobrePedido ? '<span class="ficha__pedido"><svg><use href="#i-reloj"/></svg>' +
         (base.enExistencia ? "Talla " + escapar(base.enExistencia.join(", ")) + " en existencia · otras tallas en " + ENTREGA_SOBRE_PEDIDO
           : "Sobre pedido · entrega en " + ENTREGA_SOBRE_PEDIDO) + "</span>" : "") +
@@ -259,7 +292,7 @@
         '<p class="ficha__nota">' + (base.sobrePedido && base.enExistencia && base.enExistencia.indexOf(actual.talla) >= 0 ? "Esta talla la tenemos lista para entregar."
           : base.sobrePedido && base.enExistencia ? "Las tallas con punto rojo están en existencia; las demás las pedimos a la tienda oficial de " + escapar(base.marca) + "."
           : base.sobrePedido ? "La pedimos en tu talla a la tienda oficial de " + escapar(base.marca) + "."
-          : base.g5 ? "Pieza de remate: quedan pocas tallas. Elige la tuya y te confirmamos si sigue disponible."
+          : base.g5 ? "Quedan pocas tallas de esta pieza. Elige la tuya y te confirmamos si sigue disponible."
           : "Elige tu talla y te confirmamos si está disponible.") + "</p></div>" +
       '<a class="btn btn--rojo ficha__pedir" href="' + enlaceWA(mensajeFicha(base, c.nombre, actual.talla)) + '" target="_blank" rel="noopener"><svg><use href="#i-wa"/></svg>Pedir por WhatsApp</a>' +
       '<ul class="ficha__lista">' +

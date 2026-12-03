@@ -18,7 +18,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,62..125,100..900;1,62..125,100..900&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="estilos.css?v=24">
+  <link rel="stylesheet" href="estilos.css?v=25">
 </head>
 <body>
 
@@ -70,7 +70,7 @@
     </div>
     <nav class="menu-movil" id="menu-movil" aria-label="Menú móvil" hidden>
       <a href="#tienda">Tienda</a>
-      <a href="#g5" data-g5 hidden>G5 · Remate</a>
+      <a href="#g5" data-g5 hidden>G5</a>
       <a href="#marcas">Marcas</a>
       <a href="#encargos">Encargos</a>
       <a href="#preguntas">Preguntas</a>
@@ -177,34 +177,39 @@
 
     <!-- Tienda -->
     <section class="seccion contenedor" id="tienda" aria-labelledby="t-tienda">
-      <div class="seccion__cabeza seccion__cabeza--fila">
-        <div>
-          <p class="etiqueta">Disponible ahora</p>
-          <h2 id="t-tienda" class="titulo">La <em>tienda</em></h2>
-        </div>
-        <div class="filtros" role="tablist" aria-label="Filtrar por categoría">
-          <button class="filtro activo" data-filtro="todo" role="tab" aria-selected="true">Todo</button>
-          <button class="filtro" data-filtro="existencia" role="tab" aria-selected="false">En existencia</button>
-          <button class="filtro filtro--pedido" data-filtro="pedido" role="tab" aria-selected="false">Sobre pedido</button>
-          <button class="filtro" data-filtro="compresion" role="tab" aria-selected="false">Compresión</button>
-          <button class="filtro" data-filtro="hoodies" role="tab" aria-selected="false">Hoodies</button>
-          <button class="filtro" data-filtro="baggy" role="tab" aria-selected="false">Baggy y sweats</button>
-          <button class="filtro" data-filtro="shorts" role="tab" aria-selected="false">Shorts</button>
-          <button class="filtro" data-filtro="playeras" role="tab" aria-selected="false">Playeras</button>
-        </div>
+      <!-- Selector Tienda | G5 (sale solo si hay prendas con «g5: true» en productos.js) -->
+      <div class="vistas" role="tablist" aria-label="Sección" data-g5 hidden>
+        <button class="vista activa" data-vista="tienda" role="tab" aria-selected="true" aria-controls="panel-tienda">Tienda<small data-n="tienda"></small></button>
+        <button class="vista vista--g5" data-vista="g5" role="tab" aria-selected="false" aria-controls="g5">G5<small data-n="g5"></small></button>
       </div>
-      <div class="rejilla" id="rejilla" aria-live="polite"></div>
-      <p class="nota-tallas">Las tallas cambian rápido: al pedir por WhatsApp te confirmamos cuáles quedan. Las prendas <b>sobre pedido</b> se piden a la tienda oficial de cada marca y llegan en 2 a 3 semanas.</p>
-    </section>
-
-    <!-- G5: prendas en remate (se muestra solo si hay prendas con «g5: true» en productos.js) -->
-    <section class="seccion contenedor g5" id="g5" aria-labelledby="t-g5" hidden>
-      <div class="seccion__cabeza">
-        <p class="etiqueta">Remate</p>
-        <h2 id="t-g5" class="titulo">G5 <em>remate</em></h2>
-        <p class="g5__txt">Piezas a precio de remate. Hay pocas tallas de cada una: pregunta por WhatsApp antes de que se acaben.</p>
+      <div id="panel-tienda" role="tabpanel">
+        <div class="seccion__cabeza seccion__cabeza--fila">
+          <div>
+            <p class="etiqueta">Disponible ahora</p>
+            <h2 id="t-tienda" class="titulo">La <em>tienda</em></h2>
+          </div>
+          <div class="filtros" role="tablist" aria-label="Filtrar por categoría">
+            <button class="filtro activo" data-filtro="todo" role="tab" aria-selected="true">Todo</button>
+            <button class="filtro" data-filtro="existencia" role="tab" aria-selected="false">En existencia</button>
+            <button class="filtro filtro--pedido" data-filtro="pedido" role="tab" aria-selected="false">Sobre pedido</button>
+            <button class="filtro" data-filtro="compresion" role="tab" aria-selected="false">Compresión</button>
+            <button class="filtro" data-filtro="hoodies" role="tab" aria-selected="false">Hoodies</button>
+            <button class="filtro" data-filtro="baggy" role="tab" aria-selected="false">Baggy y sweats</button>
+            <button class="filtro" data-filtro="shorts" role="tab" aria-selected="false">Shorts</button>
+            <button class="filtro" data-filtro="playeras" role="tab" aria-selected="false">Playeras</button>
+          </div>
+        </div>
+        <div class="rejilla" id="rejilla" aria-live="polite"></div>
+        <p class="nota-tallas">Las tallas cambian rápido: al pedir por WhatsApp te confirmamos cuáles quedan. Las prendas <b>sobre pedido</b> se piden a la tienda oficial de cada marca y llegan en 2 a 3 semanas.</p>
       </div>
-      <div class="rejilla" id="rejilla-g5" aria-live="polite"></div>
+      <div class="g5" id="g5" role="tabpanel" hidden>
+        <div class="seccion__cabeza">
+          <p class="etiqueta">Precio especial</p>
+          <h2 id="t-g5" class="titulo">Sección <em>G5</em></h2>
+          <p class="g5__txt">Piezas con precio especial y pocas tallas de cada una. Pregunta por WhatsApp antes de que se acaben.</p>
+        </div>
+        <div class="rejilla" id="rejilla-g5" aria-live="polite"></div>
+      </div>
     </section>
 
     <!-- Encargos -->
@@ -299,7 +304,7 @@
       <div class="pie__col">
         <h4>Tienda</h4>
         <a href="#tienda">Disponible ahora</a>
-        <a href="#g5" data-g5 hidden>G5 · Remate</a>
+        <a href="#g5" data-g5 hidden>G5</a>
         <a href="#encargos">Encargos</a>
       </div>
       <div class="pie__col">
@@ -331,7 +336,7 @@
     <button class="ficha__cerrar" aria-label="Cerrar"><svg><use href="#i-cerrar"/></svg></button>
   </dialog>
 
-  <script src="productos.js?v=24"></script>
-  <script src="app.js?v=24"></script>
+  <script src="productos.js?v=25"></script>
+  <script src="app.js?v=25"></script>
 </body>
 </html>
