@@ -213,6 +213,14 @@ button.stat[aria-pressed="true"] { border-color: var(--rojo); }
 .renglon__top { display: flex; gap: 8px; align-items: center; }
 .renglon__top input { flex: 1; }
 .renglon .mini-foto { background: var(--carbon); }
+.sug { display: flex; flex-direction: column; gap: 2px; background: var(--carbon); border: 1px solid var(--linea); border-radius: 10px; padding: 4px; max-height: 300px; overflow-y: auto; }
+.sug__op { display: flex; align-items: center; gap: 10px; width: 100%; text-align: left; background: none; border: 0; border-radius: 8px; padding: 6px 8px; }
+.sug__op[aria-selected="true"], .sug__op:hover { background: var(--carbon-3); }
+.sug__n { flex: 1; min-width: 0; }
+.sug__n b { display: block; font-size: 14px; overflow-wrap: anywhere; }
+.sug__n small { display: block; font-size: 12px; color: var(--hueso-3); }
+.sug__p { flex: none; font-weight: 700; font-size: 13.5px; font-variant-numeric: tabular-nums; color: var(--hueso-2); }
+.sug__vacio { margin: 0; padding: 8px; font-size: 13px; color: var(--hueso-3); }
 .renglon__r { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, .8fr) minmax(0, 1fr); gap: 6px; }
 .renglon input, .renglon select { background: var(--carbon); border: 1px solid var(--linea); border-radius: 9px; padding: 10px 11px; width: 100%; min-width: 0; }
 .renglon__x { flex: none; background: none; border: 0; color: var(--hueso-3); font-size: 22px; padding: 0 6px; }
@@ -360,7 +368,6 @@ button.stat[aria-pressed="true"] { border-color: var(--rojo); }
   <div class="hoja__cuerpo" id="h2-c"></div>
   <div class="hoja__pie" id="h2-p"></div>
 </form></dialog>
-<datalist id="dl-prendas"></datalist>
 
 <div class="toast" id="toast" hidden></div>
 
@@ -1403,15 +1410,53 @@ $("#h2-c").addEventListener("click", function (e) {
 function confirmar(titulo, texto, ok, fn) { P.mensaje(titulo, "<p style='margin:0'>" + esc(texto) + "</p>", [{ t: "Cancelar" }, { t: ok, peligro: true, fn: fn }]); }
 
 /* ---------- renglones de prendas (encargos y ventas) ---------- */
-function llenarDatalist() {
-  var sig = (P.S.productos || []).map(function (p) { return p.id + p.nombre + p.precio; }).join("|");
-  if (llenarDatalist.sig === sig) return; llenarDatalist.sig = sig;
-  $("#dl-prendas").innerHTML = catalogo().map(function (p) { return '<option value="' + esc(nombreDe(p)) + '">' + esc(p.marca + (p.precio != null ? " · " + money(p.precio) : "") + (p.g5 ? " · G5" : "")) + "</option>"; }).join("");
+/* Buscador de prendas: al escribir muestra solo las que coinciden (nombre, marca o color) */
+function buscarPrendas(q) {
+  var pal = norm(q).trim().split(/\s+/).filter(Boolean); if (!pal.length) return [];
+  var n0 = norm(q).trim();
+  return catalogo().map(function (p, i) {
+    var txt = norm(p.marca + " " + nombreDe(p) + " " + (p.colores || []).map(function (c) { return c.nombre; }).join(" ") + (p.g5 ? " g5 remate" : ""));
+    if (!pal.every(function (w) { return txt.indexOf(w) >= 0; })) return null;
+    var nom = norm(nombreDe(p));
+    return { p: p, r: nom.indexOf(n0) === 0 ? 0 : nom.indexOf(n0) >= 0 ? 1 : (" " + nom).indexOf(" " + pal[0]) >= 0 ? 2 : 3, i: i };
+  }).filter(Boolean).sort(function (a, b) { return a.r - b.r || a.i - b.i; }).slice(0, 8).map(function (x) { return x.p; });
+}
+function pintarSug(row) {
+  var inp = $(".r-prod", row), box = $(".sug", row), q = inp.value;
+  var exacta = porNombre(q);
+  var l = q.trim() && !(exacta && norm(nombreDe(exacta)) === norm(q).trim()) ? buscarPrendas(q) : [];
+  row._sug = l; row._act = l.length ? 0 : -1;
+  if (!q.trim() || (exacta && !l.length)) { box.hidden = true; return; }
+  box.innerHTML = l.length ? l.map(function (p, i) {
+    var nc = (p.colores || []).length;
+    return '<button type="button" class="sug__op" data-i="' + i + '" aria-selected="' + (i === 0) + '">' + mini(fotoDe(p)) +
+      '<span class="sug__n"><b>' + esc(nombreDe(p)) + "</b><small>" + esc(p.marca + (nc > 1 ? " · " + nc + " colores" : nc === 1 ? " · " + p.colores[0].nombre : "") + (p.g5 ? " · G5" : "") + (p.oculto ? " · oculta" : "")) + "</small></span>" +
+      '<span class="sug__p">' + (p.precio != null ? money(p.precio) : "") + "</span></button>";
+  }).join("") : '<p class="sug__vacio">Ninguna prenda del catálogo coincide. Puedes dejarlo escrito así.</p>';
+  box.hidden = false;
+}
+function marcarSug(row, i) {
+  if (!row._sug || !row._sug.length) return;
+  row._act = (i + row._sug.length) % row._sug.length;
+  $$(".sug__op", row).forEach(function (b, k) { b.setAttribute("aria-selected", String(k === row._act)); if (k === row._act) b.scrollIntoView({ block: "nearest" }); });
+}
+function elegirSug(row, i) {
+  var p = row._sug && row._sug[i]; if (!p) return;
+  var inp = $(".r-prod", row);
+  inp.value = nombreDe(p);
+  $(".r-precio", row).value = p.precio != null ? p.precio : "";
+  var col = $(".r-color", row);
+  if ((p.colores || []).length === 1) col.value = p.colores[0].nombre;
+  else if (col.value && !(p.colores || []).some(function (c) { return norm(c.nombre) === norm(col.value); })) col.value = "";
+  $(".sug", row).hidden = true; row._sug = [];
+  inp.dispatchEvent(new Event("input", { bubbles: true }));
+  ((p.colores || []).length > 1 && !col.value ? col : $(".r-talla", row)).focus();
 }
 var sec = 0;
 function renglonHTML(it, modo) {
   var k = ++sec;
-  return '<div class="renglon" data-k="' + k + '"><div class="renglon__top"><span class="r-foto">' + mini("") + '</span><input class="r-prod" list="dl-prendas" placeholder="Prenda (escribe para buscar)" value="' + esc(it.prod || "") + '" autocomplete="off"><button type="button" class="renglon__x" data-quitar aria-label="Quitar prenda">×</button></div>' +
+  return '<div class="renglon" data-k="' + k + '"><div class="renglon__top"><span class="r-foto">' + mini("") + '</span><input class="r-prod" placeholder="Prenda (escribe para buscar)" value="' + esc(it.prod || "") + '" autocomplete="off" role="combobox" aria-autocomplete="list"><button type="button" class="renglon__x" data-quitar aria-label="Quitar prenda">×</button></div>' +
+    '<div class="sug" role="listbox" hidden></div>' +
     '<div class="renglon__r"><input class="r-color" list="dl-c' + k + '" placeholder="Color" value="' + esc(it.color || "") + '" autocomplete="off"><datalist id="dl-c' + k + '"></datalist>' +
     '<select class="r-talla" aria-label="Talla"></select><input class="r-precio" inputmode="numeric" placeholder="Precio $" value="' + (it.precio ? esc(it.precio) : "") + '"></div>' +
     (modo === "venta" ? '<div class="pista r-pista"></div>' : "") + "</div>";
@@ -1446,6 +1491,23 @@ function conectarRenglones(caja, modo, alCambiar) {
       }
     }
     hidratar(row, null, modo); alCambiar();
+    if (e.target.classList.contains("r-prod")) pintarSug(row);
+  });
+  caja.addEventListener("keydown", function (e) {
+    if (!e.target.classList.contains("r-prod")) return;
+    var row = e.target.closest(".renglon"), box = $(".sug", row);
+    if (box.hidden) { if (e.key === "ArrowDown") { pintarSug(row); e.preventDefault(); } return; }
+    if (e.key === "ArrowDown" || e.key === "ArrowUp") { e.preventDefault(); marcarSug(row, row._act + (e.key === "ArrowDown" ? 1 : -1)); }
+    else if (e.key === "Enter") { e.preventDefault(); if (row._act >= 0) elegirSug(row, row._act); }
+    else if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); box.hidden = true; }
+  });
+  // pointerdown evita que el campo pierda el foco antes de elegir
+  caja.addEventListener("pointerdown", function (e) { if (e.target.closest(".sug")) e.preventDefault(); });
+  caja.addEventListener("click", function (e) { var b = e.target.closest(".sug__op"); if (b) elegirSug(b.closest(".renglon"), Number(b.dataset.i)); });
+  caja.addEventListener("focusin", function (e) { if (e.target.classList.contains("r-prod") && e.target.value.trim()) pintarSug(e.target.closest(".renglon")); });
+  caja.addEventListener("focusout", function (e) {
+    if (!e.target.classList.contains("r-prod")) return;
+    var row = e.target.closest(".renglon"); setTimeout(function () { if (document.activeElement !== $(".r-prod", row)) $(".sug", row).hidden = true; }, 150);
   });
   caja.addEventListener("change", function (e) { var row = e.target.closest(".renglon"); if (row) { hidratar(row, null, modo); alCambiar(); } });
   caja.addEventListener("click", function (e) { if (e.target.closest("[data-quitar]")) { e.target.closest(".renglon").remove(); alCambiar(); } });
@@ -1464,7 +1526,6 @@ function leerRenglones(caja) {
 
 /* ---------- encargo ---------- */
 function abrirEncargo(enc) {
-  llenarDatalist();
   var e = enc || { estado: "pendiente", items: [{}] };
   abrirHoja(enc ? "Editar encargo" : "Nuevo encargo",
     '<div class="dos"><div class="campo"><label for="f-cli">Cliente</label><input id="f-cli" value="' + esc(e.cliente || "") + '" placeholder="Nombre" autocomplete="off"></div>' +
@@ -1573,7 +1634,6 @@ function abrirLista() {
 
 /* ---------- venta ---------- */
 function abrirVenta(v) {
-  llenarDatalist();
   var e = v || { fecha: hoy(), metodo: "Efectivo", items: [{}] };
   abrirHoja(v ? "Editar venta" : "Nueva venta",
     '<div class="campo"><span class="lbl">Qué vendiste</span><div id="v-items" style="display:flex;flex-direction:column;gap:8px"></div><button type="button" class="btn btn--chico" id="v-add" style="align-self:flex-start">+ Otra prenda</button></div>' +
@@ -1650,7 +1710,7 @@ function abrirCosto(id) {
 }
 
 /* ---------- conexión con el panel ---------- */
-P.mostrar = function (v) { vistaActual = v; llenarDatalist(); pintar(); if (OK && Date.now() - cargadoEn > 60000 && !enCola && !pendientesInv()) cargarDatos(); };
+P.mostrar = function (v) { vistaActual = v; pintar(); if (OK && Date.now() - cargadoEn > 60000 && !enCola && !pendientesInv()) cargarDatos(); };
 P.alCargar = function () { cargarDatos(); };
 if (P.S.productos && P.S.productos.length) cargarDatos();
 // Cuando vuelves a Tienda o G5, la vista de datos se queda quieta
