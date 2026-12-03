@@ -1,561 +1,1196 @@
 /*
   CATÁLOGO ONYX FIT
   -----------------
-  Aquí se editan las prendas del sitio. Para agregar una, copia un bloque { ... },
-  cambia los datos y pon sus fotos en img/productos/.
+  Se edita desde el panel (onyxfitmx.com/admin) o a mano. Si lo editas a mano, respeta el formato.
 
-  - precio: número sin signo ni comas (1200). Usa null si quieres que diga «Consultar».
+  - precio: número sin signo ni comas (1200). null = «Consultar».
+  - precioAntes: opcional; precio anterior que sale tachado (remate).
   - categoria: "compresion", "hoodies", "baggy", "shorts" o "playeras".
-  - colores: uno o varios. Cada color lleva su nombre, un tono para la bolita (muestra)
-    y sus fotos (la 1ª es la principal; la 2ª aparece al pasar el mouse).
+  - g5: true = va en la sección G5 (remate) en lugar de la tienda.
+  - colores: cada color con nombre, tono (bolita) y fotos (nombres en img/productos/; sin extensión = .webp).
   - original: true SOLO si la prenda está confirmada como original.
-  - agotado: true para dejarla visible con la etiqueta «Agotado».
-  - sobrePedido: true = no está en existencia; lleva la etiqueta «Sobre pedido» y entrega en 2 a 3 semanas.
-  - enExistencia: ["S"] = en una prenda sobre pedido, las tallas que SÍ hay (salen marcadas y en ambos filtros).
-  - tallas: opcional; si no se pone se muestran S, M, L, XL y XXL. También puede ir dentro de un color
-    (tallas distintas por color).
+  - agotado: true = visible con la etiqueta «Agotado».
+  - oculto: true = no sale en la página, pero se queda guardada.
+  - sobrePedido: true = no está en existencia; entrega en 2 a 3 semanas.
+  - enExistencia: ["S"] = en una prenda sobre pedido, las tallas que SÍ hay.
+  - tallas: opcional; si no se pone se muestran S, M, L, XL y XXL. También puede ir dentro de un color.
 */
 window.ONYX_PRODUCTOS = [
-  // Nuevos (2 dic 2026)
   {
-    id: "golds-paradise-zip-up",
-    marca: "YoungLA",
-    nombre: "Gold's Paradise Zip-Up",
-    precio: 1750,
-    categoria: "hoodies",
-    original: true,
-    colores: [
-      { nombre: "Negro deslavado", tono: "#2a2c30", fotos: ["yla-golds-paradise-zip-black-1", "yla-golds-paradise-zip-black-2"] },
-    ],
+    "id": "golds-paradise-zip-up",
+    "marca": "YoungLA",
+    "nombre": "Gold's Paradise Zip-Up",
+    "precio": 1750,
+    "categoria": "hoodies",
+    "original": true,
+    "colores": [
+      {
+        "nombre": "Negro deslavado",
+        "tono": "#2a2c30",
+        "fotos": [
+          "yla-golds-paradise-zip-black-1",
+          "yla-golds-paradise-zip-black-2"
+        ]
+      }
+    ]
   },
   {
-    id: "stud-sweats",
-    marca: "YoungLA",
-    nombre: "Stud Sweats",
-    precio: 1650,
-    categoria: "baggy",
-    original: true,
-    colores: [
-      { nombre: "Negro deslavado", tono: "#2a2c30", fotos: ["yla-stud-sweats-black-1", "yla-stud-sweats-black-2", "yla-stud-sweats-black-3"] },
-    ],
+    "id": "stud-sweats",
+    "marca": "YoungLA",
+    "nombre": "Stud Sweats",
+    "precio": 1650,
+    "categoria": "baggy",
+    "original": true,
+    "colores": [
+      {
+        "nombre": "Negro deslavado",
+        "tono": "#2a2c30",
+        "fotos": [
+          "yla-stud-sweats-black-1",
+          "yla-stud-sweats-black-2",
+          "yla-stud-sweats-black-3"
+        ]
+      }
+    ]
   },
   {
-    id: "wife-lovers-3-pack",
-    marca: "YoungLA",
-    nombre: "Wife Lovers 3 Pack",
-    precio: 1100,
-    categoria: "playeras",
-    original: true,
-    colores: [
-      { nombre: "Blanco, negro y gris", tono: "linear-gradient(135deg,#f2f2f0 0 33%,#121212 33% 66%,#a9aaad 66%)", fotos: ["yla-wife-lovers-3pack-1", "yla-wife-lovers-3pack-2", "yla-wife-lovers-3pack-3", "yla-wife-lovers-3pack-4"] },
-    ],
+    "id": "wife-lovers-3-pack",
+    "marca": "YoungLA",
+    "nombre": "Wife Lovers 3 Pack",
+    "precio": 1100,
+    "categoria": "playeras",
+    "original": true,
+    "colores": [
+      {
+        "nombre": "Blanco, negro y gris",
+        "tono": "linear-gradient(135deg,#f2f2f0 0 33%,#121212 33% 66%,#a9aaad 66%)",
+        "fotos": [
+          "yla-wife-lovers-3pack-1",
+          "yla-wife-lovers-3pack-2",
+          "yla-wife-lovers-3pack-3",
+          "yla-wife-lovers-3pack-4"
+        ]
+      }
+    ]
   },
   {
-    id: "yla-axel-spartan-sweats",
-    marca: "YoungLA",
-    nombre: "YLA x Axel Spartan Sweats",
-    precio: 1400,
-    categoria: "baggy",
-    original: true,
-    colores: [
-      { nombre: "Negro deslavado", tono: "#2a2c30", fotos: ["yla-spartan-sweats-black-1", "yla-spartan-sweats-black-2", "yla-spartan-sweats-black-3"] },
-    ],
+    "id": "yla-axel-spartan-sweats",
+    "marca": "YoungLA",
+    "nombre": "YLA x Axel Spartan Sweats",
+    "precio": 1400,
+    "categoria": "baggy",
+    "original": true,
+    "colores": [
+      {
+        "nombre": "Negro deslavado",
+        "tono": "#2a2c30",
+        "fotos": [
+          "yla-spartan-sweats-black-1",
+          "yla-spartan-sweats-black-2",
+          "yla-spartan-sweats-black-3"
+        ]
+      }
+    ]
   },
   {
-    id: "apex-compression",
-    marca: "YoungLA",
-    nombre: "Apex Compression Longsleeve",
-    precio: 1200,
-    categoria: "compresion",
-    original: true,
-    colores: [
-      { nombre: "Negro", tono: "#2b2d31", fotos: ["yla-apex-compression-black-1", "yla-apex-compression-black-2"] },
-    ],
+    "id": "apex-compression",
+    "marca": "YoungLA",
+    "nombre": "Apex Compression Longsleeve",
+    "precio": 1200,
+    "categoria": "compresion",
+    "original": true,
+    "colores": [
+      {
+        "nombre": "Negro",
+        "tono": "#2b2d31",
+        "fotos": [
+          "yla-apex-compression-black-1",
+          "yla-apex-compression-black-2"
+        ]
+      }
+    ]
   },
   {
-    id: "golds-iron-legacy-compression",
-    marca: "YoungLA",
-    nombre: "Gold's Iron Legacy Compression",
-    precio: 1200,
-    categoria: "compresion",
-    original: true,
-    colores: [
-      { nombre: "Azul marino", tono: "#1f2436", fotos: ["yla-golds-iron-legacy-navy-1", "yla-golds-iron-legacy-navy-2"] },
-    ],
+    "id": "golds-iron-legacy-compression",
+    "marca": "YoungLA",
+    "nombre": "Gold's Iron Legacy Compression",
+    "precio": 1200,
+    "categoria": "compresion",
+    "original": true,
+    "colores": [
+      {
+        "nombre": "Azul marino",
+        "tono": "#1f2436",
+        "fotos": [
+          "yla-golds-iron-legacy-navy-1",
+          "yla-golds-iron-legacy-navy-2"
+        ]
+      }
+    ]
   },
   {
-    id: "warrior-compression-tee-navy",
-    marca: "YoungLA",
-    nombre: "Warrior Compression Tee",
-    precio: 1200,
-    categoria: "compresion",
-    original: true,
-    colores: [
-      { nombre: "Azul marino", tono: "#1f2a4d", fotos: ["yla-warrior-compression-navy-1", "yla-warrior-compression-navy-2"] },
-    ],
+    "id": "warrior-compression-tee-navy",
+    "marca": "YoungLA",
+    "nombre": "Warrior Compression Tee",
+    "precio": 1200,
+    "categoria": "compresion",
+    "original": true,
+    "colores": [
+      {
+        "nombre": "Azul marino",
+        "tono": "#1f2a4d",
+        "fotos": [
+          "yla-warrior-compression-navy-1",
+          "yla-warrior-compression-navy-2"
+        ]
+      }
+    ]
   },
   {
-    id: "batman-compression",
-    marca: "YoungLA",
-    nombre: "Batman Compression Tee",
-    precio: 1200,
-    categoria: "compresion",
-    original: true,
-    colores: [
-      { nombre: "Todo negro", tono: "#121212", fotos: ["yla-batman-compression-all-black-1", "yla-batman-compression-all-black-2"] },
-      { nombre: "Negro", tono: "#2b2e34", fotos: ["yla-batman-compression-black-1", "yla-batman-compression-black-2"] },
-      { nombre: "Azul marino", tono: "#1f2a4d", fotos: ["yla-batman-compression-navy-1", "yla-batman-compression-navy-2"] },
-      { nombre: "Vino", tono: "#6e1f2a", fotos: ["yla-batman-compression-burgundy-1", "yla-batman-compression-burgundy-2"] },
-    ],
+    "id": "batman-compression",
+    "marca": "YoungLA",
+    "nombre": "Batman Compression Tee",
+    "precio": 1200,
+    "categoria": "compresion",
+    "original": true,
+    "colores": [
+      {
+        "nombre": "Todo negro",
+        "tono": "#121212",
+        "fotos": [
+          "yla-batman-compression-all-black-1",
+          "yla-batman-compression-all-black-2"
+        ]
+      },
+      {
+        "nombre": "Negro",
+        "tono": "#2b2e34",
+        "fotos": [
+          "yla-batman-compression-black-1",
+          "yla-batman-compression-black-2"
+        ]
+      },
+      {
+        "nombre": "Azul marino",
+        "tono": "#1f2a4d",
+        "fotos": [
+          "yla-batman-compression-navy-1",
+          "yla-batman-compression-navy-2"
+        ]
+      },
+      {
+        "nombre": "Vino",
+        "tono": "#6e1f2a",
+        "fotos": [
+          "yla-batman-compression-burgundy-1",
+          "yla-batman-compression-burgundy-2"
+        ]
+      }
+    ]
   },
   {
-    id: "batman-compression-longsleeve",
-    marca: "YoungLA",
-    nombre: "Batman Compression Longsleeve",
-    precio: 1300,
-    categoria: "compresion",
-    original: true,
-    colores: [
-      { nombre: "Todo negro", tono: "#121212", fotos: ["yla-batman-longsleeve-all-black-1", "yla-batman-longsleeve-all-black-2"] },
-      { nombre: "Vino", tono: "#6e1f2a", fotos: ["yla-batman-longsleeve-burgundy-1", "yla-batman-longsleeve-burgundy-2"] },
-    ],
+    "id": "batman-compression-longsleeve",
+    "marca": "YoungLA",
+    "nombre": "Batman Compression Longsleeve",
+    "precio": 1300,
+    "categoria": "compresion",
+    "original": true,
+    "colores": [
+      {
+        "nombre": "Todo negro",
+        "tono": "#121212",
+        "fotos": [
+          "yla-batman-longsleeve-all-black-1",
+          "yla-batman-longsleeve-all-black-2"
+        ]
+      },
+      {
+        "nombre": "Vino",
+        "tono": "#6e1f2a",
+        "fotos": [
+          "yla-batman-longsleeve-burgundy-1",
+          "yla-batman-longsleeve-burgundy-2"
+        ]
+      }
+    ]
   },
   {
-    id: "batman-stealth-hoodie",
-    marca: "YoungLA",
-    nombre: "Batman Stealth Hoodie",
-    precio: 1750,
-    categoria: "hoodies",
-    original: true,
-    colores: [
-      { nombre: "Gris deslavado", tono: "#55575b", fotos: ["yla-batman-stealth-hoodie-grey-1", "yla-batman-stealth-hoodie-grey-2"] },
-    ],
+    "id": "batman-stealth-hoodie",
+    "marca": "YoungLA",
+    "nombre": "Batman Stealth Hoodie",
+    "precio": 1750,
+    "categoria": "hoodies",
+    "original": true,
+    "colores": [
+      {
+        "nombre": "Gris deslavado",
+        "tono": "#55575b",
+        "fotos": [
+          "yla-batman-stealth-hoodie-grey-1",
+          "yla-batman-stealth-hoodie-grey-2"
+        ]
+      }
+    ]
   },
   {
-    id: "batman-armored-zip-up",
-    marca: "YoungLA",
-    nombre: "Batman Armored Zip-Up",
-    precio: 1850,
-    categoria: "hoodies",
-    original: true,
-    colores: [
-      { nombre: "Negro deslavado", tono: "#2a2c30", fotos: ["yla-batman-armored-zip-black-1", "yla-batman-armored-zip-black-2"] },
-    ],
+    "id": "batman-armored-zip-up",
+    "marca": "YoungLA",
+    "nombre": "Batman Armored Zip-Up",
+    "precio": 1850,
+    "categoria": "hoodies",
+    "original": true,
+    "colores": [
+      {
+        "nombre": "Negro deslavado",
+        "tono": "#2a2c30",
+        "fotos": [
+          "yla-batman-armored-zip-black-1",
+          "yla-batman-armored-zip-black-2"
+        ]
+      }
+    ]
   },
   {
-    id: "batman-stealth-sweats",
-    marca: "YoungLA",
-    nombre: "Batman Stealth Sweats",
-    precio: 1850,
-    categoria: "baggy",
-    original: true,
-    colores: [
-      { nombre: "Negro deslavado", tono: "#2a2c30", fotos: ["yla-batman-stealth-sweats-black-1", "yla-batman-stealth-sweats-black-2"] },
-    ],
+    "id": "batman-stealth-sweats",
+    "marca": "YoungLA",
+    "nombre": "Batman Stealth Sweats",
+    "precio": 1850,
+    "categoria": "baggy",
+    "original": true,
+    "colores": [
+      {
+        "nombre": "Negro deslavado",
+        "tono": "#2a2c30",
+        "fotos": [
+          "yla-batman-stealth-sweats-black-1",
+          "yla-batman-stealth-sweats-black-2"
+        ]
+      }
+    ]
   },
   {
-    id: "warrior-compression-tee",
-    marca: "YoungLA",
-    nombre: "Warrior Compression Tee",
-    precio: 1000,
-    categoria: "compresion",
-    original: true,
-    colores: [
-      { nombre: "Negro", tono: "#121212", fotos: ["youngla-warrior-tee-frente", "youngla-warrior-tee-espalda"] },
-    ],
+    "id": "warrior-compression-tee",
+    "marca": "YoungLA",
+    "nombre": "Warrior Compression Tee",
+    "precio": 1000,
+    "categoria": "compresion",
+    "original": true,
+    "colores": [
+      {
+        "nombre": "Negro",
+        "tono": "#121212",
+        "fotos": [
+          "youngla-warrior-tee-frente",
+          "youngla-warrior-tee-espalda"
+        ]
+      }
+    ]
   },
   {
-    id: "tree-camo-baggy",
-    marca: "YoungLA",
-    nombre: "Tree Camo Baggy Sweats",
-    precio: 1500,
-    categoria: "baggy",
-    original: true,
-    colores: [
-      { nombre: "Camo oscuro", tono: "linear-gradient(135deg,#2b2a22 0 40%,#5a5240 40% 60%,#1d1c17 60%)", fotos: ["yla-tree-camo-dark-1", "yla-tree-camo-dark-2"] },
-      { nombre: "Camo verde", tono: "linear-gradient(135deg,#6b7258 0 40%,#a3a58c 40% 60%,#4c5240 60%)", fotos: ["yla-tree-camo-green-1", "yla-tree-camo-green-2"] },
-      { nombre: "Camo arena", tono: "linear-gradient(135deg,#cfc8b8 0 40%,#9a9384 40% 60%,#e6e1d6 60%)", fotos: ["yla-tree-camo-tan-1", "yla-tree-camo-tan-2"] },
-    ],
+    "id": "tree-camo-baggy",
+    "marca": "YoungLA",
+    "nombre": "Tree Camo Baggy Sweats",
+    "precio": 1500,
+    "categoria": "baggy",
+    "original": true,
+    "colores": [
+      {
+        "nombre": "Camo oscuro",
+        "tono": "linear-gradient(135deg,#2b2a22 0 40%,#5a5240 40% 60%,#1d1c17 60%)",
+        "fotos": [
+          "yla-tree-camo-dark-1",
+          "yla-tree-camo-dark-2"
+        ]
+      },
+      {
+        "nombre": "Camo verde",
+        "tono": "linear-gradient(135deg,#6b7258 0 40%,#a3a58c 40% 60%,#4c5240 60%)",
+        "fotos": [
+          "yla-tree-camo-green-1",
+          "yla-tree-camo-green-2"
+        ]
+      },
+      {
+        "nombre": "Camo arena",
+        "tono": "linear-gradient(135deg,#cfc8b8 0 40%,#9a9384 40% 60%,#e6e1d6 60%)",
+        "fotos": [
+          "yla-tree-camo-tan-1",
+          "yla-tree-camo-tan-2"
+        ]
+      }
+    ]
   },
   {
-    id: "golds-paradise-hoodie",
-    marca: "YoungLA",
-    nombre: "Gold's Paradise Hoodie",
-    precio: 1700,
-    categoria: "hoodies",
-    original: true,
-    colores: [
-      { nombre: "Negro deslavado", tono: "#2a2c30", fotos: ["yla-golds-hoodie-black-1", "yla-golds-hoodie-black-2"] },
-      { nombre: "Gris jaspeado", tono: "#b9b3a6", fotos: ["yla-golds-hoodie-grey-1", "yla-golds-hoodie-grey-2"] },
-    ],
+    "id": "golds-paradise-hoodie",
+    "marca": "YoungLA",
+    "nombre": "Gold's Paradise Hoodie",
+    "precio": 1700,
+    "categoria": "hoodies",
+    "original": true,
+    "colores": [
+      {
+        "nombre": "Negro deslavado",
+        "tono": "#2a2c30",
+        "fotos": [
+          "yla-golds-hoodie-black-1",
+          "yla-golds-hoodie-black-2"
+        ]
+      },
+      {
+        "nombre": "Gris jaspeado",
+        "tono": "#b9b3a6",
+        "fotos": [
+          "yla-golds-hoodie-grey-1",
+          "yla-golds-hoodie-grey-2"
+        ]
+      }
+    ]
   },
   {
-    id: "one-piece-graphic-sweats",
-    marca: "YoungLA",
-    nombre: "One Piece Graphic Sweats",
-    precio: 1350,
-    categoria: "baggy",
-    original: true,
-    colores: [
-      { nombre: "Black Leg (rojo)", tono: "#b8262b", fotos: ["yla-op-sweats-black-leg-1", "yla-op-sweats-black-leg-2"] },
-    ],
+    "id": "one-piece-graphic-sweats",
+    "marca": "YoungLA",
+    "nombre": "One Piece Graphic Sweats",
+    "precio": 1350,
+    "categoria": "baggy",
+    "original": true,
+    "colores": [
+      {
+        "nombre": "Black Leg (rojo)",
+        "tono": "#b8262b",
+        "fotos": [
+          "yla-op-sweats-black-leg-1",
+          "yla-op-sweats-black-leg-2"
+        ]
+      }
+    ]
   },
   {
-    id: "one-piece-shorts",
-    marca: "YoungLA",
-    nombre: "One Piece Shorts",
-    precio: 1100,
-    categoria: "shorts",
-    original: true,
-    colores: [
-      { nombre: "Negro deslavado", tono: "#2a2c30", fotos: ["yla-op-shorts-black-1", "yla-op-shorts-black-2"] },
-    ],
+    "id": "one-piece-shorts",
+    "marca": "YoungLA",
+    "nombre": "One Piece Shorts",
+    "precio": 1100,
+    "categoria": "shorts",
+    "original": true,
+    "colores": [
+      {
+        "nombre": "Negro deslavado",
+        "tono": "#2a2c30",
+        "fotos": [
+          "yla-op-shorts-black-1",
+          "yla-op-shorts-black-2"
+        ]
+      }
+    ]
   },
   {
-    id: "one-piece-jolly-roger-hoodie",
-    marca: "YoungLA",
-    nombre: "One Piece Jolly Roger Hoodie",
-    precio: 1600,
-    categoria: "hoodies",
-    original: true,
-    colores: [
-      { nombre: "Negro deslavado", tono: "#2a2c30", fotos: ["yla-op-hoodie-black-1", "yla-op-hoodie-black-2"] },
-    ],
+    "id": "one-piece-jolly-roger-hoodie",
+    "marca": "YoungLA",
+    "nombre": "One Piece Jolly Roger Hoodie",
+    "precio": 1600,
+    "categoria": "hoodies",
+    "original": true,
+    "colores": [
+      {
+        "nombre": "Negro deslavado",
+        "tono": "#2a2c30",
+        "fotos": [
+          "yla-op-hoodie-black-1",
+          "yla-op-hoodie-black-2"
+        ]
+      }
+    ]
   },
   {
-    id: "one-punch-man-tee",
-    marca: "YoungLA",
-    nombre: "One Punch Man Oversized Tee",
-    precio: 650,
-    categoria: "playeras",
-    original: true,
-    colores: [
-      { nombre: "One Punch Man", tono: "linear-gradient(135deg,#1c1c1e 0 55%,#d8322f 55%)", fotos: ["yla-opm-tee-1", "yla-opm-tee-2"] },
-    ],
+    "id": "one-punch-man-tee",
+    "marca": "YoungLA",
+    "nombre": "One Punch Man Oversized Tee",
+    "precio": 650,
+    "categoria": "playeras",
+    "original": true,
+    "colores": [
+      {
+        "nombre": "One Punch Man",
+        "tono": "linear-gradient(135deg,#1c1c1e 0 55%,#d8322f 55%)",
+        "fotos": [
+          "yla-opm-tee-1",
+          "yla-opm-tee-2"
+        ]
+      }
+    ]
   },
   {
-    id: "one-punch-man-hoodie",
-    marca: "YoungLA",
-    nombre: "One Punch Man Hoodie",
-    precio: 1100,
-    categoria: "hoodies",
-    original: true,
-    colores: [
-      { nombre: "One Punch Man", tono: "linear-gradient(135deg,#1c1c1e 0 55%,#e8c33c 55%)", fotos: ["yla-opm-hoodie-saitama-1", "yla-opm-hoodie-saitama-2"] },
-      { nombre: "Garou", tono: "linear-gradient(135deg,#1c1c1e 0 55%,#b8262b 55%)", fotos: ["yla-opm-hoodie-garou-1", "yla-opm-hoodie-garou-2"] },
-    ],
+    "id": "one-punch-man-hoodie",
+    "marca": "YoungLA",
+    "nombre": "One Punch Man Hoodie",
+    "precio": 1100,
+    "categoria": "hoodies",
+    "original": true,
+    "colores": [
+      {
+        "nombre": "One Punch Man",
+        "tono": "linear-gradient(135deg,#1c1c1e 0 55%,#e8c33c 55%)",
+        "fotos": [
+          "yla-opm-hoodie-saitama-1",
+          "yla-opm-hoodie-saitama-2"
+        ]
+      },
+      {
+        "nombre": "Garou",
+        "tono": "linear-gradient(135deg,#1c1c1e 0 55%,#b8262b 55%)",
+        "fotos": [
+          "yla-opm-hoodie-garou-1",
+          "yla-opm-hoodie-garou-2"
+        ]
+      }
+    ]
   },
   {
-    id: "one-punch-man-sweats",
-    marca: "YoungLA",
-    nombre: "One Punch Man Sweats",
-    precio: 700,
-    categoria: "baggy",
-    original: true,
-    colores: [
-      { nombre: "Negro deslavado", tono: "#2a2c30", fotos: ["yla-opm-sweats-1", "yla-opm-sweats-2"] },
-    ],
+    "id": "one-punch-man-sweats",
+    "marca": "YoungLA",
+    "nombre": "One Punch Man Sweats",
+    "precio": 700,
+    "categoria": "baggy",
+    "original": true,
+    "colores": [
+      {
+        "nombre": "Negro deslavado",
+        "tono": "#2a2c30",
+        "fotos": [
+          "yla-opm-sweats-1",
+          "yla-opm-sweats-2"
+        ]
+      }
+    ]
   },
   {
-    id: "ghost-zip-up",
-    marca: "YoungLA",
-    nombre: "Ghost Zip-Up",
-    precio: 950,
-    categoria: "hoodies",
-    original: true,
-    colores: [
-      { nombre: "Black Wash", tono: "#2a2c30", fotos: ["yla-ghost-zip-black-1", "yla-ghost-zip-black-2"] },
-    ],
+    "id": "ghost-zip-up",
+    "marca": "YoungLA",
+    "nombre": "Ghost Zip-Up",
+    "precio": 950,
+    "categoria": "hoodies",
+    "original": true,
+    "colores": [
+      {
+        "nombre": "Black Wash",
+        "tono": "#2a2c30",
+        "fotos": [
+          "yla-ghost-zip-black-1",
+          "yla-ghost-zip-black-2"
+        ]
+      }
+    ]
   },
   {
-    id: "fate-cut-off",
-    marca: "YoungLA",
-    nombre: "Fate Cut-Off",
-    precio: 800,
-    categoria: "playeras",
-    original: true,
-    colores: [
-      { nombre: "Black Wash", tono: "#2a2c30", fotos: ["yla-fate-black-1", "yla-fate-black-2"] },
-    ],
-  },
-
-  /* ---- Breathedivinity en existencia (compradas el 29 nov 2026): solo las tallas que hay ---- */
-  {
-    id: "bd-spider-corpse-compression",
-    marca: "Breathedivinity",
-    nombre: "DoomTech Spider-Corpse Compression",
-    precio: 1650,
-    categoria: "compresion",
-    colores: [
-      { nombre: "Midnight", tono: "#2b2d30", tallas: ["S", "M"], fotos: ["bd-spider-corpse-midnight-1", "bd-spider-corpse-midnight-2"] },
-      { nombre: "Nocturne", tono: "#1e3fa8", tallas: ["S", "M"], fotos: ["bd-spider-corpse-nocturne-1", "bd-spider-corpse-nocturne-2"] },
-      { nombre: "Pumpkin", tono: "#d8771c", tallas: ["S", "M"], fotos: ["bd-spider-corpse-pumpkin-1", "bd-spider-corpse-pumpkin-2"] },
-      { nombre: "Widow", tono: "linear-gradient(135deg,#2a2a2c 0 60%,#d42a2a 60%)", tallas: ["S"], fotos: ["bd-spider-corpse-widow-1", "bd-spider-corpse-widow-2"] },
-    ],
+    "id": "fate-cut-off",
+    "marca": "YoungLA",
+    "nombre": "Fate Cut-Off",
+    "precio": 800,
+    "categoria": "playeras",
+    "original": true,
+    "colores": [
+      {
+        "nombre": "Black Wash",
+        "tono": "#2a2c30",
+        "fotos": [
+          "yla-fate-black-1",
+          "yla-fate-black-2"
+        ]
+      }
+    ]
   },
   {
-    id: "bd-armored-venom-texture-compression",
-    marca: "Breathedivinity",
-    nombre: "DoomTech Armored Venom Texture Compression",
-    precio: 1650,
-    categoria: "compresion",
-    tallas: ["S"],
-    colores: [
-      { nombre: "Darkness", tono: "#1a1a1c", fotos: ["bd-venom-darkness-1", "bd-venom-darkness-2"] },
-    ],
+    "id": "bd-spider-corpse-compression",
+    "marca": "Breathedivinity",
+    "nombre": "DoomTech Spider-Corpse Compression",
+    "precio": 1650,
+    "categoria": "compresion",
+    "colores": [
+      {
+        "nombre": "Midnight",
+        "tono": "#2b2d30",
+        "tallas": [
+          "S",
+          "M"
+        ],
+        "fotos": [
+          "bd-spider-corpse-midnight-1",
+          "bd-spider-corpse-midnight-2"
+        ]
+      },
+      {
+        "nombre": "Nocturne",
+        "tono": "#1e3fa8",
+        "tallas": [
+          "S",
+          "M"
+        ],
+        "fotos": [
+          "bd-spider-corpse-nocturne-1",
+          "bd-spider-corpse-nocturne-2"
+        ]
+      },
+      {
+        "nombre": "Pumpkin",
+        "tono": "#d8771c",
+        "tallas": [
+          "S",
+          "M"
+        ],
+        "fotos": [
+          "bd-spider-corpse-pumpkin-1",
+          "bd-spider-corpse-pumpkin-2"
+        ]
+      },
+      {
+        "nombre": "Widow",
+        "tono": "linear-gradient(135deg,#2a2a2c 0 60%,#d42a2a 60%)",
+        "tallas": [
+          "S"
+        ],
+        "fotos": [
+          "bd-spider-corpse-widow-1",
+          "bd-spider-corpse-widow-2"
+        ]
+      }
+    ]
   },
   {
-    id: "bd-armored-longsleeve-compression",
-    marca: "Breathedivinity",
-    nombre: "DoomTech Armored Longsleeve Compression",
-    precio: 1750,
-    categoria: "compresion",
-    tallas: ["XS"],
-    colores: [
-      { nombre: "Midnight", tono: "#2b2d30", fotos: ["bd-armored-ls-midnight-1", "bd-armored-ls-midnight-2"] },
+    "id": "bd-armored-venom-texture-compression",
+    "marca": "Breathedivinity",
+    "nombre": "DoomTech Armored Venom Texture Compression",
+    "precio": 1650,
+    "categoria": "compresion",
+    "tallas": [
+      "S"
     ],
-  },
-
-  /* ---- SOBRE PEDIDO (28 nov 2026): se piden a la tienda oficial; entrega en 2 a 3 semanas ---- */
-  {
-    id: "gs-crest-oversized-hoodie",
-    marca: "Gymshark",
-    nombre: "Crest Oversized Hoodie",
-    precio: 1550,
-    categoria: "hoodies",
-    sobrePedido: true,
-    tallas: ["XS", "S", "M", "L", "XL", "XXL"],
-    colores: [
-      { nombre: "Gris jaspeado", tono: "#c8c8c4", fotos: ["gs-crest-hoodie-1", "gs-crest-hoodie-2"] },
-    ],
+    "colores": [
+      {
+        "nombre": "Darkness",
+        "tono": "#1a1a1c",
+        "fotos": [
+          "bd-venom-darkness-1",
+          "bd-venom-darkness-2"
+        ]
+      }
+    ]
   },
   {
-    id: "gs-arrival-5-shorts",
-    marca: "Gymshark",
-    nombre: "Arrival 5\" Shorts",
-    precio: 1000,
-    categoria: "shorts",
-    sobrePedido: true,
-    tallas: ["XS", "S", "M", "L", "XL", "XXL"],
-    colores: [
-      { nombre: "Negro", tono: "#121212", fotos: ["gs-arrival-shorts-1", "gs-arrival-shorts-2"] },
+    "id": "bd-armored-longsleeve-compression",
+    "marca": "Breathedivinity",
+    "nombre": "DoomTech Armored Longsleeve Compression",
+    "precio": 1750,
+    "categoria": "compresion",
+    "tallas": [
+      "XS"
     ],
+    "colores": [
+      {
+        "nombre": "Midnight",
+        "tono": "#2b2d30",
+        "fotos": [
+          "bd-armored-ls-midnight-1",
+          "bd-armored-ls-midnight-2"
+        ]
+      }
+    ]
   },
   {
-    id: "gs-geo-seamless-tee",
-    marca: "Gymshark",
-    nombre: "Geo Seamless T-Shirt",
-    precio: 1250,
-    categoria: "compresion",
-    sobrePedido: true,
-    tallas: ["XS", "S", "M", "L", "XL", "XXL"],
-    colores: [
-      { nombre: "Negro / gris carbón", tono: "#2b2d30", fotos: ["gs-geo-seamless-tee-1", "gs-geo-seamless-tee-2"] },
+    "id": "gs-crest-oversized-hoodie",
+    "marca": "Gymshark",
+    "nombre": "Crest Oversized Hoodie",
+    "precio": 1550,
+    "categoria": "hoodies",
+    "sobrePedido": true,
+    "tallas": [
+      "XS",
+      "S",
+      "M",
+      "L",
+      "XL",
+      "XXL"
     ],
+    "colores": [
+      {
+        "nombre": "Gris jaspeado",
+        "tono": "#c8c8c4",
+        "fotos": [
+          "gs-crest-hoodie-1",
+          "gs-crest-hoodie-2"
+        ]
+      }
+    ]
   },
   {
-    id: "gs-campus-crest-pant",
-    marca: "Gymshark",
-    nombre: "Campus Crest Oversized Pant",
-    precio: 1600,
-    categoria: "baggy",
-    sobrePedido: true,
-    tallas: ["XS", "S", "M", "L", "XL", "XXL"],
-    colores: [
-      { nombre: "Negro", tono: "#121212", fotos: ["gs-campus-crest-pant-1", "gs-campus-crest-pant-2"] },
+    "id": "gs-arrival-5-shorts",
+    "marca": "Gymshark",
+    "nombre": "Arrival 5\" Shorts",
+    "precio": 1000,
+    "categoria": "shorts",
+    "sobrePedido": true,
+    "tallas": [
+      "XS",
+      "S",
+      "M",
+      "L",
+      "XL",
+      "XXL"
     ],
+    "colores": [
+      {
+        "nombre": "Negro",
+        "tono": "#121212",
+        "fotos": [
+          "gs-arrival-shorts-1",
+          "gs-arrival-shorts-2"
+        ]
+      }
+    ]
   },
   {
-    id: "bd-voidtech-compression",
-    marca: "Breathedivinity",
-    nombre: "VoidTech Original Compression",
-    precio: 1650,
-    categoria: "compresion",
-    sobrePedido: true,
-    tallas: ["XS", "S", "M", "L", "XL", "2XL", "3XL", "4XL"],
-    colores: [
-      { nombre: "Void Black", tono: "#0d0d0d", fotos: ["bd-voidtech-compression-1", "bd-voidtech-compression-2"] },
+    "id": "gs-geo-seamless-tee",
+    "marca": "Gymshark",
+    "nombre": "Geo Seamless T-Shirt",
+    "precio": 1250,
+    "categoria": "compresion",
+    "sobrePedido": true,
+    "tallas": [
+      "XS",
+      "S",
+      "M",
+      "L",
+      "XL",
+      "XXL"
     ],
+    "colores": [
+      {
+        "nombre": "Negro / gris carbón",
+        "tono": "#2b2d30",
+        "fotos": [
+          "gs-geo-seamless-tee-1",
+          "gs-geo-seamless-tee-2"
+        ]
+      }
+    ]
   },
   {
-    id: "bd-doomtech-armored-compression",
-    marca: "Breathedivinity",
-    nombre: "DoomTech Armored Compression",
-    precio: 1650,
-    categoria: "compresion",
-    sobrePedido: true,
-    enExistencia: ["S"],
-    tallas: ["XS", "S", "M", "L", "XL", "2XL"],
-    colores: [
-      { nombre: "Midnight", tono: "#1b1d22", fotos: ["bd-doomtech-compression-1", "bd-doomtech-compression-2"] },
+    "id": "gs-campus-crest-pant",
+    "marca": "Gymshark",
+    "nombre": "Campus Crest Oversized Pant",
+    "precio": 1600,
+    "categoria": "baggy",
+    "sobrePedido": true,
+    "tallas": [
+      "XS",
+      "S",
+      "M",
+      "L",
+      "XL",
+      "XXL"
     ],
+    "colores": [
+      {
+        "nombre": "Negro",
+        "tono": "#121212",
+        "fotos": [
+          "gs-campus-crest-pant-1",
+          "gs-campus-crest-pant-2"
+        ]
+      }
+    ]
   },
   {
-    id: "bd-distressed-denim-cargo",
-    marca: "Breathedivinity",
-    nombre: "Distressed Denim Cargo Jeans",
-    precio: 2580,
-    categoria: "baggy",
-    sobrePedido: true,
-    tallas: ["S (30)", "M (32)", "L (34)", "XL (36)", "2XL (38)"],
-    colores: [
-      { nombre: "Alloy Wash", tono: "#4a4b4e", fotos: ["bd-denim-cargo-1", "bd-denim-cargo-2"] },
+    "id": "bd-voidtech-compression",
+    "marca": "Breathedivinity",
+    "nombre": "VoidTech Original Compression",
+    "precio": 1650,
+    "categoria": "compresion",
+    "sobrePedido": true,
+    "tallas": [
+      "XS",
+      "S",
+      "M",
+      "L",
+      "XL",
+      "2XL",
+      "3XL",
+      "4XL"
     ],
+    "colores": [
+      {
+        "nombre": "Void Black",
+        "tono": "#0d0d0d",
+        "fotos": [
+          "bd-voidtech-compression-1",
+          "bd-voidtech-compression-2"
+        ]
+      }
+    ]
   },
   {
-    id: "bd-tarnished-zip-up-hoodie",
-    marca: "Breathedivinity",
-    nombre: "Tarnished Oversized Zip-Up Hoodie",
-    precio: 2480,
-    categoria: "hoodies",
-    sobrePedido: true,
-    tallas: ["XS", "S", "M", "L", "XL", "2XL", "3XL", "4XL", "5XL"],
-    colores: [
-      { nombre: "Vintage", tono: "#5b5a57", fotos: ["bd-tarnished-hoodie-1", "bd-tarnished-hoodie-2"] },
+    "id": "bd-doomtech-armored-compression",
+    "marca": "Breathedivinity",
+    "nombre": "DoomTech Armored Compression",
+    "precio": 1650,
+    "categoria": "compresion",
+    "sobrePedido": true,
+    "enExistencia": [
+      "S"
     ],
+    "tallas": [
+      "XS",
+      "S",
+      "M",
+      "L",
+      "XL",
+      "2XL"
+    ],
+    "colores": [
+      {
+        "nombre": "Midnight",
+        "tono": "#1b1d22",
+        "fotos": [
+          "bd-doomtech-compression-1",
+          "bd-doomtech-compression-2"
+        ]
+      }
+    ]
   },
   {
-    id: "darc-come-hell-tee",
-    marca: "Darc Sport",
-    nombre: "Come Hell Or High Water Oversized Tee",
-    precio: 1550,
-    categoria: "playeras",
-    sobrePedido: true,
-    tallas: ["S", "M", "L", "XL", "2XL", "3XL"],
-    colores: [
-      { nombre: "Negro", tono: "#121212", fotos: ["darc-come-hell-tee-1", "darc-come-hell-tee-2"] },
+    "id": "bd-distressed-denim-cargo",
+    "marca": "Breathedivinity",
+    "nombre": "Distressed Denim Cargo Jeans",
+    "precio": 2580,
+    "categoria": "baggy",
+    "sobrePedido": true,
+    "tallas": [
+      "S (30)",
+      "M (32)",
+      "L (34)",
+      "XL (36)",
+      "2XL (38)"
     ],
+    "colores": [
+      {
+        "nombre": "Alloy Wash",
+        "tono": "#4a4b4e",
+        "fotos": [
+          "bd-denim-cargo-1",
+          "bd-denim-cargo-2"
+        ]
+      }
+    ]
   },
   {
-    id: "darc-wolf-of-the-flame-tee",
-    marca: "Darc Sport",
-    nombre: "Wolf of the Flame Box Cut Tee",
-    precio: 1550,
-    categoria: "playeras",
-    sobrePedido: true,
-    tallas: ["S", "M", "L", "XL", "2XL", "3XL"],
-    colores: [
-      { nombre: "Negro", tono: "#121212", fotos: ["darc-wolf-flame-tee-1", "darc-wolf-flame-tee-2"] },
+    "id": "bd-tarnished-zip-up-hoodie",
+    "marca": "Breathedivinity",
+    "nombre": "Tarnished Oversized Zip-Up Hoodie",
+    "precio": 2480,
+    "categoria": "hoodies",
+    "sobrePedido": true,
+    "tallas": [
+      "XS",
+      "S",
+      "M",
+      "L",
+      "XL",
+      "2XL",
+      "3XL",
+      "4XL",
+      "5XL"
     ],
+    "colores": [
+      {
+        "nombre": "Vintage",
+        "tono": "#5b5a57",
+        "fotos": [
+          "bd-tarnished-hoodie-1",
+          "bd-tarnished-hoodie-2"
+        ]
+      }
+    ]
   },
   {
-    id: "darc-midnight-wolves-shorts",
-    marca: "Darc Sport",
-    nombre: "Studded Midnight Wolves Sweat Shorts",
-    precio: 1950,
-    categoria: "shorts",
-    sobrePedido: true,
-    tallas: ["S", "M", "L", "XL", "2XL"],
-    colores: [
-      { nombre: "Black Drift Wash", tono: "#26272a", fotos: ["darc-midnight-wolves-shorts-1", "darc-midnight-wolves-shorts-2"] },
+    "id": "darc-come-hell-tee",
+    "marca": "Darc Sport",
+    "nombre": "Come Hell Or High Water Oversized Tee",
+    "precio": 1550,
+    "categoria": "playeras",
+    "sobrePedido": true,
+    "tallas": [
+      "S",
+      "M",
+      "L",
+      "XL",
+      "2XL",
+      "3XL"
     ],
+    "colores": [
+      {
+        "nombre": "Negro",
+        "tono": "#121212",
+        "fotos": [
+          "darc-come-hell-tee-1",
+          "darc-come-hell-tee-2"
+        ]
+      }
+    ]
   },
   {
-    id: "darc-western-lennox-pants",
-    marca: "Darc Sport",
-    nombre: "Western V2 Lennox Sweat Pants",
-    precio: 1990,
-    categoria: "baggy",
-    sobrePedido: true,
-    tallas: ["S", "M", "L", "XL", "2XL"],
-    colores: [
-      { nombre: "Darc Brown", tono: "#4a3b31", fotos: ["darc-lennox-pants-1", "darc-lennox-pants-2"] },
+    "id": "darc-wolf-of-the-flame-tee",
+    "marca": "Darc Sport",
+    "nombre": "Wolf of the Flame Box Cut Tee",
+    "precio": 1550,
+    "categoria": "playeras",
+    "sobrePedido": true,
+    "tallas": [
+      "S",
+      "M",
+      "L",
+      "XL",
+      "2XL",
+      "3XL"
     ],
+    "colores": [
+      {
+        "nombre": "Negro",
+        "tono": "#121212",
+        "fotos": [
+          "darc-wolf-flame-tee-1",
+          "darc-wolf-flame-tee-2"
+        ]
+      }
+    ]
   },
   {
-    id: "ci-signature-pump-cover",
-    marca: "Controlled Insanity",
-    nombre: "Signature Pump Cover",
-    precio: 1750,
-    categoria: "playeras",
-    sobrePedido: true,
-    tallas: ["XS", "S", "M", "L", "XL", "2XL", "3XL", "4XL", "5XL"],
-    colores: [
-      { nombre: "Blackout", tono: "#0e0e0e", fotos: ["ci-pump-cover-1", "ci-pump-cover-2"] },
+    "id": "darc-midnight-wolves-shorts",
+    "marca": "Darc Sport",
+    "nombre": "Studded Midnight Wolves Sweat Shorts",
+    "precio": 1950,
+    "categoria": "shorts",
+    "sobrePedido": true,
+    "tallas": [
+      "S",
+      "M",
+      "L",
+      "XL",
+      "2XL"
     ],
+    "colores": [
+      {
+        "nombre": "Black Drift Wash",
+        "tono": "#26272a",
+        "fotos": [
+          "darc-midnight-wolves-shorts-1",
+          "darc-midnight-wolves-shorts-2"
+        ]
+      }
+    ]
   },
   {
-    id: "ci-ny-pump-cover",
-    marca: "Controlled Insanity",
-    nombre: "NY Pump Cover",
-    precio: 1840,
-    categoria: "playeras",
-    sobrePedido: true,
-    tallas: ["S", "M", "L", "XL", "2XL", "3XL", "4XL"],
-    colores: [
-      { nombre: "Negro con blanco", tono: "linear-gradient(135deg,#121212 0 60%,#eeeeea 60%)", fotos: ["ci-ny-pump-cover-1", "ci-ny-pump-cover-2"] },
+    "id": "darc-western-lennox-pants",
+    "marca": "Darc Sport",
+    "nombre": "Western V2 Lennox Sweat Pants",
+    "precio": 1990,
+    "categoria": "baggy",
+    "sobrePedido": true,
+    "tallas": [
+      "S",
+      "M",
+      "L",
+      "XL",
+      "2XL"
     ],
+    "colores": [
+      {
+        "nombre": "Darc Brown",
+        "tono": "#4a3b31",
+        "fotos": [
+          "darc-lennox-pants-1",
+          "darc-lennox-pants-2"
+        ]
+      }
+    ]
   },
   {
-    id: "ci-heavyweight-sweatpants",
-    marca: "Controlled Insanity",
-    nombre: "Heavyweight Sweatpants",
-    precio: 2250,
-    categoria: "baggy",
-    sobrePedido: true,
-    tallas: ["XS", "S", "M", "L", "XL", "2XL"],
-    colores: [
-      { nombre: "Gunmetal Grey", tono: "#55575b", fotos: ["ci-heavyweight-sweats-1", "ci-heavyweight-sweats-2"] },
+    "id": "ci-signature-pump-cover",
+    "marca": "Controlled Insanity",
+    "nombre": "Signature Pump Cover",
+    "precio": 1750,
+    "categoria": "playeras",
+    "sobrePedido": true,
+    "tallas": [
+      "XS",
+      "S",
+      "M",
+      "L",
+      "XL",
+      "2XL",
+      "3XL",
+      "4XL",
+      "5XL"
     ],
+    "colores": [
+      {
+        "nombre": "Blackout",
+        "tono": "#0e0e0e",
+        "fotos": [
+          "ci-pump-cover-1",
+          "ci-pump-cover-2"
+        ]
+      }
+    ]
   },
   {
-    id: "ci-ny-butterfly-zip-up",
-    marca: "Controlled Insanity",
-    nombre: "NY Butterfly Zip-Up",
-    precio: 2150,
-    categoria: "hoodies",
-    sobrePedido: true,
-    tallas: ["S", "M", "L", "XL", "2XL", "3XL", "4XL"],
-    colores: [
-      { nombre: "Negro con blanco", tono: "linear-gradient(135deg,#121212 0 60%,#eeeeea 60%)", fotos: ["ci-ny-butterfly-zip-1", "ci-ny-butterfly-zip-2"] },
+    "id": "ci-ny-pump-cover",
+    "marca": "Controlled Insanity",
+    "nombre": "NY Pump Cover",
+    "precio": 1840,
+    "categoria": "playeras",
+    "sobrePedido": true,
+    "tallas": [
+      "S",
+      "M",
+      "L",
+      "XL",
+      "2XL",
+      "3XL",
+      "4XL"
     ],
+    "colores": [
+      {
+        "nombre": "Negro con blanco",
+        "tono": "linear-gradient(135deg,#121212 0 60%,#eeeeea 60%)",
+        "fotos": [
+          "ci-ny-pump-cover-1",
+          "ci-ny-pump-cover-2"
+        ]
+      }
+    ]
   },
   {
-    id: "cr-ride-or-die-tee",
-    marca: "Civil Regime",
-    nombre: "Ride Or Die American Classic Oversized Tee",
-    precio: 1850,
-    categoria: "playeras",
-    sobrePedido: true,
-    tallas: ["S", "M", "L", "XL", "2XL", "3XL"],
-    colores: [
-      { nombre: "Negro", tono: "#121212", fotos: ["cr-ride-or-die-tee-1", "cr-ride-or-die-tee-2"] },
+    "id": "ci-heavyweight-sweatpants",
+    "marca": "Controlled Insanity",
+    "nombre": "Heavyweight Sweatpants",
+    "precio": 2250,
+    "categoria": "baggy",
+    "sobrePedido": true,
+    "tallas": [
+      "XS",
+      "S",
+      "M",
+      "L",
+      "XL",
+      "2XL"
     ],
+    "colores": [
+      {
+        "nombre": "Gunmetal Grey",
+        "tono": "#55575b",
+        "fotos": [
+          "ci-heavyweight-sweats-1",
+          "ci-heavyweight-sweats-2"
+        ]
+      }
+    ]
   },
   {
-    id: "cr-hard-luck-zip-up",
-    marca: "Civil Regime",
-    nombre: "Hard Luck Civil Zip-Up Hoodie",
-    precio: 2900,
-    categoria: "hoodies",
-    sobrePedido: true,
-    tallas: ["S", "M", "L", "XL", "2XL", "3XL"],
-    colores: [
-      { nombre: "Negro", tono: "#121212", fotos: ["cr-hard-luck-zip-1", "cr-hard-luck-zip-2"] },
+    "id": "ci-ny-butterfly-zip-up",
+    "marca": "Controlled Insanity",
+    "nombre": "NY Butterfly Zip-Up",
+    "precio": 2150,
+    "categoria": "hoodies",
+    "sobrePedido": true,
+    "tallas": [
+      "S",
+      "M",
+      "L",
+      "XL",
+      "2XL",
+      "3XL",
+      "4XL"
     ],
+    "colores": [
+      {
+        "nombre": "Negro con blanco",
+        "tono": "linear-gradient(135deg,#121212 0 60%,#eeeeea 60%)",
+        "fotos": [
+          "ci-ny-butterfly-zip-1",
+          "ci-ny-butterfly-zip-2"
+        ]
+      }
+    ]
   },
   {
-    id: "cr-hard-luck-wraith-pants",
-    marca: "Civil Regime",
-    nombre: "Hard Luck Wraith Baggy Pants",
-    precio: 2350,
-    categoria: "baggy",
-    sobrePedido: true,
-    tallas: ["S", "M", "L", "XL", "2XL", "3XL"],
-    colores: [
-      { nombre: "Negro", tono: "#121212", fotos: ["cr-wraith-pants-1", "cr-wraith-pants-2"] },
+    "id": "cr-ride-or-die-tee",
+    "marca": "Civil Regime",
+    "nombre": "Ride Or Die American Classic Oversized Tee",
+    "precio": 1850,
+    "categoria": "playeras",
+    "sobrePedido": true,
+    "tallas": [
+      "S",
+      "M",
+      "L",
+      "XL",
+      "2XL",
+      "3XL"
     ],
+    "colores": [
+      {
+        "nombre": "Negro",
+        "tono": "#121212",
+        "fotos": [
+          "cr-ride-or-die-tee-1",
+          "cr-ride-or-die-tee-2"
+        ]
+      }
+    ]
   },
   {
-    id: "cr-chaotic-regime-mesh-shorts",
-    marca: "Civil Regime",
-    nombre: "Chaotic Regime Mesh Shorts",
-    precio: 2100,
-    categoria: "shorts",
-    sobrePedido: true,
-    tallas: ["S", "M", "L", "XL", "2XL", "3XL"],
-    colores: [
-      { nombre: "Negro / morado", tono: "linear-gradient(135deg,#121212 0 55%,#7d6bd6 55%)", fotos: ["cr-mesh-shorts-1", "cr-mesh-shorts-2"] },
+    "id": "cr-hard-luck-zip-up",
+    "marca": "Civil Regime",
+    "nombre": "Hard Luck Civil Zip-Up Hoodie",
+    "precio": 2900,
+    "categoria": "hoodies",
+    "sobrePedido": true,
+    "tallas": [
+      "S",
+      "M",
+      "L",
+      "XL",
+      "2XL",
+      "3XL"
     ],
+    "colores": [
+      {
+        "nombre": "Negro",
+        "tono": "#121212",
+        "fotos": [
+          "cr-hard-luck-zip-1",
+          "cr-hard-luck-zip-2"
+        ]
+      }
+    ]
   },
+  {
+    "id": "cr-hard-luck-wraith-pants",
+    "marca": "Civil Regime",
+    "nombre": "Hard Luck Wraith Baggy Pants",
+    "precio": 2350,
+    "categoria": "baggy",
+    "sobrePedido": true,
+    "tallas": [
+      "S",
+      "M",
+      "L",
+      "XL",
+      "2XL",
+      "3XL"
+    ],
+    "colores": [
+      {
+        "nombre": "Negro",
+        "tono": "#121212",
+        "fotos": [
+          "cr-wraith-pants-1",
+          "cr-wraith-pants-2"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "cr-chaotic-regime-mesh-shorts",
+    "marca": "Civil Regime",
+    "nombre": "Chaotic Regime Mesh Shorts",
+    "precio": 2100,
+    "categoria": "shorts",
+    "sobrePedido": true,
+    "tallas": [
+      "S",
+      "M",
+      "L",
+      "XL",
+      "2XL",
+      "3XL"
+    ],
+    "colores": [
+      {
+        "nombre": "Negro / morado",
+        "tono": "linear-gradient(135deg,#121212 0 55%,#7d6bd6 55%)",
+        "fotos": [
+          "cr-mesh-shorts-1",
+          "cr-mesh-shorts-2"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "gymshark-hoodie-angel",
+    "marca": "Gymshark",
+    "nombre": "Hoodie Angel",
+    "precio": 550,
+    "categoria": "hoodies",
+    "g5": true,
+    "tallas": [
+      "M",
+      "L"
+    ],
+    "colores": [
+      {
+        "nombre": "Negro",
+        "tono": "#1c1c1c",
+        "fotos": [
+          "gymshark-hoodie-angel-negro-mx7zax4o",
+          "gymshark-hoodie-angel-negro-mx7zayb4",
+          "gymshark-hoodie-angel-negro-mx7zb0au"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "hands-tee",
+    "marca": "YoungLA",
+    "nombre": "Hands Tee",
+    "precio": 400,
+    "categoria": "playeras",
+    "g5": true,
+    "tallas": [
+      "S",
+      "M",
+      "L",
+      "XL"
+    ],
+    "colores": [
+      {
+        "nombre": "Negro",
+        "tono": "#1c1c1c",
+        "fotos": [
+          "youngla-color-mx7z88p5",
+          "youngla-color-mx7z85oo"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "hoodie-mmiv",
+    "marca": "YoungLA",
+    "nombre": "Hoodie MMIV",
+    "precio": 550,
+    "categoria": "hoodies",
+    "g5": true,
+    "tallas": [
+      "M",
+      "L"
+    ],
+    "colores": [
+      {
+        "nombre": "Gris",
+        "tono": "#1c1c1c",
+        "fotos": [
+          "youngla-hoodie-mmiv-gris-mx7z6fxy",
+          "youngla-hoodie-mmiv-gris-mx7z6l45"
+        ]
+      }
+    ]
+  }
 ];
