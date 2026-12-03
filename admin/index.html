@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#111315">
-<title>Panel ONYX FIT</title>
+<title>Página no encontrada · ONYX FIT</title>
 <link rel="icon" type="image/svg+xml" href="../img/isotipo.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -93,6 +93,11 @@ a { color: inherit; }
 .login ol { padding-left: 20px; color: var(--hueso-2); display: flex; flex-direction: column; gap: 6px; }
 .login ol b { color: var(--hueso); }
 .login a { color: var(--rojo); }
+.no-existe { max-width: 460px; margin: 18vh auto 0; text-align: center; }
+.no-existe img { display: block; margin: 0 auto 18px; opacity: .9; }
+.no-existe__n { font-family: var(--display); font-weight: 900; font-style: italic; font-stretch: 125%; font-variation-settings: "wdth" 125; font-size: 64px; line-height: 1; margin: 0; color: var(--rojo); }
+.no-existe h1 { font-family: var(--display); font-weight: 900; font-style: italic; font-stretch: 115%; font-variation-settings: "wdth" 115; text-transform: uppercase; font-size: 24px; margin: 10px 0 8px; }
+.no-existe p { color: var(--hueso-2); margin: 0 0 22px; }
 
 /* Editor y diálogos */
 dialog { border: 0; padding: 0; background: var(--carbon-2); color: var(--hueso); width: min(640px, 100%); max-width: 100%; max-height: 100dvh; border-radius: 18px; }
@@ -223,7 +228,7 @@ button.stat[aria-pressed="true"] { border-color: var(--rojo); }
 </head>
 <body>
 <div class="wrap">
-  <header class="top">
+  <header class="top" hidden>
     <div class="marca"><b>Onyx <i>Fit</i></b><span>Panel del catálogo</span> <span class="prueba" id="prueba" hidden>Modo prueba</span></div>
     <div class="top__acc">
       <a class="btn btn--chico btn--linea" href="../" target="_blank" rel="noopener">Ver página ↗</a>
@@ -231,21 +236,21 @@ button.stat[aria-pressed="true"] { border-color: var(--rojo); }
     </div>
   </header>
 
-  <!-- Entrar -->
+  <!-- No existe: es lo que ve cualquiera que abra /admin sin la llave -->
+  <section class="no-existe" id="no-existe" hidden>
+    <img src="../img/isotipo.svg" alt="" width="56" height="56">
+    <p class="no-existe__n">404</p>
+    <h1>Esta página no existe</h1>
+    <p>Puede que el enlace esté mal escrito o que la página ya no esté.</p>
+    <a class="btn btn--rojo" href="/">Ir a ONYX FIT</a>
+  </section>
+
+  <!-- Entrar (solo aparece con la palabra secreta en el enlace) -->
   <section class="login" id="login" hidden>
-    <h1>Entrar al panel</h1>
-    <p>Para que el panel pueda cambiar tu página necesita una <b>llave de GitHub</b>. Se crea una sola vez y se queda guardada en este dispositivo.</p>
-    <ol>
-      <li>Abre <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">github.com/settings/personal-access-tokens/new</a> con tu cuenta <b>cmorox</b>.</li>
-      <li>En <b>Token name</b> pon «Panel ONYX FIT» y elige cuánto dura (por ejemplo, 1 año).</li>
-      <li>En <b>Repository access</b> elige <b>Only select repositories</b> y selecciona los dos: <b>onyxfit</b> (tu página) y <b>onyxfit-datos</b> (encargos, ventas e inventario).</li>
-      <li>En <b>Permissions → Repository permissions</b> busca <b>Contents</b> y ponlo en <b>Read and write</b>.</li>
-      <li>Toca <b>Generate token</b>, cópialo y pégalo aquí abajo.</li>
-    </ol>
-    <div class="campo" style="margin-top:14px"><label for="llave">Llave de GitHub</label><input id="llave" type="password" autocomplete="off" placeholder="github_pat_…"></div>
+    <h1>Entrar</h1>
+    <div class="campo" style="margin-top:14px"><label for="llave">Llave</label><input id="llave" type="password" autocomplete="off"></div>
     <p class="progreso" id="login-msg"></p>
     <button class="btn btn--rojo" id="entrar">Entrar</button>
-    <p class="progreso" style="margin-top:16px">Úsalo solo en tu celular o tu compu. Quien tenga esta llave puede cambiar tu página.</p>
   </section>
 
   <!-- Catálogo -->
@@ -871,7 +876,8 @@ window.addEventListener("beforeunload", function (e) { if (S.productos.length &&
 
 /* ---------- entrar y cargar ---------- */
 function cargar() {
-  $("#login").hidden = true; $("#app").hidden = false; $("#salir").hidden = PRUEBA;
+  $("#login").hidden = true; $("#no-existe").hidden = true; $("#app").hidden = false; $("#salir").hidden = PRUEBA;
+  $(".top").hidden = false; document.title = "Panel ONYX FIT";
   var pedido = PRUEBA
     ? fetch("../productos.js?t=" + Date.now(), { cache: "no-store" }).then(function (r) { if (!r.ok) throw new Error(r.status); return r.text(); }).then(function (t) { return { texto: t, head: null }; })
     : gh("/git/ref/heads/" + RAMA).then(function (ref) { return leerArchivo("productos.js", ref.object.sha).then(function (t) { return { texto: t, head: ref.object.sha }; }); });
@@ -908,6 +914,7 @@ function revisarBorrador() {
 function salir() {
   try { localStorage.removeItem(K_LLAVE); } catch (e) {}
   S.llave = null; $("#app").hidden = true; $("#pie").hidden = true; $("#login").hidden = false; $("#salir").hidden = true;
+  $(".top").hidden = false;
 }
 $("#salir").addEventListener("click", function () {
   if (cambios().length) return mensaje("Tienes cambios sin publicar", "<p style='margin:0'>Se quedan guardados en este dispositivo y los puedes recuperar al volver a entrar.</p>",
@@ -932,10 +939,27 @@ window.ONYXPANEL = {
   rutaFoto: rutaFoto, errorGH: errorGH, llave: function () { return S.llave; }, TALLAS_STD: TALLAS_STD,
   alCargar: null, mostrar: null
 };
+// Sin llave guardada, /admin se ve como una página que no existe. Para entrar se abre
+// /admin/#<palabra secreta>; aquí solo está su huella (SHA-256), no la palabra.
+var HUELLA = "ffae63288067a44bcb0256259f94ddc041df71806b2807546098c2e3b722007e";
+function revisarPuerta() {
+  if (S.llave) return;
+  var palabra = decodeURIComponent(location.hash.slice(1)).trim().toLowerCase();
+  var huella = palabra && window.crypto && crypto.subtle
+    ? crypto.subtle.digest("SHA-256", new TextEncoder().encode(palabra)).then(function (b) { return Array.prototype.map.call(new Uint8Array(b), function (x) { return ("0" + x.toString(16)).slice(-2); }).join(""); })
+    : Promise.resolve("");
+  huella.then(function (h) {
+    var abrir = h === HUELLA;
+    $("#no-existe").hidden = abrir; $("#login").hidden = !abrir; $(".top").hidden = !abrir;
+    document.title = abrir ? "Entrar · ONYX FIT" : "Página no encontrada · ONYX FIT";
+    if (abrir) { history.replaceState(null, "", location.pathname); $("#llave").focus(); }
+  });
+}
+window.addEventListener("hashchange", revisarPuerta);
 if (PRUEBA) { $("#prueba").hidden = false; cargar(); }
 else {
   try { S.llave = localStorage.getItem(K_LLAVE); } catch (e) { S.llave = null; }
-  if (S.llave) cargar(); else $("#login").hidden = false;
+  if (S.llave) cargar(); else revisarPuerta();
 }
 })();
 </script>
