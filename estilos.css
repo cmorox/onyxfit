@@ -455,7 +455,6 @@ html.ficha-abierta { overflow: hidden; }
 /* ---------- Sobre pedido ---------- */
 .producto__chip--pedido { display: inline-flex; align-items: center; gap: 6px; background: rgba(17, 19, 21, 0.88); color: var(--hueso); border: 1px solid var(--rojo); backdrop-filter: blur(4px); }
 .producto__chip--pedido svg { font-size: 13px; color: var(--rojo); }
-.filtro--pedido.activo { background: var(--rojo); border-color: var(--rojo); color: #fff; }
 .ficha__pedido { display: inline-flex; align-self: flex-start; align-items: center; gap: 8px; margin-top: 8px; padding: 6px 12px; border-radius: 999px; border: 1px solid var(--rojo); font-size: 12.5px; font-weight: 700; letter-spacing: 0.04em; }
 .ficha__pedido svg { font-size: 15px; color: var(--rojo); }
 .nota-tallas b { color: var(--hueso); }
@@ -496,6 +495,16 @@ html.ficha-abierta { overflow: hidden; }
 .recien__n { font-size: 13px; font-weight: 700; line-height: 1.2; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .recien__p { font-size: 13px; font-weight: 600; color: var(--hueso-2); }
 .recien__p s { color: var(--hueso-3); margin-right: 4px; }
+
+/* Segunda fila de filtros: disponibilidad, marca y contador */
+.filtros2 { display: flex; align-items: center; gap: 8px; margin-top: 8px; }
+.selector { height: 36px; max-width: 100%; min-width: 0; padding: 0 32px 0 14px; border-radius: 999px; border: 1px solid var(--linea); background: var(--carbon-2) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23f4f4ef' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right 12px center; color: var(--hueso-2); font: inherit; font-size: 13px; font-weight: 600; appearance: none; -webkit-appearance: none; color-scheme: dark; cursor: pointer; text-overflow: ellipsis; }
+.selector:hover { color: var(--hueso); border-color: var(--hueso-3); }
+.selector.activo { color: var(--hueso); border-color: var(--hueso); }
+.filtros2__n { margin-left: auto; padding-left: 4px; font-size: 12.5px; font-weight: 600; color: var(--hueso-2); white-space: nowrap; }
+@media (max-width: 640px) { .selector { flex: 1 1 0; } }
+.sin-resultados { text-align: center; padding: 40px 0 8px; }
+.sin-resultados p { margin: 0 0 16px; color: var(--hueso-2); }
 
 /* Filtros fijos arriba al bajar por la tienda */
 .seccion__cabeza--tienda { margin-bottom: 14px; }

@@ -18,7 +18,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,62..125,100..900;1,62..125,100..900&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="estilos.css?v=29">
+  <link rel="stylesheet" href="estilos.css?v=30">
 </head>
 <body>
 
@@ -155,18 +155,32 @@
         </div>
         <!-- Se queda fija arriba mientras bajas por la tienda -->
         <div class="filtros-barra">
-          <div class="filtros" role="tablist" aria-label="Filtrar por categoría">
-            <button class="filtro activo" data-filtro="todo" role="tab" aria-selected="true">Todo</button>
-            <button class="filtro" data-filtro="existencia" role="tab" aria-selected="false">En existencia</button>
-            <button class="filtro filtro--pedido" data-filtro="pedido" role="tab" aria-selected="false">Sobre pedido</button>
-            <button class="filtro" data-filtro="compresion" role="tab" aria-selected="false">Compresión</button>
-            <button class="filtro" data-filtro="hoodies" role="tab" aria-selected="false">Hoodies</button>
-            <button class="filtro" data-filtro="baggy" role="tab" aria-selected="false">Baggy y sweats</button>
-            <button class="filtro" data-filtro="shorts" role="tab" aria-selected="false">Shorts</button>
-            <button class="filtro" data-filtro="playeras" role="tab" aria-selected="false">Playeras</button>
+          <div class="filtros" role="group" aria-label="Categoría">
+            <button class="filtro activo" data-cat="todo" aria-pressed="true">Todo</button>
+            <button class="filtro" data-cat="compresion" aria-pressed="false">Compresión</button>
+            <button class="filtro" data-cat="hoodies" aria-pressed="false">Hoodies</button>
+            <button class="filtro" data-cat="baggy" aria-pressed="false">Baggy y sweats</button>
+            <button class="filtro" data-cat="shorts" aria-pressed="false">Shorts</button>
+            <button class="filtro" data-cat="playeras" aria-pressed="false">Playeras</button>
+          </div>
+          <!-- Se combinan con la categoría: p. ej. Hoodies + En existencia + YoungLA -->
+          <div class="filtros2">
+            <select class="selector" id="f-disp" aria-label="Disponibilidad">
+              <option value="todo">Disponibilidad</option>
+              <option value="existencia">En existencia</option>
+              <option value="pedido">Sobre pedido</option>
+            </select>
+            <select class="selector" id="f-marca" aria-label="Marca">
+              <option value="">Todas las marcas</option>
+            </select>
+            <span class="filtros2__n" id="f-n" aria-live="polite"></span>
           </div>
         </div>
-        <div class="rejilla" id="rejilla" aria-live="polite"></div>
+        <div class="rejilla" id="rejilla"></div>
+        <div class="sin-resultados" id="sin-resultados" hidden>
+          <p>No hay prendas con esos filtros.</p>
+          <button class="btn btn--linea" id="quitar-filtros" type="button">Quitar filtros</button>
+        </div>
         <p class="nota-tallas">Las tallas cambian rápido: al pedir por WhatsApp te confirmamos cuáles quedan. Las prendas <b>sobre pedido</b> se piden a la tienda oficial de cada marca y llegan en 2 a 3 semanas.</p>
       </div>
       <div class="g5" id="g5" role="tabpanel" hidden>
@@ -303,7 +317,7 @@
     <button class="ficha__cerrar" aria-label="Cerrar"><svg><use href="#i-cerrar"/></svg></button>
   </dialog>
 
-  <script src="productos.js?v=29"></script>
-  <script src="app.js?v=29"></script>
+  <script src="productos.js?v=30"></script>
+  <script src="app.js?v=30"></script>
 </body>
 </html>

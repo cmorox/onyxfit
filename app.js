@@ -122,7 +122,7 @@
         ? p.colores.length + " colores · <span data-nombre-color>" + escapar(c0.nombre) + "</span>"
         : "<span data-nombre-color>" + escapar(c0.nombre) + "</span>";
       return (
-        '<article class="producto aparece" data-categoria="' + p.categoria + '" data-pedido="' + pedido + '" data-i="' + idx + '">' +
+        '<article class="producto aparece" data-categoria="' + p.categoria + '" data-marca="' + escapar(p.marca) + '" data-pedido="' + pedido + '" data-i="' + idx + '">' +
           '<div class="producto__media">' + chip +
             '<a class="producto__foto" href="' + ficha + '" aria-label="Ver ' + escapar(titulo + ", " + c0.nombre) + '">' + fotosHTML(p, c0) + "</a>" +
             puntosHTML(c0) +
@@ -241,36 +241,74 @@
     });
   }, true);
 
-  /* Filtros */
+  /* Filtros: categoría + disponibilidad + marca, combinados */
+  var F = { cat: "todo", disp: "todo", marca: "" };
   var filtros = document.querySelectorAll(".filtro");
-  function filtrar(cat) {
+  var selDisp = document.getElementById("f-disp");
+  var selMarca = document.getElementById("f-marca");
+  var cuenta = document.getElementById("f-n");
+  var sinResultados = document.getElementById("sin-resultados");
+  var barraFiltros = document.querySelector(".filtros-barra");
+  // Marcas de la tienda, en el orden del catálogo
+  var marcas = [];
+  productos.forEach(function (p) { if (!p.g5 && marcas.indexOf(p.marca) < 0) marcas.push(p.marca); });
+  if (selMarca) {
+    selMarca.insertAdjacentHTML("beforeend", marcas.map(function (m) { return '<option value="' + escapar(m) + '">' + escapar(m) + "</option>"; }).join(""));
+    selMarca.hidden = marcas.length < 2;
+  }
+  function filtrar() {
     filtros.forEach(function (b) {
-      var activo = b.dataset.filtro === cat;
+      var activo = b.dataset.cat === F.cat;
       b.classList.toggle("activo", activo);
-      b.setAttribute("aria-selected", activo ? "true" : "false");
+      b.setAttribute("aria-pressed", activo ? "true" : "false");
     });
+    var n = 0;
     rejilla.querySelectorAll(".producto").forEach(function (el) {
-      var ver = cat === "todo" || el.dataset.categoria === cat ||
-        (cat === "existencia" && el.dataset.pedido !== "si") || (cat === "pedido" && el.dataset.pedido !== "no");
+      var ver = (F.cat === "todo" || el.dataset.categoria === F.cat) &&
+        (F.disp === "todo" || (F.disp === "existencia" && el.dataset.pedido !== "si") || (F.disp === "pedido" && el.dataset.pedido !== "no")) &&
+        (!F.marca || el.dataset.marca === F.marca);
       el.classList.toggle("oculto", !ver);
       el.classList.add("visible");
+      if (ver) n++;
     });
+    if (cuenta) cuenta.textContent = n + (n === 1 ? " prenda" : " prendas");
+    if (sinResultados) sinResultados.hidden = n > 0;
+    if (selDisp) { selDisp.value = F.disp; selDisp.classList.toggle("activo", F.disp !== "todo"); }
+    if (selMarca) { selMarca.value = F.marca; selMarca.classList.toggle("activo", !!F.marca); }
   }
-  var barraFiltros = document.querySelector(".filtros-barra");
+  // Si ya habías bajado, regresa al inicio de la lista para ver lo filtrado desde la primera prenda
+  function alInicio() {
+    if (barraFiltros && rejilla.getBoundingClientRect().top < barraFiltros.getBoundingClientRect().bottom) {
+      window.scrollTo({ top: window.scrollY + rejilla.getBoundingClientRect().top - barraFiltros.getBoundingClientRect().bottom - 12 });
+    }
+  }
   filtros.forEach(function (b) {
     b.addEventListener("click", function () {
-      filtrar(b.dataset.filtro);
+      F.cat = b.dataset.cat;
+      filtrar();
       var fila = b.parentNode;
       fila.scrollTo({ left: b.offsetLeft - fila.offsetLeft - (fila.clientWidth - b.offsetWidth) / 2, behavior: "smooth" });
-      // Si ya habías bajado, regresa al inicio de la lista para ver lo filtrado desde la primera prenda
-      if (barraFiltros && rejilla.getBoundingClientRect().top < barraFiltros.getBoundingClientRect().bottom) {
-        window.scrollTo({ top: window.scrollY + rejilla.getBoundingClientRect().top - barraFiltros.getBoundingClientRect().bottom - 12 });
-      }
+      alInicio();
     });
   });
-  document.querySelectorAll("[data-ir-filtro]").forEach(function (a) {
-    a.addEventListener("click", function () { filtrar(a.dataset.irFiltro); });
+  if (selDisp) selDisp.addEventListener("change", function () { F.disp = selDisp.value; filtrar(); alInicio(); });
+  if (selMarca) selMarca.addEventListener("change", function () { F.marca = selMarca.value; filtrar(); alInicio(); });
+  var quitar = document.getElementById("quitar-filtros");
+  if (quitar) quitar.addEventListener("click", function () {
+    F = { cat: "todo", disp: "todo", marca: "" };
+    filtrar();
+    if (filtros[0]) filtros[0].parentNode.scrollTo({ left: 0, behavior: "smooth" });
+    alInicio();
   });
+  // Enlaces que llevan a la tienda ya filtrada (data-ir-filtro="hoodies", "existencia"…)
+  document.querySelectorAll("[data-ir-filtro]").forEach(function (a) {
+    a.addEventListener("click", function () {
+      var v = a.dataset.irFiltro;
+      if (v === "existencia" || v === "pedido") F.disp = v; else F.cat = v;
+      filtrar();
+    });
+  });
+  filtrar();
 
   /* ---------- Ficha de la prenda (ventana con foto grande, colores y tallas) ---------- */
   var dlg = document.getElementById("ficha");
