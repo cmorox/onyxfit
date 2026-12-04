@@ -404,7 +404,7 @@ window.ONYX_PRODUCTOS = [
     "id": "one-punch-man-tee",
     "marca": "YoungLA",
     "nombre": "One Punch Man Oversized Tee",
-    "precio": 650,
+    "precio": 800,
     "categoria": "playeras",
     "original": true,
     "colores": [
@@ -422,7 +422,7 @@ window.ONYX_PRODUCTOS = [
     "id": "one-punch-man-hoodie",
     "marca": "YoungLA",
     "nombre": "One Punch Man Hoodie",
-    "precio": 1100,
+    "precio": 1400,
     "categoria": "hoodies",
     "original": true,
     "colores": [
@@ -448,7 +448,7 @@ window.ONYX_PRODUCTOS = [
     "id": "one-punch-man-sweats",
     "marca": "YoungLA",
     "nombre": "One Punch Man Sweats",
-    "precio": 700,
+    "precio": 1400,
     "categoria": "baggy",
     "original": true,
     "colores": [
@@ -466,7 +466,7 @@ window.ONYX_PRODUCTOS = [
     "id": "ghost-zip-up",
     "marca": "YoungLA",
     "nombre": "Ghost Zip-Up",
-    "precio": 950,
+    "precio": 1100,
     "categoria": "hoodies",
     "original": true,
     "colores": [
