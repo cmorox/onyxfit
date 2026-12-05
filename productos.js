@@ -1151,7 +1151,7 @@ window.ONYX_PRODUCTOS = [
   },
   {
     "id": "hands-tee",
-    "marca": "YoungLA",
+    "marca": "Gymshark",
     "nombre": "Hands Tee",
     "precio": 400,
     "categoria": "playeras",
