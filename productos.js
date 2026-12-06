@@ -124,7 +124,9 @@ window.ONYX_PRODUCTOS = [
           "yla-apex-compression-navy-2",
           "yla-apex-compression-navy-3"
         ],
-        "enExistencia": []
+        "enExistencia": [
+          "M"
+        ]
       }
     ]
   },
