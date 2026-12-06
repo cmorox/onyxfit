@@ -80,6 +80,7 @@ window.ONYX_PRODUCTOS = [
     "precio": 1400,
     "categoria": "baggy",
     "original": true,
+    "sobrePedido": true,
     "colores": [
       {
         "nombre": "Negro deslavado",
@@ -88,6 +89,9 @@ window.ONYX_PRODUCTOS = [
           "yla-spartan-sweats-black-1",
           "yla-spartan-sweats-black-2",
           "yla-spartan-sweats-black-3"
+        ],
+        "enExistencia": [
+          "M"
         ]
       }
     ]
@@ -99,6 +103,7 @@ window.ONYX_PRODUCTOS = [
     "precio": 1200,
     "categoria": "compresion",
     "original": true,
+    "sobrePedido": true,
     "colores": [
       {
         "nombre": "Negro",
@@ -106,6 +111,9 @@ window.ONYX_PRODUCTOS = [
         "fotos": [
           "yla-apex-compression-black-1",
           "yla-apex-compression-black-2"
+        ],
+        "enExistencia": [
+          "M"
         ]
       }
     ]
@@ -117,6 +125,7 @@ window.ONYX_PRODUCTOS = [
     "precio": 1200,
     "categoria": "compresion",
     "original": true,
+    "sobrePedido": true,
     "colores": [
       {
         "nombre": "Azul marino",
@@ -124,6 +133,9 @@ window.ONYX_PRODUCTOS = [
         "fotos": [
           "yla-golds-iron-legacy-navy-1",
           "yla-golds-iron-legacy-navy-2"
+        ],
+        "enExistencia": [
+          "S"
         ]
       }
     ]
@@ -135,6 +147,7 @@ window.ONYX_PRODUCTOS = [
     "precio": 1200,
     "categoria": "compresion",
     "original": true,
+    "sobrePedido": true,
     "colores": [
       {
         "nombre": "Azul marino",
@@ -142,6 +155,9 @@ window.ONYX_PRODUCTOS = [
         "fotos": [
           "yla-warrior-compression-navy-1",
           "yla-warrior-compression-navy-2"
+        ],
+        "enExistencia": [
+          "S"
         ]
       }
     ]
