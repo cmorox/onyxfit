@@ -239,8 +239,11 @@ button.stat[aria-pressed="true"] { border-color: var(--rojo); }
 .stat strong.rojo { color: var(--rojo); }
 .renglon--compra .renglon__r { grid-template-columns: minmax(0, 1.2fr) minmax(0, .8fr) minmax(0, .55fr) minmax(0, 1fr); }
 @media (max-width: 420px) { .renglon--compra .renglon__r { grid-template-columns: 1fr 1fr; } .renglon--compra .renglon__r .r-precio { grid-column: auto; } }
+.r-campo { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.r-campo > span { font-size: 10px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--hueso-3); }
 .seg--wrap { flex-wrap: wrap; }
 .seg--wrap button { flex: 1 0 30%; }
+.prod__precio .pildora { display: table; margin: 4px 0 0 auto; }
 .st-gasto { background: var(--carbon-3); color: var(--hueso-2); }
 .reparto { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; font-size: 13.5px; }
 .reparto li { display: flex; justify-content: space-between; gap: 10px; }
@@ -350,10 +353,10 @@ button.stat[aria-pressed="true"] { border-color: var(--rojo); }
       <div class="stats">
         <div class="stat"><small>Invertido</small><strong id="s-invertido">–</strong><em id="s-invertidoq">desde el inicio</em></div>
         <div class="stat"><small>Recuperado</small><strong id="s-recuperado">–</strong><em id="s-recuperadoq">de lo invertido</em></div>
-        <div class="stat"><small id="s-faltat">Falta recuperar</small><strong id="s-falta">–</strong><em id="s-faltaq">–</em></div>
+        <div class="stat"><small id="s-faltat">Te falta</small><strong id="s-falta">–</strong><em id="s-faltaq">–</em></div>
       </div>
       <div class="stats">
-        <div class="stat"><small>Ropa en existencia</small><strong id="s-acosto">–</strong><em id="s-acostoq">a costo</em></div>
+        <div class="stat"><small>En stock</small><strong id="s-acosto">–</strong><em id="s-acostoq">a costo</em></div>
         <button class="stat" data-movf="porllegar"><small>Por llegar</small><strong id="s-porllegar">–</strong><em id="s-porllegarq">compras</em></button>
         <div class="stat"><small>Este mes</small><strong id="s-mesinv">–</strong><em>invertido</em></div>
       </div>
@@ -597,7 +600,7 @@ function mostrarVista() {
   var cat = S.vista === "tienda" || S.vista === "g5";
   $("#v-catalogo").hidden = !cat;
   ["encargos", "ventas", "inventario", "inversion"].forEach(function (v) { $("#v-" + v).hidden = S.vista !== v; });
-  $$(".tab").forEach(function (t) { t.setAttribute("aria-selected", String(t.dataset.vista === S.vista)); });
+  $$(".tab").forEach(function (t) { t.setAttribute("aria-selected", String(t.dataset.vista === S.vista)); if (t.dataset.vista === S.vista && t.scrollIntoView) t.scrollIntoView({ block: "nearest", inline: "nearest" }); });
   if (cat) pintar(); else if (window.ONYXPANEL.mostrar) window.ONYXPANEL.mostrar(S.vista);
   try { localStorage.setItem("onyx-panel-vista", S.vista); } catch (e) {}
 }
@@ -1016,16 +1019,16 @@ else {
 
 <script>
 /* ======================================================================
-   ENCARGOS, VENTAS E INVENTARIO
+   ENCARGOS, VENTAS, INVENTARIO E INVERSIÓN
    Se guardan en el repositorio PRIVADO cmorox/onyxfit-datos (encargos.json, ventas.json,
-   inventario.json), nunca en la página pública. Inventario: solo piezas y costo; nombre,
+   inventario.json, inversion.json), nunca en la página pública. Inventario: solo piezas y costo; nombre,
    precio y fotos salen del catálogo (productos.js).
    ====================================================================== */
 (function () {
 "use strict";
 var P = window.ONYXPANEL;
 var DATOS = "cmorox/onyxfit-datos", API2 = "https://api.github.com/repos/" + DATOS;
-var ARCH = { enc: "encargos.json", ven: "ventas.json", inv: "inventario.json" };
+var ARCH = { enc: "encargos.json", ven: "ventas.json", inv: "inventario.json", mov: "inversion.json" };
 function vacio(k) { return k === "inv" ? { productos: {} } : []; }
 var esc = P.esc, norm = P.norm, toast = P.toast;
 function $(s, el) { return (el || document).querySelector(s); }
@@ -1054,8 +1057,8 @@ var ESTADOS = {
 var ACTIVOS = ["pendiente", "pedido", "llego"];
 var METODOS = ["Efectivo", "Transferencia", "Tarjeta"];
 
-var D = { enc: [], ven: [], inv: { productos: {} } }, SHA = {}, OK = false, SIN_ACCESO = false, cargadoEn = 0;
-var UI = { encF: "activos", invF: "todos", mes: hoy().slice(0, 7) };
+var D = { enc: [], ven: [], inv: { productos: {} }, mov: [] }, SHA = {}, OK = false, SIN_ACCESO = false, cargadoEn = 0;
+var UI = { encF: "activos", invF: "todos", movF: "todo", mes: hoy().slice(0, 7) };
 
 /* ---------- GitHub (repositorio privado) ---------- */
 function gh2(ruta, op) {
@@ -1134,9 +1137,9 @@ window.addEventListener("beforeunload", function (e) { if (enCola || pendientesI
 /* ---------- cargar ---------- */
 function cargarDatos() {
   var acceso = P.PRUEBA ? Promise.resolve() : gh2("").catch(function (e) { if (e.status === 404 || e.status === 403) SIN_ACCESO = true; throw e; });
-  return acceso.then(function () { return Promise.all(["enc", "ven", "inv"].map(leer)); }).then(function (r) {
-    ["enc", "ven", "inv"].forEach(function (k, i) { D[k] = r[i].datos; SHA[k] = r[i].sha; });
-    if (!Array.isArray(D.enc)) D.enc = []; if (!Array.isArray(D.ven)) D.ven = [];
+  return acceso.then(function () { return Promise.all(["enc", "ven", "inv", "mov"].map(leer)); }).then(function (r) {
+    ["enc", "ven", "inv", "mov"].forEach(function (k, i) { D[k] = r[i].datos; SHA[k] = r[i].sha; });
+    if (!Array.isArray(D.enc)) D.enc = []; if (!Array.isArray(D.ven)) D.ven = []; if (!Array.isArray(D.mov)) D.mov = [];
     if (!D.inv || typeof D.inv.productos !== "object") D.inv = { productos: {} };
     OK = true; cargadoEn = Date.now(); avisoSinDatos(""); estado(); pintar();
     tallasDesdeInventario();
@@ -1292,6 +1295,7 @@ function pintar() {
   if (vistaActual === "encargos") pintarEnc();
   else if (vistaActual === "ventas") pintarVen();
   else if (vistaActual === "inventario") pintarInv();
+  else if (vistaActual === "inversion") pintarMov();
 }
 function vacioHTML(t, d) { return '<div class="vacio"><b>' + t + "</b>" + (d || "") + "</div>"; }
 
@@ -1534,7 +1538,7 @@ function elegirSug(row, i) {
   var p = row._sug && row._sug[i]; if (!p) return;
   var inp = $(".r-prod", row);
   inp.value = nombreDe(p);
-  $(".r-precio", row).value = p.precio != null ? p.precio : "";
+  if (!row.classList.contains("renglon--compra")) $(".r-precio", row).value = p.precio != null ? p.precio : "";
   var col = $(".r-color", row);
   if ((p.colores || []).length === 1) col.value = p.colores[0].nombre;
   else if (col.value && !(p.colores || []).some(function (c) { return norm(c.nombre) === norm(col.value); })) col.value = "";
@@ -1545,10 +1549,16 @@ function elegirSug(row, i) {
 var sec = 0;
 function renglonHTML(it, modo) {
   var k = ++sec;
-  return '<div class="renglon" data-k="' + k + '"><div class="renglon__top"><span class="r-foto">' + mini("") + '</span><input class="r-prod" placeholder="Prenda (escribe para buscar)" value="' + esc(it.prod || "") + '" autocomplete="off" role="combobox" aria-autocomplete="list"><button type="button" class="renglon__x" data-quitar aria-label="Quitar prenda">×</button></div>' +
+  var compra = modo === "compra";
+  // En compras cada campo lleva su etiqueta (los números solos no se entienden)
+  function et(t) { return compra ? '<label class="r-campo"><span>' + t + "</span>" : ""; }
+  var fin = compra ? "</label>" : "";
+  return '<div class="renglon' + (compra ? " renglon--compra" : "") + '" data-k="' + k + '"><div class="renglon__top"><span class="r-foto">' + mini("") + '</span><input class="r-prod" placeholder="Prenda (escribe para buscar)" value="' + esc(it.prod || "") + '" autocomplete="off" role="combobox" aria-autocomplete="list"><button type="button" class="renglon__x" data-quitar aria-label="Quitar prenda">×</button></div>' +
     '<div class="sug" role="listbox" hidden></div>' +
-    '<div class="renglon__r"><input class="r-color" list="dl-c' + k + '" placeholder="Color" value="' + esc(it.color || "") + '" autocomplete="off"><datalist id="dl-c' + k + '"></datalist>' +
-    '<select class="r-talla" aria-label="Talla"></select><input class="r-precio" inputmode="numeric" placeholder="Precio $" value="' + (it.precio ? esc(it.precio) : "") + '"></div>' +
+    '<div class="renglon__r">' + et("Color") + '<input class="r-color" list="dl-c' + k + '" placeholder="Color" value="' + esc(it.color || "") + '" autocomplete="off"><datalist id="dl-c' + k + '"></datalist>' + fin +
+    et("Talla") + '<select class="r-talla" aria-label="Talla"></select>' + fin +
+    (compra ? et("Piezas") + '<input class="r-cant" inputmode="numeric" placeholder="1" aria-label="Piezas" value="' + esc(it.cant || 1) + '">' + fin : "") +
+    et("Costo c/u") + '<input class="r-precio" inputmode="numeric" placeholder="' + (compra ? "$ opcional" : "Precio $") + '" aria-label="' + (compra ? "Lo que pagaste por cada pieza" : "Precio") + '" value="' + (it.precio ? esc(it.precio) : "") + '">' + fin + '</div>' +
     (modo === "venta" ? '<div class="pista r-pista"></div>' : "") + "</div>";
 }
 function hidratar(row, it, modo) {
@@ -1556,7 +1566,7 @@ function hidratar(row, it, modo) {
   $(".r-foto", row).innerHTML = mini(fotoDe(p, color));
   $("datalist", row).innerHTML = p ? (p.colores || []).map(function (c) { return '<option value="' + esc(c.nombre) + '">'; }).join("") : "";
   var cn = p && (p.colores || []).find(function (c) { return norm(c.nombre) === norm(color); });
-  var tallas = p ? tallasDe(p, cn ? cn.nombre : null) : ["XS"].concat(P.TALLAS_STD);
+  var tallas = modo === "compra" ? ["XS", "S", "M", "L", "XL", "XXL"] : p ? tallasDe(p, cn ? cn.nombre : null) : ["XS"].concat(P.TALLAS_STD);
   var cur = it ? it.talla : $(".r-talla", row).value;
   var ops = [""].concat(tallas); if (cur && ops.indexOf(cur) < 0) ops.push(cur);
   $(".r-talla", row).innerHTML = ops.map(function (t) { return '<option value="' + esc(t) + '"' + (t === cur ? " selected" : "") + ">" + (t ? esc(t) : "Talla") + "</option>"; }).join("");
@@ -1576,7 +1586,7 @@ function conectarRenglones(caja, modo, alCambiar) {
     if (e.target.classList.contains("r-prod")) {
       var p = porNombre(e.target.value);
       if (p) {
-        if (!$(".r-precio", row).value && p.precio != null) $(".r-precio", row).value = p.precio;
+        if (modo !== "compra" && !$(".r-precio", row).value && p.precio != null) $(".r-precio", row).value = p.precio;
         if ((p.colores || []).length === 1 && !$(".r-color", row).value) $(".r-color", row).value = p.colores[0].nombre;
       }
     }
@@ -1610,7 +1620,9 @@ function leerRenglones(caja) {
   return $$(".renglon", caja).map(function (row) {
     var prod = $(".r-prod", row).value.trim(), p = porNombre(prod), color = $(".r-color", row).value.trim();
     if (p) { var c = (p.colores || []).find(function (x) { return norm(x.nombre) === norm(color); }); if (c) color = c.nombre; }
-    return { prod: p ? nombreDe(p) : prod, invId: p ? p.id : null, color: color, talla: $(".r-talla", row).value, precio: num($(".r-precio", row).value) };
+    var o = { prod: p ? nombreDe(p) : prod, invId: p ? p.id : null, color: color, talla: $(".r-talla", row).value, precio: num($(".r-precio", row).value) };
+    var ci = $(".r-cant", row); if (ci) o.cant = Math.max(1, Math.round(num(ci.value)) || 1);
+    return o;
   }).filter(function (i) { return i.prod; });
 }
 
@@ -1795,6 +1807,256 @@ function abrirCosto(id) {
     confirmar("¿Dejar de contar?", "Se borran las piezas anotadas de " + p.nombre + " (todos los colores). La prenda queda como «Sin contar».", "Dejar de contar", function () {
       Object.keys(stockVisible(id)).forEach(function (cn) { PEND[clave(id, cn)] = "nocontar"; });
       guardarInv(); cerrarHoja();
+    });
+  });
+}
+
+/* ---------- inversión: compras de mercancía y gastos ----------
+   inversion.json = [ compra | gasto ]
+   compra: { id, tipo:"compra", fecha, proveedor, items[{prod, invId, color, talla, cant, precio, costo, sumado?}],
+             ropa, envio, total, llego, llegoEn?, notas, creado }
+     precio = lo que pagaste por pieza (opcional); costo = costo real por pieza con el envío repartido.
+   gasto:  { id, tipo:"gasto", fecha, categoria, concepto, total, notas, creado }
+   Recuperado = todo lo vendido (Ventas) ÷ todo lo invertido. Los anticipos de encargos cuentan hasta
+   que el encargo se entrega y se registra la venta. */
+var CATS_GASTO = ["Anuncios", "Empaque", "Envíos", "Web", "Fotos", "Otro"];
+var PROVEEDORES = ["YoungLA", "GymPartner", "Vikings Fitness"];
+var MESES_L = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"];
+function cantDe(i) { return Math.max(1, Math.round(Number(i.cant) || 1)); }
+function piezasCompra(c) { return (c.items || []).reduce(function (s, i) { return s + cantDe(i); }, 0); }
+function fmes(m) { var p = String(m).split("-"); return MESES_L[Number(p[1]) - 1] + (p[0] !== String(new Date().getFullYear()) ? " " + p[0] : ""); }
+function sumaTotal(l) { return l.reduce(function (s, m) { return s + num(m.total); }, 0); }
+
+// Reparte lo pagado entre las piezas: las que traen costo c/u lo conservan (o se ajustan al total si todas lo traen);
+// las demás se reparten lo que sobra según su precio de venta. El envío se reparte en proporción al costo.
+function repartir(items, ropaTxt, envio) {
+  var cant = items.map(cantDe), piezas = cant.reduce(function (s, n) { return s + n; }, 0);
+  var tiene = items.map(function (i) { return num(i.precio) > 0; });
+  var conocido = items.reduce(function (s, i, k) { return s + (tiene[k] ? num(i.precio) * cant[k] : 0); }, 0);
+  var faltan = tiene.filter(function (t) { return !t; }).length;
+  var ropa = String(ropaTxt).trim() === "" ? conocido : num(ropaTxt), base;
+  if (!faltan) { var f = conocido ? ropa / conocido : 0; base = items.map(function (i) { return num(i.precio) * f; }); }
+  else {
+    var resto = Math.max(0, ropa - conocido);
+    var pesos = items.map(function (i, k) { if (tiene[k]) return 0; var p = i.invId && porId(i.invId); return p && num(p.precio) > 0 ? num(p.precio) : 0; });
+    if (pesos.some(function (w, k) { return !tiene[k] && !w; })) pesos = tiene.map(function (t) { return t ? 0 : 1; });
+    var sp = pesos.reduce(function (s, w, k) { return s + w * cant[k]; }, 0) || 1;
+    base = items.map(function (i, k) { return tiene[k] ? num(i.precio) : resto * pesos[k] / sp; });
+  }
+  var totBase = base.reduce(function (s, b, k) { return s + b * cant[k]; }, 0);
+  return {
+    ropa: ropa, piezas: piezas, falta: faltan > 0 && ropa <= conocido,
+    items: items.map(function (i, k) { return Object.assign({}, i, { costo: Math.round(base[k] + (totBase ? envio * base[k] / totBase : piezas ? envio / piezas : 0)) }); })
+  };
+}
+function valorACosto() {
+  var v = 0, sin = 0;
+  catalogo().forEach(function (p) { var n = piezasDe(p.id); if (!n) return; var c = costoDe(p.id); if (c == null) sin++; else v += n * c; });
+  return { v: v, sin: sin };
+}
+
+function pintarMov() {
+  var compras = D.mov.filter(function (m) { return m.tipo === "compra"; }), gastos = D.mov.filter(function (m) { return m.tipo === "gasto"; });
+  var tc = sumaTotal(compras), tg = sumaTotal(gastos), inv = tc + tg, vendido = sumaTotal(D.ven);
+  var porLlegar = compras.filter(function (c) { return !c.llego; }), mes = hoy().slice(0, 7);
+  $("#s-invertido").textContent = OK ? money(inv) : "–";
+  $("#s-invertidoq").textContent = OK && inv ? "compras " + money(tc) + " · gastos " + money(tg) : "desde el inicio";
+  $("#s-recuperado").textContent = OK ? (inv ? Math.round(vendido / inv * 100) + "%" : "–") : "–";
+  $("#s-recuperadoq").textContent = OK ? "vendido " + money(vendido) : "de lo invertido";
+  var dif = inv - vendido, ganas = OK && inv && dif <= 0;
+  $("#s-faltat").textContent = ganas ? "Ganancia" : "Te falta";
+  $("#s-falta").textContent = OK ? money(Math.abs(dif)) : "–";
+  $("#s-falta").className = ganas ? "verde" : "";
+  var vc = valorACosto();
+  $("#s-faltaq").textContent = ganas ? "ya recuperaste todo" : "para recuperar";
+  $("#s-acosto").textContent = OK ? money(vc.v) : "–";
+  $("#s-acostoq").textContent = vc.sin ? vc.sin + (vc.sin === 1 ? " prenda sin costo" : " prendas sin costo") : "a costo";
+  $("#s-porllegar").textContent = OK ? money(sumaTotal(porLlegar)) : "–";
+  $("#s-porllegarq").textContent = porLlegar.length + (porLlegar.length === 1 ? " compra" : " compras");
+  $("#s-mesinv").textContent = OK ? money(sumaTotal(D.mov.filter(function (m) { return String(m.fecha || "").indexOf(mes) === 0; }))) : "–";
+  $$("[data-movf]").forEach(function (x) { x.setAttribute("aria-pressed", String(UI.movF === x.dataset.movf)); });
+  var FM = { todo: function () { return true; }, compra: function (m) { return m.tipo === "compra"; }, gasto: function (m) { return m.tipo === "gasto"; }, porllegar: function (m) { return m.tipo === "compra" && !m.llego; } };
+  $("#f-mov").innerHTML = [["todo", "Todo"], ["compra", "Compras"], ["gasto", "Gastos"], ["porllegar", "Por llegar"]]
+    .map(function (c) { return '<button class="filtro" data-f="' + c[0] + '" aria-pressed="' + (UI.movF === c[0]) + '">' + c[1] + '<span class="n">' + D.mov.filter(FM[c[0]]).length + "</span></button>"; }).join("");
+  if (!OK) return;
+  var q = norm($("#q-mov").value);
+  var l = D.mov.filter(FM[UI.movF] || FM.todo);
+  if (q) l = l.filter(function (m) { return norm([m.proveedor, m.concepto, m.categoria, m.notas].concat((m.items || []).map(function (i) { return i.prod + " " + i.color + " " + i.talla; })).join(" ")).indexOf(q) >= 0; });
+  l = l.slice().sort(function (a, b) { return String(b.fecha).localeCompare(String(a.fecha)) || String(b.creado).localeCompare(String(a.creado)); });
+  if (!l.length) {
+    $("#list-mov").innerHTML = D.mov.length ? vacioHTML("Nada por aquí", "Prueba otro filtro o búsqueda.")
+      : vacioHTML("Aún no registras inversión", "Toca «+ Compra» cada vez que pidas mercancía (por ejemplo, el pedido a YoungLA) y «+ Gasto» para anuncios, bolsas, envíos o la página. Así ves cuánto llevas metido y cuánto has recuperado con tus ventas.");
+    return;
+  }
+  var html = "", mesAct = "";
+  l.forEach(function (m) {
+    var mm = String(m.fecha || "").slice(0, 7);
+    if (mm !== mesAct) {
+      mesAct = mm;
+      html += '<div class="dia"><span>' + esc(fmes(mm)) + "</span><span>" + money(sumaTotal(l.filter(function (x) { return String(x.fecha || "").indexOf(mm) === 0; }))) + "</span></div>";
+    }
+    if (m.tipo === "gasto") {
+      html += '<article class="tarjeta" data-id="' + esc(m.id) + '"><div class="tarjeta__cab"><div class="tarjeta__quien"><h3>' + esc(m.concepto || m.categoria || "Gasto") + "</h3><p>" +
+        esc(fdate(m.fecha)) + '</p></div><span class="prod__precio"><b>' + money(m.total) + '</b><span class="pildora st-gasto">' + esc(m.categoria || "Gasto") + "</span></span></div>" +
+        (m.notas ? '<p class="nota">' + esc(m.notas) + "</p>" : "") +
+        '<div class="acciones"><button class="btn btn--chico btn--linea" data-act="editar">Editar</button></div></article>';
+      return;
+    }
+    var pz = piezasCompra(m);
+    html += '<article class="tarjeta" data-id="' + esc(m.id) + '"><div class="tarjeta__cab"><div class="tarjeta__quien"><h3>' + esc(m.proveedor || "Compra") + "</h3><p>" +
+      esc(fdate(m.fecha) + (pz ? " · " + pz + (pz === 1 ? " pieza" : " piezas") : "")) + '</p></div><span class="prod__precio"><b>' + money(m.total) + "</b>" +
+      (m.llego ? "" : '<span class="pildora st-pedido">Por llegar</span>') + "</span></div>" +
+      '<ul class="renglones">' + (m.items || []).map(function (i) {
+        var p = i.invId ? porId(i.invId) : porNombre(i.prod), n = cantDe(i);
+        return "<li>" + mini(fotoDe(p, i.color)) + '<span class="rn">' + (n > 1 ? n + "× " : "") + esc(i.prod || "Prenda") + " <small>" + esc([i.color, i.talla].filter(Boolean).join(" · ")) + '</small></span><span class="rp">' + (i.costo ? money(i.costo) + (n > 1 ? " c/u" : "") : "") + "</span></li>";
+      }).join("") + "</ul>" +
+      '<div class="cuentas"><span>Ropa <b>' + money(m.ropa) + "</b></span><span>Envío y extras <b>" + money(m.envio) + "</b></span>" + (pz ? "<span>Promedio <b>" + money(num(m.total) / pz) + "</b> por pieza</span>" : "") + "</div>" +
+      (m.notas ? '<p class="nota">' + esc(m.notas) + "</p>" : "") +
+      '<div class="acciones">' + (m.llego ? "" : '<button class="btn btn--chico btn--rojo" data-act="llego">Ya llegó</button>') +
+      '<button class="btn btn--chico btn--linea" data-act="editar">Editar</button></div></article>';
+  });
+  $("#list-mov").innerHTML = html;
+}
+
+// Piezas que se pueden sumar al inventario: prenda del catálogo, color del catálogo y talla
+function sumable(i) { var p = i.invId && porId(i.invId); return !!(p && i.talla && (p.colores || []).some(function (c) { return c.nombre === i.color; })); }
+function moverPiezas(items, signo) {
+  var n = 0;
+  items.forEach(function (i) { if (i.sumado) { sumar(PEND, clave(i.invId, i.color, i.talla), signo * cantDe(i)); n += cantDe(i); } });
+  if (n) guardarInv();
+  return n;
+}
+// Costo de cada prenda en Inventario = promedio de lo que te costó en esta compra
+function ponerCostos(items) {
+  var acc = {};
+  items.forEach(function (i) { if (!i.invId || !i.costo) return; var a = acc[i.invId] || (acc[i.invId] = { s: 0, n: 0 }); a.s += i.costo * cantDe(i); a.n += cantDe(i); });
+  var ids = Object.keys(acc); if (!ids.length) return Promise.resolve(0);
+  return cambiar("inv", function (d) { ids.forEach(function (id) { var x = d.productos[id] || (d.productos[id] = {}); x.costo = Math.round(acc[id].s / acc[id].n); }); }, "Costos desde compra").then(function () { return ids.length; });
+}
+
+$("#f-mov").addEventListener("click", function (e) { var b = e.target.closest("[data-f]"); if (b) { UI.movF = b.dataset.f; pintarMov(); } });
+$$("[data-movf]").forEach(function (b) { b.addEventListener("click", function () { UI.movF = UI.movF === b.dataset.movf ? "todo" : b.dataset.movf; pintarMov(); }); });
+$("#q-mov").addEventListener("input", pintarMov);
+$("#nueva-compra").addEventListener("click", function () { if (listo()) abrirCompra(null); });
+$("#nuevo-gasto").addEventListener("click", function () { if (listo()) abrirGasto(null); });
+$("#list-mov").addEventListener("click", function (e) {
+  var b = e.target.closest("[data-act]"); if (!b || !listo()) return;
+  var m = D.mov.find(function (x) { return x.id === b.closest(".tarjeta").dataset.id; }); if (!m) return;
+  if (b.dataset.act === "editar") return m.tipo === "gasto" ? abrirGasto(m) : abrirCompra(m);
+  if (b.dataset.act === "llego") return abrirLlegada(m);
+});
+
+function abrirLlegada(c) {
+  var items = (c.items || []).map(function (i) { return Object.assign({}, i, { sumado: sumable(i) }); });
+  var n = items.reduce(function (s, i) { return s + (i.sumado ? cantDe(i) : 0); }, 0), total = piezasCompra(c);
+  abrirHoja("Llegó la compra",
+    '<p style="margin:0">' + esc(c.proveedor || "Compra") + " · " + esc(fdate(c.fecha)) + " · " + total + (total === 1 ? " pieza" : " piezas") + "</p>" +
+    '<label class="check"><input type="checkbox" id="ll-inv"' + (n ? " checked" : " disabled") + "> " + (n ? "Sumar " + n + (n === 1 ? " pieza" : " piezas") + " al inventario" : "Ninguna prenda tiene color y talla del catálogo: no se suma nada al inventario") + "</label>" +
+    (n && n < total ? '<p class="pista" style="margin:0">Las demás no tienen prenda, color o talla del catálogo. Súmalas a mano en Inventario.</p>' : "") +
+    '<p class="pista" style="margin:0">Desmárcalo si la compra era para encargos (esas piezas van directo al cliente). Si un color no estaba contado, empieza a contarse desde estas piezas.</p>',
+    '<button type="button" class="btn btn--linea" data-cerrar2>Cancelar</button><button type="button" class="btn btn--rojo" id="ll-ok">Marcar como llegada</button>');
+  $("#ll-ok").addEventListener("click", function (ev) {
+    var sumar_ = $("#ll-inv").checked, ahora = new Date().toISOString();
+    if (!sumar_) items = items.map(function (i) { return Object.assign({}, i, { sumado: false }); });
+    ev.target.disabled = true;
+    cambiar("mov", function (l) { var x = l.find(function (y) { return y.id === c.id; }); if (!x || x.llego) return false; x.llego = true; x.llegoEn = ahora; x.items = items; }, "Compra: llegó")
+      .then(function () { var k = moverPiezas(items, 1); cerrarHoja(); toast(k ? "Llegó · " + k + (k === 1 ? " pieza sumada" : " piezas sumadas") + " al inventario" : "Compra marcada como llegada"); }, function (er) { ev.target.disabled = false; fallo(er); });
+  });
+}
+
+function abrirCompra(c) {
+  var e = c || { fecha: hoy(), items: [{}], envio: 0, llego: false };
+  var provs = PROVEEDORES.slice();
+  D.mov.forEach(function (m) { if (m.proveedor && provs.indexOf(m.proveedor) < 0) provs.push(m.proveedor); });
+  var todasPrecio = (e.items || []).length && e.items.every(function (i) { return num(i.precio) > 0; });
+  abrirHoja(c ? "Editar compra" : "Nueva compra",
+    '<div class="dos"><div class="campo"><label for="m-fecha">Fecha</label><input id="m-fecha" type="date" value="' + esc(e.fecha || hoy()) + '"></div>' +
+    '<div class="campo"><label for="m-prov">Proveedor</label><input id="m-prov" list="dl-prov" value="' + esc(e.proveedor || "") + '" placeholder="Ej. YoungLA" autocomplete="off"><datalist id="dl-prov">' + provs.map(function (p) { return '<option value="' + esc(p) + '">'; }).join("") + "</datalist></div></div>" +
+    '<div class="campo"><span class="lbl">Qué compraste</span><small>Por renglón: prenda, color, talla, cuántas piezas y lo que pagaste por cada una (opcional).</small>' +
+      '<div id="m-items" style="display:flex;flex-direction:column;gap:8px"></div><button type="button" class="btn btn--chico" id="m-add" style="align-self:flex-start">+ Otra prenda</button></div>' +
+    '<div class="dos"><div class="campo"><label for="m-ropa">Pagaste por la ropa</label><input id="m-ropa" inputmode="numeric" value="' + (c && e.ropa && !(todasPrecio && e.ropa === totalPrecios(e.items)) ? esc(e.ropa) : "") + '" placeholder="$0"><small id="m-ropaq">Con descuento e impuestos</small></div>' +
+    '<div class="campo"><label for="m-env">Envío y extras</label><input id="m-env" inputmode="numeric" value="' + (e.envio ? esc(e.envio) : "") + '" placeholder="$0"><small>Paquetería, aduana, comisiones</small></div></div>' +
+    '<div class="total"><span>Total de la compra</span><b id="m-total">$0</b></div>' +
+    '<div class="campo"><span class="lbl">Costo real por pieza</span><ul class="reparto" id="m-reparto"></ul></div>' +
+    '<label class="check"><input type="checkbox" id="m-costo" checked> Poner estos costos en Inventario (para calcular tu ganancia en Ventas)</label>' +
+    (c && c.llego ? '<p class="pista" style="margin:0">Esta compra ya llegó. Cambiar sus prendas aquí no mueve el inventario.</p>'
+      : '<label class="check"><input type="checkbox" id="m-llego"> Ya llegó: sumar las piezas al inventario</label>') +
+    '<div class="campo"><label for="m-not">Notas</label><textarea id="m-not" rows="2" placeholder="Ej. código de atleta 15%, número de pedido">' + esc(e.notas || "") + "</textarea></div>",
+    (c ? '<button type="button" class="btn btn--peligro" id="m-del" style="margin-right:auto">Borrar</button>' : "") +
+    '<button type="button" class="btn btn--linea" data-cerrar2>Cancelar</button><button type="button" class="btn btn--rojo" id="m-save">Guardar compra</button>');
+  var caja = $("#m-items");
+  function calc() { return repartir(leerRenglones(caja), $("#m-ropa").value, num($("#m-env").value)); }
+  function upd() {
+    var r = calc(), env = num($("#m-env").value);
+    $("#m-total").textContent = money(r.ropa + env);
+    $("#m-ropa").placeholder = r.ropa ? "Suma: " + money(r.ropa) : "$0";
+    $("#m-ropaq").textContent = $("#m-ropa").value.trim() === "" && r.ropa ? "Vacío = suma de los costos c/u" : "Con descuento e impuestos";
+    $("#m-reparto").innerHTML = !r.items.length ? '<li><span>Agrega las prendas para ver cuánto te cuesta cada una.</span></li>'
+      : r.falta ? '<li><span>Pon cuánto pagaste por la ropa para repartirlo entre las piezas sin costo.</span></li>'
+      : r.items.map(function (i) { return "<li><span>" + (cantDe(i) > 1 ? cantDe(i) + "× " : "") + esc(i.prod) + (i.color || i.talla ? " · " + esc([i.color, i.talla].filter(Boolean).join(" ")) : "") + "</span><b>" + money(i.costo) + "</b></li>"; }).join("");
+  }
+  conectarRenglones(caja, "compra", upd);
+  (e.items && e.items.length ? e.items : [{}]).forEach(function (it) { agregarRenglon(caja, it, "compra"); });
+  $("#m-ropa").addEventListener("input", upd); $("#m-env").addEventListener("input", upd);
+  upd();
+  $("#m-add").addEventListener("click", function () { $(".r-prod", agregarRenglon(caja, {}, "compra")).focus(); });
+  if (!c) setTimeout(function () { $("#m-prov").focus(); }, 50);
+  $("#m-save").addEventListener("click", function (ev) {
+    var r = calc(), env = num($("#m-env").value);
+    if (!r.ropa && !env) { toast("Anota cuánto pagaste"); return; }
+    if (r.falta) { toast("Pon cuánto pagaste por la ropa"); return; }
+    var items = r.items, llegaYa = !c && $("#m-llego") && $("#m-llego").checked;
+    var editarLlego = c && !c.llego && $("#m-llego") && $("#m-llego").checked;
+    if (c && c.llego) items = items.map(function (it, k) { var o = c.items && c.items[k]; return Object.assign({}, it, { sumado: !!(o && o.sumado && o.invId === it.invId && o.color === it.color && o.talla === it.talla && cantDe(o) === cantDe(it)) }); });
+    else if (llegaYa || editarLlego) items = items.map(function (it) { return Object.assign({}, it, { sumado: sumable(it) }); });
+    var ahora = new Date().toISOString(), llego = !!(c && c.llego) || llegaYa || editarLlego;
+    var dato = { id: c ? c.id : nuevoId(), tipo: "compra", fecha: $("#m-fecha").value || hoy(), proveedor: $("#m-prov").value.trim(), items: items,
+      ropa: Math.round(r.ropa), envio: Math.round(env), total: Math.round(r.ropa + env), llego: llego, notas: $("#m-not").value.trim(), creado: c ? c.creado : ahora };
+    if (llego) dato.llegoEn = c && c.llegoEn ? c.llegoEn : ahora;
+    var costos = $("#m-costo").checked;
+    ev.target.disabled = true;
+    cambiar("mov", function (l) { var i = l.findIndex(function (x) { return x.id === dato.id; }); if (i >= 0) l[i] = dato; else l.push(dato); }, c ? "Actualiza compra" : "Compra nueva")
+      .then(function () {
+        var n = llegaYa || editarLlego ? moverPiezas(items, 1) : 0;
+        cerrarHoja();
+        toast((c ? "Compra guardada" : "Compra registrada") + (n ? " · " + n + (n === 1 ? " pieza sumada" : " piezas sumadas") + " al inventario" : ""));
+        if (costos) ponerCostos(items).catch(fallo);
+      }, function (er) { ev.target.disabled = false; fallo(er); });
+  });
+  if (c) $("#m-del").addEventListener("click", function () {
+    var vuelven = (c.items || []).reduce(function (s, i) { return s + (i.sumado ? cantDe(i) : 0); }, 0);
+    confirmar("¿Borrar compra?", "Se borra la compra de " + money(c.total) + "." + (vuelven ? " " + (vuelven === 1 ? "La pieza que se sumó se quita" : "Las " + vuelven + " piezas que se sumaron se quitan") + " del inventario." : "") + " No se puede deshacer.", "Borrar", function () {
+      cambiar("mov", function (l) { var i = l.findIndex(function (x) { return x.id === c.id; }); if (i < 0) return false; l.splice(i, 1); }, "Borra compra")
+        .then(function () { moverPiezas(c.items || [], -1); cerrarHoja(); toast("Compra borrada"); }, fallo);
+    });
+  });
+}
+function totalPrecios(items) { return (items || []).reduce(function (s, i) { return s + num(i.precio) * cantDe(i); }, 0); }
+
+function abrirGasto(g) {
+  var e = g || { fecha: hoy(), categoria: "Anuncios" };
+  abrirHoja(g ? "Editar gasto" : "Nuevo gasto",
+    '<div class="campo"><span class="lbl">En qué</span>' + segHTML("g-cat", CATS_GASTO, e.categoria || "Anuncios").replace('class="seg"', 'class="seg seg--wrap"') + "</div>" +
+    '<div class="campo"><label for="g-con">Concepto</label><input id="g-con" value="' + esc(e.concepto || "") + '" placeholder="Ej. anuncio Pachuca 7 días" autocomplete="off"></div>' +
+    '<div class="dos"><div class="campo"><label for="g-mon">Cuánto</label><input id="g-mon" inputmode="numeric" value="' + (e.total ? esc(e.total) : "") + '" placeholder="$0"></div>' +
+    '<div class="campo"><label for="g-fecha">Fecha</label><input id="g-fecha" type="date" value="' + esc(e.fecha || hoy()) + '"></div></div>' +
+    '<div class="campo"><label for="g-not">Notas</label><textarea id="g-not" rows="2">' + esc(e.notas || "") + "</textarea></div>",
+    (g ? '<button type="button" class="btn btn--peligro" id="g-del" style="margin-right:auto">Borrar</button>' : "") +
+    '<button type="button" class="btn btn--linea" data-cerrar2>Cancelar</button><button type="button" class="btn btn--rojo" id="g-save">Guardar gasto</button>');
+  if (!g) setTimeout(function () { $("#g-mon").focus(); }, 50);
+  $("#g-save").addEventListener("click", function (ev) {
+    var monto = num($("#g-mon").value);
+    if (!monto) { toast("Anota cuánto gastaste"); return; }
+    var dato = { id: g ? g.id : nuevoId(), tipo: "gasto", fecha: $("#g-fecha").value || hoy(), categoria: segVal("g-cat") || "Otro", concepto: $("#g-con").value.trim(),
+      total: Math.round(monto), notas: $("#g-not").value.trim(), creado: g ? g.creado : new Date().toISOString() };
+    ev.target.disabled = true;
+    cambiar("mov", function (l) { var i = l.findIndex(function (x) { return x.id === dato.id; }); if (i >= 0) l[i] = dato; else l.push(dato); }, g ? "Actualiza gasto" : "Gasto nuevo")
+      .then(function () { cerrarHoja(); toast(g ? "Gasto guardado" : "Gasto anotado"); }, function (er) { ev.target.disabled = false; fallo(er); });
+  });
+  if (g) $("#g-del").addEventListener("click", function () {
+    confirmar("¿Borrar gasto?", "Se borra el gasto de " + money(g.total) + ". No se puede deshacer.", "Borrar", function () {
+      cambiar("mov", function (l) { var i = l.findIndex(function (x) { return x.id === g.id; }); if (i < 0) return false; l.splice(i, 1); }, "Borra gasto")
+        .then(function () { cerrarHoja(); toast("Gasto borrado"); }, fallo);
     });
   });
 }
