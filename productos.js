@@ -115,6 +115,15 @@ window.ONYX_PRODUCTOS = [
         "enExistencia": [
           "M"
         ]
+      },
+      {
+        "nombre": "Azul marino",
+        "tono": "#1f2436",
+        "fotos": [
+          "yla-apex-compression-navy-1",
+          "yla-apex-compression-navy-2",
+          "yla-apex-compression-navy-3"
+        ]
       }
     ]
   },
