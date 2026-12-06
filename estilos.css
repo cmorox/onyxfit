@@ -224,8 +224,11 @@ h1, h2, h3, h4 { margin: 0; }
 .producto__chip--agotado { background: var(--hueso); color: var(--carbon); }
 @media (hover: hover) {
   .producto:hover .producto__foto img { transform: scale(1.03); }
-  .producto:hover .producto__foto img + img { opacity: 1; }
+  .producto:hover .producto__foto:not(.varias) img:nth-child(2) { opacity: 1; }
+  .producto__foto.varias img { transition: opacity 0.25s ease, transform 0.8s var(--curva); }
+  .producto__foto.varias img.vis { opacity: 1; }
   .producto__puntos { display: none; }
+  .producto:hover .producto__puntos--varias { display: flex; }
 }
 /* Celular / pantallas táctiles: las fotos se deslizan de lado */
 @media (hover: none) {

@@ -70,7 +70,6 @@
 
   function fotosHTML(p, color) {
     return color.fotos
-      .slice(0, 2)
       .map(function (f, i) {
         return (
           '<img src="' + rutaFoto(f) + '" alt="' + (i === 0 ? escapar(p.marca + " " + p.nombre + ", " + color.nombre) : "") +
@@ -80,13 +79,14 @@
       .join("");
   }
 
-  /* Puntitos para deslizar entre fotos en el celular (ahí no existe «pasar el mouse») */
+  /* Puntitos: en el celular se desliza entre todas las fotos; en escritorio, con 3 o más fotos,
+     se recorren moviendo el mouse de izquierda a derecha sobre la foto (con 2, la 2ª sale al pasar el mouse) */
   function puntosHTML(color) {
-    var n = Math.min(color.fotos.length, 2);
+    var n = color.fotos.length;
     if (n < 2) return "";
     var html = "";
     for (var i = 0; i < n; i++) html += '<i' + (i === 0 ? ' class="on"' : "") + "></i>";
-    return '<span class="producto__puntos" aria-hidden="true">' + html + "</span>";
+    return '<span class="producto__puntos' + (n > 2 ? " producto__puntos--varias" : "") + '" aria-hidden="true">' + html + "</span>";
   }
 
   /* Precio con el de antes tachado (para la sección G5) */
@@ -124,7 +124,7 @@
       return (
         '<article class="producto aparece" data-categoria="' + p.categoria + '" data-marca="' + escapar(p.marca) + '" data-pedido="' + pedido + '" data-i="' + idx + '">' +
           '<div class="producto__media">' + chip +
-            '<a class="producto__foto" href="' + ficha + '" aria-label="Ver ' + escapar(titulo + ", " + c0.nombre) + '">' + fotosHTML(p, c0) + "</a>" +
+            '<a class="producto__foto' + (c0.fotos.length > 2 ? " varias" : "") + '" href="' + ficha + '" aria-label="Ver ' + escapar(titulo + ", " + c0.nombre) + '">' + fotosHTML(p, c0) + "</a>" +
             puntosHTML(c0) +
           "</div>" +
           '<div class="producto__info">' +
@@ -212,6 +212,7 @@
     });
     var foto = card.querySelector(".producto__foto");
     foto.innerHTML = fotosHTML(p, c);
+    foto.classList.toggle("varias", c.fotos.length > 2);
     foto.scrollLeft = 0;
     var viejos = card.querySelector(".producto__puntos");
     if (viejos) viejos.remove();
@@ -230,6 +231,28 @@
     var puntos = foto.parentNode.querySelectorAll(".producto__puntos i");
     puntos.forEach(function (pt, k) { pt.classList.toggle("on", k === i); });
   }, true);
+
+  /* Escritorio: con 3 o más fotos, la posición del mouse sobre la foto elige cuál se ve */
+  var conMouse = window.matchMedia && window.matchMedia("(hover: hover)").matches;
+  function verFoto(foto, i) {
+    var imgs = foto.querySelectorAll("img");
+    imgs.forEach(function (img, k) { img.classList.toggle("vis", k === i && k > 0); });
+    foto.parentNode.querySelectorAll(".producto__puntos i").forEach(function (pt, k) { pt.classList.toggle("on", k === i); });
+  }
+  if (conMouse) {
+    enRejillas("pointermove", function (e) {
+      var foto = e.target.closest && e.target.closest(".producto__foto.varias");
+      if (!foto) return;
+      var n = foto.querySelectorAll("img").length;
+      var r = foto.getBoundingClientRect();
+      var i = Math.min(n - 1, Math.max(0, Math.floor((e.clientX - r.left) / r.width * n)));
+      if (foto.dataset.vista !== String(i)) { foto.dataset.vista = i; verFoto(foto, i); }
+    });
+    enRejillas("pointerleave", function (e) {
+      var foto = e.target.classList && e.target.classList.contains("varias") ? e.target : null;
+      if (foto) { foto.dataset.vista = "0"; verFoto(foto, 0); }
+    }, true);
+  }
 
   /* Precarga las fotos de los otros colores al pasar el mouse por la tarjeta */
   enRejillas("pointerenter", function (e) {

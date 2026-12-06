@@ -556,6 +556,8 @@ window.ONYX_PRODUCTOS = [
         "nombre": "One Punch Man",
         "tono": "linear-gradient(135deg,#1c1c1e 0 55%,#e8c33c 55%)",
         "fotos": [
+          "yla-opm-hoodie-saitama-1",
+          "yla-opm-hoodie-saitama-2",
           "yla-opm-hoodie-saitama-propia-1",
           "yla-opm-hoodie-saitama-propia-2",
           "yla-opm-hoodie-saitama-propia-3",

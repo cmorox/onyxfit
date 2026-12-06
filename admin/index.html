@@ -243,6 +243,14 @@ button.stat[aria-pressed="true"] { border-color: var(--rojo); }
 .r-campo > span { font-size: 10px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--hueso-3); }
 .seg--wrap { flex-wrap: wrap; }
 .seg--wrap button { flex: 1 0 30%; }
+.ini { display: flex; flex-direction: column; gap: 8px; }
+.ini-fila { display: grid; grid-template-columns: 40px minmax(0, 1fr) 62px 96px; gap: 8px; align-items: center; background: var(--carbon-3); border-radius: 12px; padding: 8px; }
+.ini-fila b { display: block; font-size: 14px; overflow-wrap: anywhere; }
+.ini-fila small { display: block; font-size: 12px; color: var(--hueso-3); }
+.ini-fila input { background: var(--carbon); border: 1px solid var(--linea); border-radius: 9px; padding: 9px 10px; width: 100%; min-width: 0; }
+.ini-fila .r-campo > span { font-size: 9.5px; }
+.ini-fila.sin input.i-costo { border-color: var(--amarillo); }
+@media (max-width: 420px) { .ini-fila { grid-template-columns: 40px minmax(0, 1fr) 56px 84px; gap: 6px; } }
 .prod__precio .pildora { display: table; margin: 4px 0 0 auto; }
 .st-gasto { background: var(--carbon-3); color: var(--hueso-2); }
 .reparto { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; font-size: 13.5px; }
@@ -1879,16 +1887,18 @@ function pintarMov() {
   $("#f-mov").innerHTML = [["todo", "Todo"], ["compra", "Compras"], ["gasto", "Gastos"], ["porllegar", "Por llegar"]]
     .map(function (c) { return '<button class="filtro" data-f="' + c[0] + '" aria-pressed="' + (UI.movF === c[0]) + '">' + c[1] + '<span class="n">' + D.mov.filter(FM[c[0]]).length + "</span></button>"; }).join("");
   if (!OK) return;
+  var pre = !inicialActual() && catalogo().some(function (p) { return (piezasDe(p.id) || 0) > 0; })
+    ? '<div class="aviso aviso--amarillo"><p><b>¿Ya tenías ropa antes de empezar a registrar?</b> Anota lo que pagaste por ella para que cuente en lo invertido y en tu ganancia.</p><button class="btn btn--chico btn--rojo" data-act="inicial">Anotar lo que ya tenía</button></div>' : "";
   var q = norm($("#q-mov").value);
   var l = D.mov.filter(FM[UI.movF] || FM.todo);
   if (q) l = l.filter(function (m) { return norm([m.proveedor, m.concepto, m.categoria, m.notas].concat((m.items || []).map(function (i) { return i.prod + " " + i.color + " " + i.talla; })).join(" ")).indexOf(q) >= 0; });
   l = l.slice().sort(function (a, b) { return String(b.fecha).localeCompare(String(a.fecha)) || String(b.creado).localeCompare(String(a.creado)); });
   if (!l.length) {
-    $("#list-mov").innerHTML = D.mov.length ? vacioHTML("Nada por aquí", "Prueba otro filtro o búsqueda.")
-      : vacioHTML("Aún no registras inversión", "Toca «+ Compra» cada vez que pidas mercancía (por ejemplo, el pedido a YoungLA) y «+ Gasto» para anuncios, bolsas, envíos o la página. Así ves cuánto llevas metido y cuánto has recuperado con tus ventas.");
+    $("#list-mov").innerHTML = pre + (D.mov.length ? vacioHTML("Nada por aquí", "Prueba otro filtro o búsqueda.")
+      : vacioHTML("Aún no registras inversión", "Toca «+ Compra» cada vez que pidas mercancía (por ejemplo, el pedido a YoungLA) y «+ Gasto» para anuncios, bolsas, envíos o la página. Así ves cuánto llevas metido y cuánto has recuperado con tus ventas."));
     return;
   }
-  var html = "", mesAct = "";
+  var html = pre, mesAct = "";
   l.forEach(function (m) {
     var mm = String(m.fecha || "").slice(0, 7);
     if (mm !== mesAct) {
@@ -1941,8 +1951,9 @@ $("#nueva-compra").addEventListener("click", function () { if (listo()) abrirCom
 $("#nuevo-gasto").addEventListener("click", function () { if (listo()) abrirGasto(null); });
 $("#list-mov").addEventListener("click", function (e) {
   var b = e.target.closest("[data-act]"); if (!b || !listo()) return;
+  if (b.dataset.act === "inicial") return abrirInicial();
   var m = D.mov.find(function (x) { return x.id === b.closest(".tarjeta").dataset.id; }); if (!m) return;
-  if (b.dataset.act === "editar") return m.tipo === "gasto" ? abrirGasto(m) : abrirCompra(m);
+  if (b.dataset.act === "editar") return m.tipo === "gasto" ? abrirGasto(m) : m.inicial ? abrirInicial() : abrirCompra(m);
   if (b.dataset.act === "llego") return abrirLlegada(m);
 });
 
@@ -2058,6 +2069,71 @@ function abrirGasto(g) {
       cambiar("mov", function (l) { var i = l.findIndex(function (x) { return x.id === g.id; }); if (i < 0) return false; l.splice(i, 1); }, "Borra gasto")
         .then(function () { cerrarHoja(); toast("Gasto borrado"); }, fallo);
     });
+  });
+}
+
+/* ---------- lo que ya tenías (inventario inicial) ----------
+   Una sola compra con inicial:true y proveedor «Lo que ya tenía». Sus piezas NO se suman al inventario
+   (ya están contadas). Piezas = las que hay en stock + las que ya vendiste antes de registrarla. */
+function inicialActual() { return D.mov.find(function (m) { return m.tipo === "compra" && m.inicial; }); }
+function vendidasPorId() {
+  var r = {};
+  D.ven.forEach(function (v) { (v.items || []).forEach(function (i) { var p = i.invId ? porId(i.invId) : porNombre(i.prod); if (p) r[p.id] = (r[p.id] || 0) + 1; }); });
+  return r;
+}
+function abrirInicial() {
+  var ya = inicialActual(), vend = vendidasPorId(), filas = [], vistos = {}, deCompras = {};
+  D.mov.forEach(function (m) { if (m.tipo === "compra" && !m.inicial) (m.items || []).forEach(function (i) { if (i.invId) deCompras[i.invId] = 1; }); });
+  if (ya) (ya.items || []).forEach(function (i) { vistos[i.invId] = 1; filas.push({ id: i.invId, prod: i.prod, cant: cantDe(i), costo: i.precio || costoDe(i.invId), det: "ya anotada" }); });
+  catalogo().forEach(function (p) {
+    // Lo que llegó con una compra registrada ya está en lo invertido
+    if (vistos[p.id] || (ya && deCompras[p.id])) return;
+    var st = piezasDe(p.id) || 0, vd = ya ? 0 : (vend[p.id] || 0);
+    if (!st && !vd) return;
+    filas.push({ id: p.id, prod: nombreDe(p), cant: st + vd, costo: costoDe(p.id), det: st + " en stock" + (vd ? " · " + vd + (vd === 1 ? " vendida" : " vendidas") : "") });
+  });
+  abrirHoja("Lo que ya tenías",
+    '<p class="pista" style="margin:0">Anota lo que pagaste por <b style="color:var(--hueso)">cada pieza</b> (con envío, si lo sabes). Las piezas salen de tu inventario; corrígelas si hace falta. Si dejas una prenda sin costo, no se cuenta.</p>' +
+    (filas.length ? '<div class="ini" id="i-filas">' + filas.map(function (f) {
+      return '<div class="ini-fila" data-id="' + esc(f.id) + '" data-prod="' + esc(f.prod) + '">' + mini(fotoDe(porId(f.id))) + "<span><b>" + esc(f.prod) + "</b><small>" + esc(f.det) + "</small></span>" +
+        '<label class="r-campo"><span>Piezas</span><input class="i-cant" inputmode="numeric" value="' + esc(f.cant) + '"></label>' +
+        '<label class="r-campo"><span>Pagaste c/u</span><input class="i-costo" inputmode="numeric" placeholder="$" value="' + (f.costo ? esc(f.costo) : "") + '"></label></div>';
+    }).join("") + "</div>" : vacioHTML("No hay piezas en tu inventario", "Cuenta tus piezas en la pestaña Inventario y vuelve aquí.")) +
+    '<div class="total"><span>Lo que invertiste en eso</span><b id="i-total">$0</b></div>' +
+    '<p class="pista" id="i-sin" style="margin:0"></p>' +
+    '<div class="dos"><div class="campo"><label for="i-fecha">Fecha</label><input id="i-fecha" type="date" value="' + esc(ya ? ya.fecha : hoy()) + '"><small>Para el resumen por mes</small></div><div></div></div>',
+    (ya ? '<button type="button" class="btn btn--peligro" id="i-del" style="margin-right:auto">Borrar</button>' : "") +
+    '<button type="button" class="btn btn--linea" data-cerrar2>Cancelar</button>' + (filas.length ? '<button type="button" class="btn btn--rojo" id="i-ok">Guardar</button>' : ""));
+  function leerFilas() {
+    return $$("#i-filas .ini-fila").map(function (r) { return { id: r.dataset.id, prod: r.dataset.prod, cant: Math.max(0, Math.round(num($(".i-cant", r).value))), costo: Math.round(num($(".i-costo", r).value)), el: r }; });
+  }
+  function upd() {
+    var fs = leerFilas(), tot = 0, sin = 0;
+    fs.forEach(function (f) { if (f.costo && f.cant) tot += f.costo * f.cant; else if (f.cant) sin++; f.el.classList.toggle("sin", !!f.cant && !f.costo); });
+    $("#i-total").textContent = money(tot);
+    $("#i-sin").textContent = sin ? sin + (sin === 1 ? " prenda sin costo todavía" : " prendas sin costo todavía") + " (en amarillo). Puedes guardar y completarlas después." : "";
+  }
+  if (ya) $("#i-del").addEventListener("click", function () {
+    confirmar("¿Borrar lo que ya tenías?", "Se quita " + money(ya.total) + " de lo invertido. Tu inventario y el costo de cada prenda se quedan igual.", "Borrar", function () {
+      cambiar("mov", function (l) { var i = l.findIndex(function (x) { return x.id === ya.id; }); if (i < 0) return false; l.splice(i, 1); }, "Borra lo que ya tenía")
+        .then(function () { cerrarHoja(); toast("Borrado"); }, fallo);
+    });
+  });
+  if (!filas.length) return;
+  $("#i-filas").addEventListener("input", upd); upd();
+  $("#i-ok").addEventListener("click", function (ev) {
+    var fs = leerFilas().filter(function (f) { return f.costo && f.cant; });
+    if (!fs.length) { toast("Anota lo que pagaste por al menos una prenda"); return; }
+    var tot = fs.reduce(function (s, f) { return s + f.costo * f.cant; }, 0), ahora = new Date().toISOString();
+    var dato = { id: ya ? ya.id : nuevoId(), tipo: "compra", inicial: true, fecha: $("#i-fecha").value || hoy(), proveedor: "Lo que ya tenía",
+      items: fs.map(function (f) { return { prod: f.prod, invId: f.id, color: "", talla: "", cant: f.cant, precio: f.costo, costo: f.costo, sumado: false }; }),
+      ropa: tot, envio: 0, total: tot, llego: true, llegoEn: ya ? ya.llegoEn : ahora, notas: "", creado: ya ? ya.creado : ahora };
+    ev.target.disabled = true;
+    cambiar("mov", function (l) { var i = l.findIndex(function (x) { return x.id === dato.id; }); if (i >= 0) l[i] = dato; else l.push(dato); }, "Lo que ya tenía")
+      .then(function () {
+        cerrarHoja(); toast("Guardado · " + money(tot) + " en " + fs.length + (fs.length === 1 ? " prenda" : " prendas"));
+        return cambiar("inv", function (d) { fs.forEach(function (f) { var x = d.productos[f.id] || (d.productos[f.id] = {}); x.costo = f.costo; }); }, "Costos de lo que ya tenía").catch(fallo);
+      }, function (er) { ev.target.disabled = false; fallo(er); });
   });
 }
 
