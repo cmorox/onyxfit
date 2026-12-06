@@ -4,9 +4,9 @@
   Se edita desde el panel (onyxfitmx.com/admin) o a mano. Si lo editas a mano, respeta el formato.
 
   - precio: número sin signo ni comas (1200). null = «Consultar».
-  - precioAntes: opcional; precio anterior que sale tachado (remate).
+  - precioAntes: opcional; precio anterior que sale tachado.
   - categoria: "compresion", "hoodies", "baggy", "shorts" o "playeras".
-  - g5: true = va en la sección G5 (remate) en lugar de la tienda.
+  - g5: true = va en la sección G5 en lugar de la tienda.
   - colores: cada color con nombre, tono (bolita) y fotos (nombres en img/productos/; sin extensión = .webp).
   - original: true SOLO si la prenda está confirmada como original.
   - agotado: true = visible con la etiqueta «Agotado».
@@ -153,6 +153,7 @@ window.ONYX_PRODUCTOS = [
     "precio": 1200,
     "categoria": "compresion",
     "original": true,
+    "sobrePedido": true,
     "colores": [
       {
         "nombre": "Todo negro",
@@ -160,6 +161,11 @@ window.ONYX_PRODUCTOS = [
         "fotos": [
           "yla-batman-compression-all-black-1",
           "yla-batman-compression-all-black-2"
+        ],
+        "enExistencia": [
+          "S",
+          "M",
+          "L"
         ]
       },
       {
@@ -168,6 +174,9 @@ window.ONYX_PRODUCTOS = [
         "fotos": [
           "yla-batman-compression-black-1",
           "yla-batman-compression-black-2"
+        ],
+        "enExistencia": [
+          "L"
         ]
       },
       {
@@ -176,6 +185,10 @@ window.ONYX_PRODUCTOS = [
         "fotos": [
           "yla-batman-compression-navy-1",
           "yla-batman-compression-navy-2"
+        ],
+        "enExistencia": [
+          "S",
+          "M"
         ]
       },
       {
@@ -184,6 +197,9 @@ window.ONYX_PRODUCTOS = [
         "fotos": [
           "yla-batman-compression-burgundy-1",
           "yla-batman-compression-burgundy-2"
+        ],
+        "enExistencia": [
+          "S"
         ]
       }
     ]
@@ -195,6 +211,7 @@ window.ONYX_PRODUCTOS = [
     "precio": 1300,
     "categoria": "compresion",
     "original": true,
+    "sobrePedido": true,
     "colores": [
       {
         "nombre": "Todo negro",
@@ -202,6 +219,10 @@ window.ONYX_PRODUCTOS = [
         "fotos": [
           "yla-batman-longsleeve-all-black-1",
           "yla-batman-longsleeve-all-black-2"
+        ],
+        "enExistencia": [
+          "S",
+          "M"
         ]
       },
       {
@@ -210,6 +231,10 @@ window.ONYX_PRODUCTOS = [
         "fotos": [
           "yla-batman-longsleeve-burgundy-1",
           "yla-batman-longsleeve-burgundy-2"
+        ],
+        "enExistencia": [
+          "S",
+          "M"
         ]
       }
     ]
@@ -221,6 +246,7 @@ window.ONYX_PRODUCTOS = [
     "precio": 1750,
     "categoria": "hoodies",
     "original": true,
+    "sobrePedido": true,
     "colores": [
       {
         "nombre": "Gris deslavado",
@@ -228,6 +254,10 @@ window.ONYX_PRODUCTOS = [
         "fotos": [
           "yla-batman-stealth-hoodie-grey-1",
           "yla-batman-stealth-hoodie-grey-2"
+        ],
+        "enExistencia": [
+          "M",
+          "L"
         ]
       }
     ]
@@ -239,6 +269,7 @@ window.ONYX_PRODUCTOS = [
     "precio": 1850,
     "categoria": "hoodies",
     "original": true,
+    "sobrePedido": true,
     "colores": [
       {
         "nombre": "Negro deslavado",
@@ -246,6 +277,9 @@ window.ONYX_PRODUCTOS = [
         "fotos": [
           "yla-batman-armored-zip-black-1",
           "yla-batman-armored-zip-black-2"
+        ],
+        "enExistencia": [
+          "L"
         ]
       }
     ]
@@ -257,6 +291,7 @@ window.ONYX_PRODUCTOS = [
     "precio": 1850,
     "categoria": "baggy",
     "original": true,
+    "sobrePedido": true,
     "colores": [
       {
         "nombre": "Negro deslavado",
@@ -264,6 +299,10 @@ window.ONYX_PRODUCTOS = [
         "fotos": [
           "yla-batman-stealth-sweats-black-1",
           "yla-batman-stealth-sweats-black-2"
+        ],
+        "enExistencia": [
+          "M",
+          "L"
         ]
       }
     ]
@@ -275,6 +314,7 @@ window.ONYX_PRODUCTOS = [
     "precio": 1000,
     "categoria": "compresion",
     "original": true,
+    "sobrePedido": true,
     "colores": [
       {
         "nombre": "Negro",
@@ -282,6 +322,11 @@ window.ONYX_PRODUCTOS = [
         "fotos": [
           "youngla-warrior-tee-frente",
           "youngla-warrior-tee-espalda"
+        ],
+        "enExistencia": [
+          "S",
+          "M",
+          "L"
         ]
       }
     ]
@@ -293,6 +338,7 @@ window.ONYX_PRODUCTOS = [
     "precio": 1500,
     "categoria": "baggy",
     "original": true,
+    "sobrePedido": true,
     "colores": [
       {
         "nombre": "Camo oscuro",
@@ -300,6 +346,10 @@ window.ONYX_PRODUCTOS = [
         "fotos": [
           "yla-tree-camo-dark-1",
           "yla-tree-camo-dark-2"
+        ],
+        "enExistencia": [
+          "S",
+          "M"
         ]
       },
       {
@@ -308,6 +358,10 @@ window.ONYX_PRODUCTOS = [
         "fotos": [
           "yla-tree-camo-green-1",
           "yla-tree-camo-green-2"
+        ],
+        "enExistencia": [
+          "M",
+          "L"
         ]
       },
       {
@@ -316,6 +370,10 @@ window.ONYX_PRODUCTOS = [
         "fotos": [
           "yla-tree-camo-tan-1",
           "yla-tree-camo-tan-2"
+        ],
+        "enExistencia": [
+          "M",
+          "L"
         ]
       }
     ]
@@ -327,6 +385,7 @@ window.ONYX_PRODUCTOS = [
     "precio": 1700,
     "categoria": "hoodies",
     "original": true,
+    "sobrePedido": true,
     "colores": [
       {
         "nombre": "Negro deslavado",
@@ -334,6 +393,9 @@ window.ONYX_PRODUCTOS = [
         "fotos": [
           "yla-golds-hoodie-black-1",
           "yla-golds-hoodie-black-2"
+        ],
+        "enExistencia": [
+          "M"
         ]
       },
       {
@@ -342,6 +404,9 @@ window.ONYX_PRODUCTOS = [
         "fotos": [
           "yla-golds-hoodie-grey-1",
           "yla-golds-hoodie-grey-2"
+        ],
+        "enExistencia": [
+          "L"
         ]
       }
     ]
@@ -353,6 +418,7 @@ window.ONYX_PRODUCTOS = [
     "precio": 1350,
     "categoria": "baggy",
     "original": true,
+    "sobrePedido": true,
     "colores": [
       {
         "nombre": "Black Leg (rojo)",
@@ -360,6 +426,9 @@ window.ONYX_PRODUCTOS = [
         "fotos": [
           "yla-op-sweats-black-leg-1",
           "yla-op-sweats-black-leg-2"
+        ],
+        "enExistencia": [
+          "M"
         ]
       }
     ]
@@ -371,6 +440,7 @@ window.ONYX_PRODUCTOS = [
     "precio": 1100,
     "categoria": "shorts",
     "original": true,
+    "sobrePedido": true,
     "colores": [
       {
         "nombre": "Negro deslavado",
@@ -378,6 +448,9 @@ window.ONYX_PRODUCTOS = [
         "fotos": [
           "yla-op-shorts-black-1",
           "yla-op-shorts-black-2"
+        ],
+        "enExistencia": [
+          "M"
         ]
       }
     ]
@@ -389,6 +462,7 @@ window.ONYX_PRODUCTOS = [
     "precio": 1600,
     "categoria": "hoodies",
     "original": true,
+    "sobrePedido": true,
     "colores": [
       {
         "nombre": "Negro deslavado",
@@ -396,6 +470,9 @@ window.ONYX_PRODUCTOS = [
         "fotos": [
           "yla-op-hoodie-black-1",
           "yla-op-hoodie-black-2"
+        ],
+        "enExistencia": [
+          "M"
         ]
       }
     ]
@@ -407,6 +484,7 @@ window.ONYX_PRODUCTOS = [
     "precio": 800,
     "categoria": "playeras",
     "original": true,
+    "sobrePedido": true,
     "colores": [
       {
         "nombre": "One Punch Man",
@@ -414,6 +492,12 @@ window.ONYX_PRODUCTOS = [
         "fotos": [
           "yla-opm-tee-1",
           "yla-opm-tee-2"
+        ],
+        "enExistencia": [
+          "S",
+          "M",
+          "L",
+          "XL"
         ]
       },
       {
@@ -424,6 +508,9 @@ window.ONYX_PRODUCTOS = [
           "yla-opm-tee-garou-propia-2",
           "yla-opm-tee-garou-propia-3",
           "yla-opm-tee-garou-propia-4"
+        ],
+        "enExistencia": [
+          "L"
         ]
       }
     ]
@@ -435,6 +522,7 @@ window.ONYX_PRODUCTOS = [
     "precio": 1400,
     "categoria": "hoodies",
     "original": true,
+    "sobrePedido": true,
     "colores": [
       {
         "nombre": "One Punch Man",
@@ -444,6 +532,10 @@ window.ONYX_PRODUCTOS = [
           "yla-opm-hoodie-saitama-propia-2",
           "yla-opm-hoodie-saitama-propia-3",
           "yla-opm-hoodie-saitama-propia-4"
+        ],
+        "enExistencia": [
+          "S",
+          "L"
         ]
       },
       {
@@ -455,6 +547,9 @@ window.ONYX_PRODUCTOS = [
           "yla-opm-hoodie-garou-propia-1",
           "yla-opm-hoodie-garou-propia-2",
           "yla-opm-hoodie-garou-propia-3"
+        ],
+        "enExistencia": [
+          "M"
         ]
       }
     ]
@@ -466,6 +561,7 @@ window.ONYX_PRODUCTOS = [
     "precio": 1400,
     "categoria": "baggy",
     "original": true,
+    "sobrePedido": true,
     "colores": [
       {
         "nombre": "Negro deslavado",
@@ -476,6 +572,9 @@ window.ONYX_PRODUCTOS = [
           "yla-opm-sweats-propia-1",
           "yla-opm-sweats-propia-2",
           "yla-opm-sweats-propia-3"
+        ],
+        "enExistencia": [
+          "L"
         ]
       }
     ]
@@ -487,6 +586,7 @@ window.ONYX_PRODUCTOS = [
     "precio": 1100,
     "categoria": "hoodies",
     "original": true,
+    "sobrePedido": true,
     "colores": [
       {
         "nombre": "Black Wash",
@@ -494,6 +594,12 @@ window.ONYX_PRODUCTOS = [
         "fotos": [
           "yla-ghost-zip-black-1",
           "yla-ghost-zip-black-2"
+        ],
+        "enExistencia": [
+          "S",
+          "M",
+          "L",
+          "XL"
         ]
       },
       {
@@ -505,6 +611,9 @@ window.ONYX_PRODUCTOS = [
           "yla-ghost-zip-cafe-propia-1",
           "yla-ghost-zip-cafe-propia-2",
           "yla-ghost-zip-cafe-propia-3"
+        ],
+        "enExistencia": [
+          "M"
         ]
       }
     ]
@@ -516,6 +625,7 @@ window.ONYX_PRODUCTOS = [
     "precio": 800,
     "categoria": "playeras",
     "original": true,
+    "sobrePedido": true,
     "colores": [
       {
         "nombre": "Black Wash",
@@ -526,6 +636,9 @@ window.ONYX_PRODUCTOS = [
           "yla-fate-black-propia-1",
           "yla-fate-black-propia-2",
           "yla-fate-black-propia-3"
+        ],
+        "enExistencia": [
+          "L"
         ]
       }
     ]
@@ -536,6 +649,7 @@ window.ONYX_PRODUCTOS = [
     "nombre": "DoomTech Spider-Corpse Compression",
     "precio": 1650,
     "categoria": "compresion",
+    "sobrePedido": true,
     "colores": [
       {
         "nombre": "Midnight",
@@ -547,7 +661,8 @@ window.ONYX_PRODUCTOS = [
         "fotos": [
           "bd-spider-corpse-midnight-1",
           "bd-spider-corpse-midnight-2"
-        ]
+        ],
+        "enExistencia": []
       },
       {
         "nombre": "Nocturne",
@@ -559,7 +674,8 @@ window.ONYX_PRODUCTOS = [
         "fotos": [
           "bd-spider-corpse-nocturne-1",
           "bd-spider-corpse-nocturne-2"
-        ]
+        ],
+        "enExistencia": []
       },
       {
         "nombre": "Pumpkin",
@@ -571,7 +687,8 @@ window.ONYX_PRODUCTOS = [
         "fotos": [
           "bd-spider-corpse-pumpkin-1",
           "bd-spider-corpse-pumpkin-2"
-        ]
+        ],
+        "enExistencia": []
       },
       {
         "nombre": "Widow",
@@ -582,7 +699,8 @@ window.ONYX_PRODUCTOS = [
         "fotos": [
           "bd-spider-corpse-widow-1",
           "bd-spider-corpse-widow-2"
-        ]
+        ],
+        "enExistencia": []
       }
     ]
   },
@@ -592,6 +710,7 @@ window.ONYX_PRODUCTOS = [
     "nombre": "DoomTech Armored Venom Texture Compression",
     "precio": 1650,
     "categoria": "compresion",
+    "sobrePedido": true,
     "tallas": [
       "S"
     ],
@@ -602,7 +721,8 @@ window.ONYX_PRODUCTOS = [
         "fotos": [
           "bd-venom-darkness-1",
           "bd-venom-darkness-2"
-        ]
+        ],
+        "enExistencia": []
       }
     ]
   },
@@ -612,6 +732,7 @@ window.ONYX_PRODUCTOS = [
     "nombre": "DoomTech Armored Longsleeve Compression",
     "precio": 1750,
     "categoria": "compresion",
+    "sobrePedido": true,
     "tallas": [
       "XS"
     ],
@@ -622,7 +743,8 @@ window.ONYX_PRODUCTOS = [
         "fotos": [
           "bd-armored-ls-midnight-1",
           "bd-armored-ls-midnight-2"
-        ]
+        ],
+        "enExistencia": []
       }
     ]
   },
@@ -765,9 +887,6 @@ window.ONYX_PRODUCTOS = [
     "precio": 1650,
     "categoria": "compresion",
     "sobrePedido": true,
-    "enExistencia": [
-      "S"
-    ],
     "tallas": [
       "XS",
       "S",
@@ -783,7 +902,8 @@ window.ONYX_PRODUCTOS = [
         "fotos": [
           "bd-doomtech-compression-1",
           "bd-doomtech-compression-2"
-        ]
+        ],
+        "enExistencia": []
       }
     ]
   },
