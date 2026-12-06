@@ -415,6 +415,16 @@ window.ONYX_PRODUCTOS = [
           "yla-opm-tee-1",
           "yla-opm-tee-2"
         ]
+      },
+      {
+        "nombre": "Garou",
+        "tono": "#2a2c30",
+        "fotos": [
+          "yla-opm-tee-garou-propia-1",
+          "yla-opm-tee-garou-propia-2",
+          "yla-opm-tee-garou-propia-3",
+          "yla-opm-tee-garou-propia-4"
+        ]
       }
     ]
   },
@@ -441,7 +451,10 @@ window.ONYX_PRODUCTOS = [
         "tono": "linear-gradient(135deg,#1c1c1e 0 55%,#b8262b 55%)",
         "fotos": [
           "yla-opm-hoodie-garou-1",
-          "yla-opm-hoodie-garou-2"
+          "yla-opm-hoodie-garou-2",
+          "yla-opm-hoodie-garou-propia-1",
+          "yla-opm-hoodie-garou-propia-2",
+          "yla-opm-hoodie-garou-propia-3"
         ]
       }
     ]
@@ -459,7 +472,10 @@ window.ONYX_PRODUCTOS = [
         "tono": "#2a2c30",
         "fotos": [
           "yla-opm-sweats-1",
-          "yla-opm-sweats-2"
+          "yla-opm-sweats-2",
+          "yla-opm-sweats-propia-1",
+          "yla-opm-sweats-propia-2",
+          "yla-opm-sweats-propia-3"
         ]
       }
     ]
@@ -479,6 +495,17 @@ window.ONYX_PRODUCTOS = [
           "yla-ghost-zip-black-1",
           "yla-ghost-zip-black-2"
         ]
+      },
+      {
+        "nombre": "Café deslavado",
+        "tono": "#4b3a42",
+        "fotos": [
+          "yla-ghost-zip-cafe-1",
+          "yla-ghost-zip-cafe-2",
+          "yla-ghost-zip-cafe-propia-1",
+          "yla-ghost-zip-cafe-propia-2",
+          "yla-ghost-zip-cafe-propia-3"
+        ]
       }
     ]
   },
@@ -495,7 +522,10 @@ window.ONYX_PRODUCTOS = [
         "tono": "#2a2c30",
         "fotos": [
           "yla-fate-black-1",
-          "yla-fate-black-2"
+          "yla-fate-black-2",
+          "yla-fate-black-propia-1",
+          "yla-fate-black-propia-2",
+          "yla-fate-black-propia-3"
         ]
       }
     ]
