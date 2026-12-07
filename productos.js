@@ -1399,9 +1399,8 @@ window.ONYX_PRODUCTOS = [
         "nombre": "Negro",
         "tono": "#1c1c1c",
         "fotos": [
-          "gymshark-hoodie-angel-negro-mx7zax4o",
-          "gymshark-hoodie-angel-negro-mx7zayb4",
-          "gymshark-hoodie-angel-negro-mx7zb0au"
+          "gymshark-hoodie-angel-negro-mxcsub1m",
+          "gymshark-hoodie-angel-negro-mxcsu9u9"
         ]
       }
     ]
@@ -1424,7 +1423,9 @@ window.ONYX_PRODUCTOS = [
         "nombre": "Negro",
         "tono": "#1c1c1c",
         "fotos": [
-          "youngla-color-mx7z88p5",
+          "hands-tee-negro-mxcsvjfk",
+          "hands-tee-negro-mxcsviou",
+          "hands-tee-negro-mxcsvi7z",
           "youngla-color-mx7z85oo"
         ]
       }
