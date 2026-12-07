@@ -1336,7 +1336,6 @@ window.ONYX_PRODUCTOS = [
     "nombre": "Onyx V5 Compression Tee",
     "precio": 1250,
     "categoria": "compresion",
-    "oculto": true,
     "colores": [
       {
         "nombre": "Midnight",
@@ -1354,7 +1353,6 @@ window.ONYX_PRODUCTOS = [
     "nombre": "Onyx V5 Red Compression Tee",
     "precio": 1250,
     "categoria": "compresion",
-    "oculto": true,
     "colores": [
       {
         "nombre": "Rojo",
@@ -1372,7 +1370,6 @@ window.ONYX_PRODUCTOS = [
     "nombre": "Onyx V1 Black Compression Tee",
     "precio": 1250,
     "categoria": "compresion",
-    "oculto": true,
     "colores": [
       {
         "nombre": "Negro",
@@ -1390,7 +1387,6 @@ window.ONYX_PRODUCTOS = [
     "nombre": "Onyx V1 Red Compression Tee",
     "precio": 1250,
     "categoria": "compresion",
-    "oculto": true,
     "colores": [
       {
         "nombre": "Rojo",
@@ -1409,7 +1405,6 @@ window.ONYX_PRODUCTOS = [
     "nombre": "Onyx V1 Blue Compression Tee",
     "precio": 1250,
     "categoria": "compresion",
-    "oculto": true,
     "colores": [
       {
         "nombre": "Azul",
