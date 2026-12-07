@@ -17,6 +17,23 @@
 */
 window.ONYX_PRODUCTOS = [
   {
+    "id": "gymshark-onyx-v5-compression-longsleeve",
+    "marca": "Gymshark",
+    "nombre": "Onyx V5 Compression Longsleeve",
+    "precio": 1300,
+    "categoria": "compresion",
+    "colores": [
+      {
+        "nombre": "Rojo",
+        "tono": "#1c1c1c",
+        "fotos": [
+          "gymshark-onyx-v5-compression-longsleeve-color-mxdty0g0",
+          "gymshark-onyx-v5-compression-longsleeve-color-mxdty009"
+        ]
+      }
+    ]
+  },
+  {
     "id": "golds-paradise-zip-up",
     "marca": "YoungLA",
     "nombre": "Gold's Paradise Zip-Up",
@@ -229,6 +246,16 @@ window.ONYX_PRODUCTOS = [
         "enExistencia": [
           "S"
         ]
+      },
+      {
+        "nombre": "Morado",
+        "tono": "#1c1c1c",
+        "fotos": [
+          "batman-compression-color-mxdtp68o",
+          "batman-compression-color-mxdtp5fd",
+          "batman-compression-color-mxdtp5qz"
+        ],
+        "enExistencia": []
       }
     ]
   },
@@ -1299,6 +1326,97 @@ window.ONYX_PRODUCTOS = [
         "fotos": [
           "cr-mesh-shorts-1",
           "cr-mesh-shorts-2"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "gymshark-onyx-v5-compression-tee",
+    "marca": "Gymshark",
+    "nombre": "Onyx V5 Compression Tee",
+    "precio": 1250,
+    "categoria": "compresion",
+    "oculto": true,
+    "colores": [
+      {
+        "nombre": "Midnight",
+        "tono": "#1c1c1c",
+        "fotos": [
+          "youngla-color-mxdtyyub",
+          "youngla-color-mxdtyy2s"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "gymshark-onyx-v5-red-compression-tee",
+    "marca": "Gymshark",
+    "nombre": "Onyx V5 Red Compression Tee",
+    "precio": 1250,
+    "categoria": "compresion",
+    "oculto": true,
+    "colores": [
+      {
+        "nombre": "Rojo",
+        "tono": "#1c1c1c",
+        "fotos": [
+          "gymshark-onyx-v5-red-compression-tee-color-mxdtwd0w",
+          "gymshark-onyx-v5-red-compression-tee-color-mxdtwcgv"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "gymshark-onyx-v1-black-compression-tee",
+    "marca": "Gymshark",
+    "nombre": "Onyx V1 Black Compression Tee",
+    "precio": 1250,
+    "categoria": "compresion",
+    "oculto": true,
+    "colores": [
+      {
+        "nombre": "Negro",
+        "tono": "#1c1c1c",
+        "fotos": [
+          "gymshark-onyx-v1-black-compression-tee-negro-mxdtucgu",
+          "gymshark-onyx-v1-black-compression-tee-negro-mxdtud1g"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "onyx-v1-red-compression-tee",
+    "marca": "YoungLA",
+    "nombre": "Onyx V1 Red Compression Tee",
+    "precio": 1250,
+    "categoria": "compresion",
+    "oculto": true,
+    "colores": [
+      {
+        "nombre": "Rojo",
+        "tono": "#1c1c1c",
+        "fotos": [
+          "youngla-onyx-v1-red-compression-tee-rojo-mxdtsnaw",
+          "youngla-onyx-v1-red-compression-tee-rojo-mxdtsmcx",
+          "youngla-onyx-v1-red-compression-tee-rojo-mxdtslet"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "gymshark-onyx-v1-blue-compression-tee",
+    "marca": "Gymshark",
+    "nombre": "Onyx V1 Blue Compression Tee",
+    "precio": 1250,
+    "categoria": "compresion",
+    "oculto": true,
+    "colores": [
+      {
+        "nombre": "Azul",
+        "tono": "#1c1c1c",
+        "fotos": [
+          "gymshark-onyx-v1-blue-compression-tee-azul-mxdtrqpy",
+          "gymshark-onyx-v1-blue-compression-tee-azul-mxdtrr4x"
         ]
       }
     ]
