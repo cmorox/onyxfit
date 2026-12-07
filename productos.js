@@ -1446,7 +1446,6 @@ window.ONYX_PRODUCTOS = [
     "precio": 450,
     "categoria": "playeras",
     "g5": true,
-    "oculto": true,
     "colores": [
       {
         "nombre": "Negro",
