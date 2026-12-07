@@ -17,6 +17,32 @@
 */
 window.ONYX_PRODUCTOS = [
   {
+    "id": "gymshark-onyx-v5-compression-tee",
+    "marca": "Gymshark",
+    "nombre": "Onyx V5 Compression Tee",
+    "precio": 1250,
+    "categoria": "compresion",
+    "original": true,
+    "colores": [
+      {
+        "nombre": "Midnight",
+        "tono": "#1c3f5a",
+        "fotos": [
+          "youngla-color-mxdtyyub",
+          "youngla-color-mxdtyy2s"
+        ]
+      },
+      {
+        "nombre": "Rojo",
+        "tono": "#5a1a1f",
+        "fotos": [
+          "gymshark-onyx-v5-red-compression-tee-color-mxdtwd0w",
+          "gymshark-onyx-v5-red-compression-tee-color-mxdtwcgv"
+        ]
+      }
+    ]
+  },
+  {
     "id": "gymshark-onyx-v5-compression-longsleeve",
     "marca": "Gymshark",
     "nombre": "Onyx V5 Compression Longsleeve",
@@ -25,90 +51,147 @@ window.ONYX_PRODUCTOS = [
     "colores": [
       {
         "nombre": "Rojo",
-        "tono": "#1c1c1c",
+        "tono": "#5a1a1f",
         "fotos": [
           "gymshark-onyx-v5-compression-longsleeve-color-mxdty0g0",
           "gymshark-onyx-v5-compression-longsleeve-color-mxdty009"
         ]
       }
-    ]
+    ],
+    "original": true
   },
   {
-    "id": "golds-paradise-zip-up",
-    "marca": "YoungLA",
-    "nombre": "Gold's Paradise Zip-Up",
-    "precio": 1750,
-    "categoria": "hoodies",
+    "id": "gymshark-onyx-v1-compression-tee",
+    "marca": "Gymshark",
+    "nombre": "Onyx V1 Compression Tee",
+    "precio": 1250,
+    "categoria": "compresion",
     "original": true,
     "colores": [
       {
-        "nombre": "Negro deslavado",
-        "tono": "#2a2c30",
+        "nombre": "Negro",
+        "tono": "#121212",
         "fotos": [
-          "yla-golds-paradise-zip-black-1",
-          "yla-golds-paradise-zip-black-2"
+          "gymshark-onyx-v1-black-compression-tee-negro-mxdtucgu",
+          "gymshark-onyx-v1-black-compression-tee-negro-mxdtud1g"
+        ]
+      },
+      {
+        "nombre": "Rojo",
+        "tono": "#5a1a1f",
+        "fotos": [
+          "youngla-onyx-v1-red-compression-tee-rojo-mxdtsnaw",
+          "youngla-onyx-v1-red-compression-tee-rojo-mxdtsmcx",
+          "youngla-onyx-v1-red-compression-tee-rojo-mxdtslet"
+        ]
+      },
+      {
+        "nombre": "Azul",
+        "tono": "#1c3f5a",
+        "fotos": [
+          "gymshark-onyx-v1-blue-compression-tee-azul-mxdtrqpy",
+          "gymshark-onyx-v1-blue-compression-tee-azul-mxdtrr4x"
         ]
       }
     ]
   },
   {
-    "id": "stud-sweats",
+    "id": "batman-compression",
     "marca": "YoungLA",
-    "nombre": "Stud Sweats",
-    "precio": 1650,
-    "categoria": "baggy",
-    "original": true,
-    "colores": [
-      {
-        "nombre": "Negro deslavado",
-        "tono": "#2a2c30",
-        "fotos": [
-          "yla-stud-sweats-black-1",
-          "yla-stud-sweats-black-2",
-          "yla-stud-sweats-black-3"
-        ]
-      }
-    ]
-  },
-  {
-    "id": "wife-lovers-3-pack",
-    "marca": "YoungLA",
-    "nombre": "Wife Lovers 3 Pack",
-    "precio": 1100,
-    "categoria": "tanks",
-    "original": true,
-    "colores": [
-      {
-        "nombre": "Blanco, negro y gris",
-        "tono": "linear-gradient(135deg,#f2f2f0 0 33%,#121212 33% 66%,#a9aaad 66%)",
-        "fotos": [
-          "yla-wife-lovers-3pack-1",
-          "yla-wife-lovers-3pack-2",
-          "yla-wife-lovers-3pack-3",
-          "yla-wife-lovers-3pack-4"
-        ]
-      }
-    ]
-  },
-  {
-    "id": "yla-axel-spartan-sweats",
-    "marca": "YoungLA",
-    "nombre": "YLA x Axel Spartan Sweats",
-    "precio": 1400,
-    "categoria": "baggy",
+    "nombre": "Batman Compression Tee",
+    "precio": 1200,
+    "categoria": "compresion",
     "original": true,
     "sobrePedido": true,
     "colores": [
       {
-        "nombre": "Negro deslavado",
-        "tono": "#2a2c30",
+        "nombre": "Todo negro",
+        "tono": "#121212",
         "fotos": [
-          "yla-spartan-sweats-black-1",
-          "yla-spartan-sweats-black-2",
-          "yla-spartan-sweats-black-3"
+          "yla-batman-compression-all-black-1",
+          "yla-batman-compression-all-black-2"
         ],
         "enExistencia": [
+          "S",
+          "M",
+          "L"
+        ]
+      },
+      {
+        "nombre": "Negro",
+        "tono": "#2b2e34",
+        "fotos": [
+          "yla-batman-compression-black-1",
+          "yla-batman-compression-black-2"
+        ],
+        "enExistencia": [
+          "L"
+        ]
+      },
+      {
+        "nombre": "Azul marino",
+        "tono": "#1f2a4d",
+        "fotos": [
+          "yla-batman-compression-navy-1",
+          "yla-batman-compression-navy-2"
+        ],
+        "enExistencia": [
+          "S",
           "M"
+        ]
+      },
+      {
+        "nombre": "Vino",
+        "tono": "#6e1f2a",
+        "fotos": [
+          "yla-batman-compression-burgundy-1",
+          "yla-batman-compression-burgundy-2"
+        ],
+        "enExistencia": [
+          "S"
+        ]
+      },
+      {
+        "nombre": "Morado",
+        "tono": "#3b2a55",
+        "fotos": [
+          "batman-compression-color-mxdtp68o",
+          "batman-compression-color-mxdtp5fd",
+          "batman-compression-color-mxdtp5qz"
+        ],
+        "enExistencia": []
+      }
+    ]
+  },
+  {
+    "id": "batman-compression-longsleeve",
+    "marca": "YoungLA",
+    "nombre": "Batman Compression Longsleeve",
+    "precio": 1300,
+    "categoria": "compresion",
+    "original": true,
+    "sobrePedido": true,
+    "colores": [
+      {
+        "nombre": "Todo negro",
+        "tono": "#121212",
+        "fotos": [
+          "yla-batman-longsleeve-all-black-1",
+          "yla-batman-longsleeve-all-black-2"
+        ],
+        "enExistencia": [
+          "S"
+        ]
+      },
+      {
+        "nombre": "Vino",
+        "tono": "#6e1f2a",
+        "fotos": [
+          "yla-batman-longsleeve-burgundy-1",
+          "yla-batman-longsleeve-burgundy-2"
+        ],
+        "enExistencia": [
+          "S"
         ]
       }
     ]
@@ -192,102 +275,76 @@ window.ONYX_PRODUCTOS = [
     ]
   },
   {
-    "id": "batman-compression",
+    "id": "warrior-compression-tee",
     "marca": "YoungLA",
-    "nombre": "Batman Compression Tee",
-    "precio": 1200,
+    "nombre": "Warrior Compression Tee",
+    "precio": 1000,
     "categoria": "compresion",
     "original": true,
     "sobrePedido": true,
     "colores": [
       {
-        "nombre": "Todo negro",
+        "nombre": "Negro",
         "tono": "#121212",
         "fotos": [
-          "yla-batman-compression-all-black-1",
-          "yla-batman-compression-all-black-2"
+          "youngla-warrior-tee-frente",
+          "youngla-warrior-tee-espalda"
         ],
         "enExistencia": [
           "S",
           "M",
           "L"
         ]
-      },
-      {
-        "nombre": "Negro",
-        "tono": "#2b2e34",
-        "fotos": [
-          "yla-batman-compression-black-1",
-          "yla-batman-compression-black-2"
-        ],
-        "enExistencia": [
-          "L"
-        ]
-      },
-      {
-        "nombre": "Azul marino",
-        "tono": "#1f2a4d",
-        "fotos": [
-          "yla-batman-compression-navy-1",
-          "yla-batman-compression-navy-2"
-        ],
-        "enExistencia": [
-          "S",
-          "M"
-        ]
-      },
-      {
-        "nombre": "Vino",
-        "tono": "#6e1f2a",
-        "fotos": [
-          "yla-batman-compression-burgundy-1",
-          "yla-batman-compression-burgundy-2"
-        ],
-        "enExistencia": [
-          "S"
-        ]
-      },
-      {
-        "nombre": "Morado",
-        "tono": "#1c1c1c",
-        "fotos": [
-          "batman-compression-color-mxdtp68o",
-          "batman-compression-color-mxdtp5fd",
-          "batman-compression-color-mxdtp5qz"
-        ],
-        "enExistencia": []
       }
     ]
   },
   {
-    "id": "batman-compression-longsleeve",
+    "id": "golds-paradise-zip-up",
     "marca": "YoungLA",
-    "nombre": "Batman Compression Longsleeve",
-    "precio": 1300,
-    "categoria": "compresion",
+    "nombre": "Gold's Paradise Zip-Up",
+    "precio": 1750,
+    "categoria": "hoodies",
+    "original": true,
+    "colores": [
+      {
+        "nombre": "Negro deslavado",
+        "tono": "#2a2c30",
+        "fotos": [
+          "yla-golds-paradise-zip-black-1",
+          "yla-golds-paradise-zip-black-2"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "golds-paradise-hoodie",
+    "marca": "YoungLA",
+    "nombre": "Gold's Paradise Hoodie",
+    "precio": 1700,
+    "categoria": "hoodies",
     "original": true,
     "sobrePedido": true,
     "colores": [
       {
-        "nombre": "Todo negro",
-        "tono": "#121212",
+        "nombre": "Negro deslavado",
+        "tono": "#2a2c30",
         "fotos": [
-          "yla-batman-longsleeve-all-black-1",
-          "yla-batman-longsleeve-all-black-2"
+          "yla-golds-hoodie-black-1",
+          "yla-golds-hoodie-black-2"
         ],
         "enExistencia": [
-          "S"
+          "M"
         ]
       },
       {
-        "nombre": "Vino",
-        "tono": "#6e1f2a",
+        "nombre": "Gris jaspeado",
+        "tono": "#b9b3a6",
         "fotos": [
-          "yla-batman-longsleeve-burgundy-1",
-          "yla-batman-longsleeve-burgundy-2"
+          "yla-golds-hoodie-grey-1",
+          "yla-golds-hoodie-grey-2"
         ],
         "enExistencia": [
-          "S"
+          "L"
         ]
       }
     ]
@@ -338,6 +395,233 @@ window.ONYX_PRODUCTOS = [
     ]
   },
   {
+    "id": "one-punch-man-hoodie",
+    "marca": "YoungLA",
+    "nombre": "One Punch Man Hoodie",
+    "precio": 1400,
+    "categoria": "hoodies",
+    "original": true,
+    "sobrePedido": true,
+    "colores": [
+      {
+        "nombre": "One Punch Man",
+        "tono": "linear-gradient(135deg,#1c1c1e 0 55%,#e8c33c 55%)",
+        "fotos": [
+          "yla-opm-hoodie-saitama-1",
+          "yla-opm-hoodie-saitama-2",
+          "yla-opm-hoodie-saitama-propia-1",
+          "yla-opm-hoodie-saitama-propia-2",
+          "yla-opm-hoodie-saitama-propia-3",
+          "yla-opm-hoodie-saitama-propia-4"
+        ],
+        "enExistencia": [
+          "S",
+          "L"
+        ]
+      },
+      {
+        "nombre": "Garou",
+        "tono": "linear-gradient(135deg,#1c1c1e 0 55%,#b8262b 55%)",
+        "fotos": [
+          "yla-opm-hoodie-garou-1",
+          "yla-opm-hoodie-garou-2",
+          "yla-opm-hoodie-garou-propia-1",
+          "yla-opm-hoodie-garou-propia-2",
+          "yla-opm-hoodie-garou-propia-3"
+        ],
+        "enExistencia": [
+          "M"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "one-piece-jolly-roger-hoodie",
+    "marca": "YoungLA",
+    "nombre": "One Piece Jolly Roger Hoodie",
+    "precio": 1700,
+    "categoria": "hoodies",
+    "original": true,
+    "sobrePedido": true,
+    "colores": [
+      {
+        "nombre": "Negro deslavado",
+        "tono": "#2a2c30",
+        "fotos": [
+          "yla-op-hoodie-black-1",
+          "yla-op-hoodie-black-2"
+        ],
+        "enExistencia": [
+          "M"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "ghost-zip-up",
+    "marca": "YoungLA",
+    "nombre": "Ghost Zip-Up",
+    "precio": 1100,
+    "categoria": "hoodies",
+    "original": true,
+    "sobrePedido": true,
+    "colores": [
+      {
+        "nombre": "Black Wash",
+        "tono": "#2a2c30",
+        "fotos": [
+          "yla-ghost-zip-black-1",
+          "yla-ghost-zip-black-2"
+        ],
+        "enExistencia": [
+          "S",
+          "M",
+          "L",
+          "XL"
+        ]
+      },
+      {
+        "nombre": "Café deslavado",
+        "tono": "#4b3a42",
+        "fotos": [
+          "yla-ghost-zip-cafe-1",
+          "yla-ghost-zip-cafe-2",
+          "yla-ghost-zip-cafe-propia-1",
+          "yla-ghost-zip-cafe-propia-2",
+          "yla-ghost-zip-cafe-propia-3"
+        ],
+        "enExistencia": [
+          "M"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "one-punch-man-tee",
+    "marca": "YoungLA",
+    "nombre": "One Punch Man Oversized Tee",
+    "precio": 800,
+    "categoria": "playeras",
+    "original": true,
+    "sobrePedido": true,
+    "colores": [
+      {
+        "nombre": "One Punch Man",
+        "tono": "linear-gradient(135deg,#1c1c1e 0 55%,#d8322f 55%)",
+        "fotos": [
+          "yla-opm-tee-1",
+          "yla-opm-tee-2"
+        ],
+        "enExistencia": [
+          "S",
+          "M",
+          "L",
+          "XL"
+        ]
+      },
+      {
+        "nombre": "Garou",
+        "tono": "#2a2c30",
+        "fotos": [
+          "yla-opm-tee-garou-propia-1",
+          "yla-opm-tee-garou-propia-2",
+          "yla-opm-tee-garou-propia-3",
+          "yla-opm-tee-garou-propia-4"
+        ],
+        "enExistencia": [
+          "L"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "fate-cut-off",
+    "marca": "YoungLA",
+    "nombre": "Fate Cut-Off",
+    "precio": 800,
+    "categoria": "playeras",
+    "original": true,
+    "sobrePedido": true,
+    "colores": [
+      {
+        "nombre": "Black Wash",
+        "tono": "#2a2c30",
+        "fotos": [
+          "yla-fate-black-1",
+          "yla-fate-black-2",
+          "yla-fate-black-propia-1",
+          "yla-fate-black-propia-2",
+          "yla-fate-black-propia-3"
+        ],
+        "enExistencia": [
+          "L"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "wife-lovers-3-pack",
+    "marca": "YoungLA",
+    "nombre": "Wife Lovers 3 Pack",
+    "precio": 1100,
+    "categoria": "tanks",
+    "original": true,
+    "colores": [
+      {
+        "nombre": "Blanco, negro y gris",
+        "tono": "linear-gradient(135deg,#f2f2f0 0 33%,#121212 33% 66%,#a9aaad 66%)",
+        "fotos": [
+          "yla-wife-lovers-3pack-1",
+          "yla-wife-lovers-3pack-2",
+          "yla-wife-lovers-3pack-3",
+          "yla-wife-lovers-3pack-4"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "yla-axel-spartan-sweats",
+    "marca": "YoungLA",
+    "nombre": "YLA x Axel Spartan Sweats",
+    "precio": 1400,
+    "categoria": "baggy",
+    "original": true,
+    "sobrePedido": true,
+    "colores": [
+      {
+        "nombre": "Negro deslavado",
+        "tono": "#2a2c30",
+        "fotos": [
+          "yla-spartan-sweats-black-1",
+          "yla-spartan-sweats-black-2",
+          "yla-spartan-sweats-black-3"
+        ],
+        "enExistencia": [
+          "M"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "stud-sweats",
+    "marca": "YoungLA",
+    "nombre": "Stud Sweats",
+    "precio": 1650,
+    "categoria": "baggy",
+    "original": true,
+    "colores": [
+      {
+        "nombre": "Negro deslavado",
+        "tono": "#2a2c30",
+        "fotos": [
+          "yla-stud-sweats-black-1",
+          "yla-stud-sweats-black-2",
+          "yla-stud-sweats-black-3"
+        ]
+      }
+    ]
+  },
+  {
     "id": "batman-stealth-sweats",
     "marca": "YoungLA",
     "nombre": "Batman Stealth Sweats",
@@ -354,30 +638,6 @@ window.ONYX_PRODUCTOS = [
           "yla-batman-stealth-sweats-black-2"
         ],
         "enExistencia": [
-          "M",
-          "L"
-        ]
-      }
-    ]
-  },
-  {
-    "id": "warrior-compression-tee",
-    "marca": "YoungLA",
-    "nombre": "Warrior Compression Tee",
-    "precio": 1000,
-    "categoria": "compresion",
-    "original": true,
-    "sobrePedido": true,
-    "colores": [
-      {
-        "nombre": "Negro",
-        "tono": "#121212",
-        "fotos": [
-          "youngla-warrior-tee-frente",
-          "youngla-warrior-tee-espalda"
-        ],
-        "enExistencia": [
-          "S",
           "M",
           "L"
         ]
@@ -431,39 +691,6 @@ window.ONYX_PRODUCTOS = [
     ]
   },
   {
-    "id": "golds-paradise-hoodie",
-    "marca": "YoungLA",
-    "nombre": "Gold's Paradise Hoodie",
-    "precio": 1700,
-    "categoria": "hoodies",
-    "original": true,
-    "sobrePedido": true,
-    "colores": [
-      {
-        "nombre": "Negro deslavado",
-        "tono": "#2a2c30",
-        "fotos": [
-          "yla-golds-hoodie-black-1",
-          "yla-golds-hoodie-black-2"
-        ],
-        "enExistencia": [
-          "M"
-        ]
-      },
-      {
-        "nombre": "Gris jaspeado",
-        "tono": "#b9b3a6",
-        "fotos": [
-          "yla-golds-hoodie-grey-1",
-          "yla-golds-hoodie-grey-2"
-        ],
-        "enExistencia": [
-          "L"
-        ]
-      }
-    ]
-  },
-  {
     "id": "one-piece-graphic-sweats",
     "marca": "YoungLA",
     "nombre": "One Piece Graphic Sweats",
@@ -478,129 +705,6 @@ window.ONYX_PRODUCTOS = [
         "fotos": [
           "yla-op-sweats-black-leg-1",
           "yla-op-sweats-black-leg-2"
-        ],
-        "enExistencia": [
-          "M"
-        ]
-      }
-    ]
-  },
-  {
-    "id": "one-piece-shorts",
-    "marca": "YoungLA",
-    "nombre": "One Piece Shorts",
-    "precio": 1100,
-    "categoria": "shorts",
-    "original": true,
-    "sobrePedido": true,
-    "colores": [
-      {
-        "nombre": "Negro deslavado",
-        "tono": "#2a2c30",
-        "fotos": [
-          "yla-op-shorts-black-1",
-          "yla-op-shorts-black-2"
-        ],
-        "enExistencia": [
-          "M"
-        ]
-      }
-    ]
-  },
-  {
-    "id": "one-piece-jolly-roger-hoodie",
-    "marca": "YoungLA",
-    "nombre": "One Piece Jolly Roger Hoodie",
-    "precio": 1700,
-    "categoria": "hoodies",
-    "original": true,
-    "sobrePedido": true,
-    "colores": [
-      {
-        "nombre": "Negro deslavado",
-        "tono": "#2a2c30",
-        "fotos": [
-          "yla-op-hoodie-black-1",
-          "yla-op-hoodie-black-2"
-        ],
-        "enExistencia": [
-          "M"
-        ]
-      }
-    ]
-  },
-  {
-    "id": "one-punch-man-tee",
-    "marca": "YoungLA",
-    "nombre": "One Punch Man Oversized Tee",
-    "precio": 800,
-    "categoria": "playeras",
-    "original": true,
-    "sobrePedido": true,
-    "colores": [
-      {
-        "nombre": "One Punch Man",
-        "tono": "linear-gradient(135deg,#1c1c1e 0 55%,#d8322f 55%)",
-        "fotos": [
-          "yla-opm-tee-1",
-          "yla-opm-tee-2"
-        ],
-        "enExistencia": [
-          "S",
-          "M",
-          "L",
-          "XL"
-        ]
-      },
-      {
-        "nombre": "Garou",
-        "tono": "#2a2c30",
-        "fotos": [
-          "yla-opm-tee-garou-propia-1",
-          "yla-opm-tee-garou-propia-2",
-          "yla-opm-tee-garou-propia-3",
-          "yla-opm-tee-garou-propia-4"
-        ],
-        "enExistencia": [
-          "L"
-        ]
-      }
-    ]
-  },
-  {
-    "id": "one-punch-man-hoodie",
-    "marca": "YoungLA",
-    "nombre": "One Punch Man Hoodie",
-    "precio": 1400,
-    "categoria": "hoodies",
-    "original": true,
-    "sobrePedido": true,
-    "colores": [
-      {
-        "nombre": "One Punch Man",
-        "tono": "linear-gradient(135deg,#1c1c1e 0 55%,#e8c33c 55%)",
-        "fotos": [
-          "yla-opm-hoodie-saitama-1",
-          "yla-opm-hoodie-saitama-2",
-          "yla-opm-hoodie-saitama-propia-1",
-          "yla-opm-hoodie-saitama-propia-2",
-          "yla-opm-hoodie-saitama-propia-3",
-          "yla-opm-hoodie-saitama-propia-4"
-        ],
-        "enExistencia": [
-          "S",
-          "L"
-        ]
-      },
-      {
-        "nombre": "Garou",
-        "tono": "linear-gradient(135deg,#1c1c1e 0 55%,#b8262b 55%)",
-        "fotos": [
-          "yla-opm-hoodie-garou-1",
-          "yla-opm-hoodie-garou-2",
-          "yla-opm-hoodie-garou-propia-1",
-          "yla-opm-hoodie-garou-propia-2",
-          "yla-opm-hoodie-garou-propia-3"
         ],
         "enExistencia": [
           "M"
@@ -634,65 +738,23 @@ window.ONYX_PRODUCTOS = [
     ]
   },
   {
-    "id": "ghost-zip-up",
+    "id": "one-piece-shorts",
     "marca": "YoungLA",
-    "nombre": "Ghost Zip-Up",
+    "nombre": "One Piece Shorts",
     "precio": 1100,
-    "categoria": "hoodies",
+    "categoria": "shorts",
     "original": true,
     "sobrePedido": true,
     "colores": [
       {
-        "nombre": "Black Wash",
+        "nombre": "Negro deslavado",
         "tono": "#2a2c30",
         "fotos": [
-          "yla-ghost-zip-black-1",
-          "yla-ghost-zip-black-2"
-        ],
-        "enExistencia": [
-          "S",
-          "M",
-          "L",
-          "XL"
-        ]
-      },
-      {
-        "nombre": "Café deslavado",
-        "tono": "#4b3a42",
-        "fotos": [
-          "yla-ghost-zip-cafe-1",
-          "yla-ghost-zip-cafe-2",
-          "yla-ghost-zip-cafe-propia-1",
-          "yla-ghost-zip-cafe-propia-2",
-          "yla-ghost-zip-cafe-propia-3"
+          "yla-op-shorts-black-1",
+          "yla-op-shorts-black-2"
         ],
         "enExistencia": [
           "M"
-        ]
-      }
-    ]
-  },
-  {
-    "id": "fate-cut-off",
-    "marca": "YoungLA",
-    "nombre": "Fate Cut-Off",
-    "precio": 800,
-    "categoria": "playeras",
-    "original": true,
-    "sobrePedido": true,
-    "colores": [
-      {
-        "nombre": "Black Wash",
-        "tono": "#2a2c30",
-        "fotos": [
-          "yla-fate-black-1",
-          "yla-fate-black-2",
-          "yla-fate-black-propia-1",
-          "yla-fate-black-propia-2",
-          "yla-fate-black-propia-3"
-        ],
-        "enExistencia": [
-          "L"
         ]
       }
     ]
@@ -803,62 +865,10 @@ window.ONYX_PRODUCTOS = [
     ]
   },
   {
-    "id": "gs-crest-oversized-hoodie",
-    "marca": "Gymshark",
-    "nombre": "Crest Oversized Hoodie",
-    "precio": 1550,
-    "categoria": "hoodies",
-    "sobrePedido": true,
-    "tallas": [
-      "XS",
-      "S",
-      "M",
-      "L",
-      "XL",
-      "XXL"
-    ],
-    "colores": [
-      {
-        "nombre": "Gris jaspeado",
-        "tono": "#c8c8c4",
-        "fotos": [
-          "gs-crest-hoodie-1",
-          "gs-crest-hoodie-2"
-        ]
-      }
-    ]
-  },
-  {
-    "id": "gs-arrival-5-shorts",
-    "marca": "Gymshark",
-    "nombre": "Arrival 5\" Shorts",
-    "precio": 1000,
-    "categoria": "shorts",
-    "sobrePedido": true,
-    "tallas": [
-      "XS",
-      "S",
-      "M",
-      "L",
-      "XL",
-      "XXL"
-    ],
-    "colores": [
-      {
-        "nombre": "Negro",
-        "tono": "#121212",
-        "fotos": [
-          "gs-arrival-shorts-1",
-          "gs-arrival-shorts-2"
-        ]
-      }
-    ]
-  },
-  {
-    "id": "gs-geo-seamless-tee",
-    "marca": "Gymshark",
-    "nombre": "Geo Seamless T-Shirt",
-    "precio": 1250,
+    "id": "bd-doomtech-armored-compression",
+    "marca": "Breathedivinity",
+    "nombre": "DoomTech Armored Compression",
+    "precio": 1650,
     "categoria": "compresion",
     "sobrePedido": true,
     "tallas": [
@@ -867,42 +877,17 @@ window.ONYX_PRODUCTOS = [
       "M",
       "L",
       "XL",
-      "XXL"
+      "2XL"
     ],
     "colores": [
       {
-        "nombre": "Negro / gris carbón",
-        "tono": "#2b2d30",
+        "nombre": "Midnight",
+        "tono": "#1b1d22",
         "fotos": [
-          "gs-geo-seamless-tee-1",
-          "gs-geo-seamless-tee-2"
-        ]
-      }
-    ]
-  },
-  {
-    "id": "gs-campus-crest-pant",
-    "marca": "Gymshark",
-    "nombre": "Campus Crest Oversized Pant",
-    "precio": 1600,
-    "categoria": "baggy",
-    "sobrePedido": true,
-    "tallas": [
-      "XS",
-      "S",
-      "M",
-      "L",
-      "XL",
-      "XXL"
-    ],
-    "colores": [
-      {
-        "nombre": "Negro",
-        "tono": "#121212",
-        "fotos": [
-          "gs-campus-crest-pant-1",
-          "gs-campus-crest-pant-2"
-        ]
+          "bd-doomtech-compression-1",
+          "bd-doomtech-compression-2"
+        ],
+        "enExistencia": []
       }
     ]
   },
@@ -935,11 +920,11 @@ window.ONYX_PRODUCTOS = [
     ]
   },
   {
-    "id": "bd-doomtech-armored-compression",
+    "id": "bd-tarnished-zip-up-hoodie",
     "marca": "Breathedivinity",
-    "nombre": "DoomTech Armored Compression",
-    "precio": 1650,
-    "categoria": "compresion",
+    "nombre": "Tarnished Oversized Zip-Up Hoodie",
+    "precio": 2480,
+    "categoria": "hoodies",
     "sobrePedido": true,
     "tallas": [
       "XS",
@@ -947,17 +932,19 @@ window.ONYX_PRODUCTOS = [
       "M",
       "L",
       "XL",
-      "2XL"
+      "2XL",
+      "3XL",
+      "4XL",
+      "5XL"
     ],
     "colores": [
       {
-        "nombre": "Midnight",
-        "tono": "#1b1d22",
+        "nombre": "Vintage",
+        "tono": "#5b5a57",
         "fotos": [
-          "bd-doomtech-compression-1",
-          "bd-doomtech-compression-2"
-        ],
-        "enExistencia": []
+          "bd-tarnished-hoodie-1",
+          "bd-tarnished-hoodie-2"
+        ]
       }
     ]
   },
@@ -987,10 +974,36 @@ window.ONYX_PRODUCTOS = [
     ]
   },
   {
-    "id": "bd-tarnished-zip-up-hoodie",
-    "marca": "Breathedivinity",
-    "nombre": "Tarnished Oversized Zip-Up Hoodie",
-    "precio": 2480,
+    "id": "gs-geo-seamless-tee",
+    "marca": "Gymshark",
+    "nombre": "Geo Seamless T-Shirt",
+    "precio": 1250,
+    "categoria": "compresion",
+    "sobrePedido": true,
+    "tallas": [
+      "XS",
+      "S",
+      "M",
+      "L",
+      "XL",
+      "XXL"
+    ],
+    "colores": [
+      {
+        "nombre": "Negro / gris carbón",
+        "tono": "#2b2d30",
+        "fotos": [
+          "gs-geo-seamless-tee-1",
+          "gs-geo-seamless-tee-2"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "gs-crest-oversized-hoodie",
+    "marca": "Gymshark",
+    "nombre": "Crest Oversized Hoodie",
+    "precio": 1550,
     "categoria": "hoodies",
     "sobrePedido": true,
     "tallas": [
@@ -999,18 +1012,67 @@ window.ONYX_PRODUCTOS = [
       "M",
       "L",
       "XL",
-      "2XL",
-      "3XL",
-      "4XL",
-      "5XL"
+      "XXL"
     ],
     "colores": [
       {
-        "nombre": "Vintage",
-        "tono": "#5b5a57",
+        "nombre": "Gris jaspeado",
+        "tono": "#c8c8c4",
         "fotos": [
-          "bd-tarnished-hoodie-1",
-          "bd-tarnished-hoodie-2"
+          "gs-crest-hoodie-1",
+          "gs-crest-hoodie-2"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "gs-campus-crest-pant",
+    "marca": "Gymshark",
+    "nombre": "Campus Crest Oversized Pant",
+    "precio": 1600,
+    "categoria": "baggy",
+    "sobrePedido": true,
+    "tallas": [
+      "XS",
+      "S",
+      "M",
+      "L",
+      "XL",
+      "XXL"
+    ],
+    "colores": [
+      {
+        "nombre": "Negro",
+        "tono": "#121212",
+        "fotos": [
+          "gs-campus-crest-pant-1",
+          "gs-campus-crest-pant-2"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "gs-arrival-5-shorts",
+    "marca": "Gymshark",
+    "nombre": "Arrival 5\" Shorts",
+    "precio": 1000,
+    "categoria": "shorts",
+    "sobrePedido": true,
+    "tallas": [
+      "XS",
+      "S",
+      "M",
+      "L",
+      "XL",
+      "XXL"
+    ],
+    "colores": [
+      {
+        "nombre": "Negro",
+        "tono": "#121212",
+        "fotos": [
+          "gs-arrival-shorts-1",
+          "gs-arrival-shorts-2"
         ]
       }
     ]
@@ -1068,31 +1130,6 @@ window.ONYX_PRODUCTOS = [
     ]
   },
   {
-    "id": "darc-midnight-wolves-shorts",
-    "marca": "Darc Sport",
-    "nombre": "Studded Midnight Wolves Sweat Shorts",
-    "precio": 1950,
-    "categoria": "shorts",
-    "sobrePedido": true,
-    "tallas": [
-      "S",
-      "M",
-      "L",
-      "XL",
-      "2XL"
-    ],
-    "colores": [
-      {
-        "nombre": "Black Drift Wash",
-        "tono": "#26272a",
-        "fotos": [
-          "darc-midnight-wolves-shorts-1",
-          "darc-midnight-wolves-shorts-2"
-        ]
-      }
-    ]
-  },
-  {
     "id": "darc-western-lennox-pants",
     "marca": "Darc Sport",
     "nombre": "Western V2 Lennox Sweat Pants",
@@ -1113,6 +1150,31 @@ window.ONYX_PRODUCTOS = [
         "fotos": [
           "darc-lennox-pants-1",
           "darc-lennox-pants-2"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "darc-midnight-wolves-shorts",
+    "marca": "Darc Sport",
+    "nombre": "Studded Midnight Wolves Sweat Shorts",
+    "precio": 1950,
+    "categoria": "shorts",
+    "sobrePedido": true,
+    "tallas": [
+      "S",
+      "M",
+      "L",
+      "XL",
+      "2XL"
+    ],
+    "colores": [
+      {
+        "nombre": "Black Drift Wash",
+        "tono": "#26272a",
+        "fotos": [
+          "darc-midnight-wolves-shorts-1",
+          "darc-midnight-wolves-shorts-2"
         ]
       }
     ]
@@ -1174,32 +1236,6 @@ window.ONYX_PRODUCTOS = [
     ]
   },
   {
-    "id": "ci-heavyweight-sweatpants",
-    "marca": "Controlled Insanity",
-    "nombre": "Heavyweight Sweatpants",
-    "precio": 2250,
-    "categoria": "baggy",
-    "sobrePedido": true,
-    "tallas": [
-      "XS",
-      "S",
-      "M",
-      "L",
-      "XL",
-      "2XL"
-    ],
-    "colores": [
-      {
-        "nombre": "Gunmetal Grey",
-        "tono": "#55575b",
-        "fotos": [
-          "ci-heavyweight-sweats-1",
-          "ci-heavyweight-sweats-2"
-        ]
-      }
-    ]
-  },
-  {
     "id": "ci-ny-butterfly-zip-up",
     "marca": "Controlled Insanity",
     "nombre": "NY Butterfly Zip-Up",
@@ -1222,6 +1258,32 @@ window.ONYX_PRODUCTOS = [
         "fotos": [
           "ci-ny-butterfly-zip-1",
           "ci-ny-butterfly-zip-2"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "ci-heavyweight-sweatpants",
+    "marca": "Controlled Insanity",
+    "nombre": "Heavyweight Sweatpants",
+    "precio": 2250,
+    "categoria": "baggy",
+    "sobrePedido": true,
+    "tallas": [
+      "XS",
+      "S",
+      "M",
+      "L",
+      "XL",
+      "2XL"
+    ],
+    "colores": [
+      {
+        "nombre": "Gunmetal Grey",
+        "tono": "#55575b",
+        "fotos": [
+          "ci-heavyweight-sweats-1",
+          "ci-heavyweight-sweats-2"
         ]
       }
     ]
@@ -1326,92 +1388,6 @@ window.ONYX_PRODUCTOS = [
         "fotos": [
           "cr-mesh-shorts-1",
           "cr-mesh-shorts-2"
-        ]
-      }
-    ]
-  },
-  {
-    "id": "gymshark-onyx-v5-compression-tee",
-    "marca": "Gymshark",
-    "nombre": "Onyx V5 Compression Tee",
-    "precio": 1250,
-    "categoria": "compresion",
-    "colores": [
-      {
-        "nombre": "Midnight",
-        "tono": "#1c1c1c",
-        "fotos": [
-          "youngla-color-mxdtyyub",
-          "youngla-color-mxdtyy2s"
-        ]
-      }
-    ]
-  },
-  {
-    "id": "gymshark-onyx-v5-red-compression-tee",
-    "marca": "Gymshark",
-    "nombre": "Onyx V5 Red Compression Tee",
-    "precio": 1250,
-    "categoria": "compresion",
-    "colores": [
-      {
-        "nombre": "Rojo",
-        "tono": "#1c1c1c",
-        "fotos": [
-          "gymshark-onyx-v5-red-compression-tee-color-mxdtwd0w",
-          "gymshark-onyx-v5-red-compression-tee-color-mxdtwcgv"
-        ]
-      }
-    ]
-  },
-  {
-    "id": "gymshark-onyx-v1-black-compression-tee",
-    "marca": "Gymshark",
-    "nombre": "Onyx V1 Black Compression Tee",
-    "precio": 1250,
-    "categoria": "compresion",
-    "colores": [
-      {
-        "nombre": "Negro",
-        "tono": "#1c1c1c",
-        "fotos": [
-          "gymshark-onyx-v1-black-compression-tee-negro-mxdtucgu",
-          "gymshark-onyx-v1-black-compression-tee-negro-mxdtud1g"
-        ]
-      }
-    ]
-  },
-  {
-    "id": "onyx-v1-red-compression-tee",
-    "marca": "YoungLA",
-    "nombre": "Onyx V1 Red Compression Tee",
-    "precio": 1250,
-    "categoria": "compresion",
-    "colores": [
-      {
-        "nombre": "Rojo",
-        "tono": "#1c1c1c",
-        "fotos": [
-          "youngla-onyx-v1-red-compression-tee-rojo-mxdtsnaw",
-          "youngla-onyx-v1-red-compression-tee-rojo-mxdtsmcx",
-          "youngla-onyx-v1-red-compression-tee-rojo-mxdtslet"
-        ]
-      }
-    ]
-  },
-  {
-    "id": "gymshark-onyx-v1-blue-compression-tee",
-    "marca": "Gymshark",
-    "nombre": "Onyx V1 Blue Compression Tee",
-    "precio": 1250,
-    "categoria": "compresion",
-    "colores": [
-      {
-        "nombre": "Azul",
-        "tono": "#1c1c1c",
-        "fotos": [
-          "gymshark-onyx-v1-blue-compression-tee-azul-mxdtrqpy",
-          "gymshark-onyx-v1-blue-compression-tee-azul-mxdtrr4x"
         ]
       }
     ]
