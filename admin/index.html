@@ -254,6 +254,14 @@ button.stat[aria-pressed="true"] { border-color: var(--rojo); }
 .btn-alta:hover { filter: brightness(1.1); }
 .ganancia { margin: -4px 0 0; padding: 8px 12px; border-radius: 9px; background: rgba(60,207,138,.18); color: #7be3b0; font-weight: 800; font-size: 14px; }
 .ganancia--mal { background: rgba(240,68,68,.2); color: #ff8a8a; }
+.cli-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; font-size: 13px; }
+.cli-pista { display: flex; flex-wrap: wrap; gap: 6px; font-size: 13.5px; }
+.cli-pista:empty { display: none; }
+.sug--cli { margin-top: -6px; flex: none; border: 1.5px solid rgba(244,244,239,.3); }
+.cli-pista { flex: none; }
+.sug__tit { margin: 0; padding: 6px 8px 2px; font-size: 11px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: var(--hueso-3); }
+.hist { display: flex; flex-direction: column; gap: 10px; }
+.hist .tarjeta { background: var(--carbon-3); }
 .botones-r { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 2px; }
 .botones-r .btn { background: var(--carbon-4); border-color: rgba(244,244,239,.34); }
 .total { display: flex; justify-content: space-between; font-weight: 800; font-size: 16px; }
@@ -325,6 +333,7 @@ button.stat[aria-pressed="true"] { border-color: var(--rojo); }
       <button class="tab" role="tab" data-vista="ocultas">No publicadas<small id="n-ocultas"></small></button>
       <button class="tab" role="tab" data-vista="encargos">Encargos<small class="tab__alerta" id="n-entregar" hidden></small></button>
       <button class="tab" role="tab" data-vista="ventas">Ventas</button>
+      <button class="tab" role="tab" data-vista="clientes">Clientes<small id="n-clientes"></small></button>
       <button class="tab" role="tab" data-vista="inventario">Inventario</button>
       <button class="tab" role="tab" data-vista="inversion">Inversión</button>
     </nav>
@@ -369,6 +378,19 @@ button.stat[aria-pressed="true"] { border-color: var(--rojo); }
       </div>
       <div class="barra" style="margin-top:0"><button class="btn btn--rojo" id="nueva-ven">+ Venta</button><span class="estado" data-estado></span></div>
       <div class="lista" id="list-ven"><div class="vacio"><b>Cargando ventas…</b></div></div>
+    </div>
+
+    <!-- Clientes: salen solos de encargos y ventas (se reconocen por su WhatsApp, o por el nombre si no tienen número) -->
+    <div id="v-clientes" hidden>
+      <div class="aviso aviso--rojo" data-sin-datos hidden></div>
+      <div class="stats">
+        <div class="stat"><small>Clientes</small><strong id="s-cli">–</strong><em>guardados</em></div>
+        <div class="stat"><small>Ya compraron</small><strong id="s-cli-com">–</strong><em id="s-cli-rep">–</em></div>
+        <div class="stat"><small>Con encargos</small><strong id="s-cli-enc">–</strong><em>activos</em></div>
+      </div>
+      <div class="barra"><input class="buscar" id="q-cli" type="search" placeholder="Buscar nombre o teléfono" autocomplete="off"></div>
+      <p class="ayuda-g5">Cada vez que registras un encargo o una venta, el cliente se guarda aquí solo. Toca «+ Encargo» o «+ Venta» en su tarjeta para registrarle otro pedido.</p>
+      <div class="lista" id="list-cli"><div class="vacio"><b>Cargando clientes…</b></div></div>
     </div>
 
     <!-- Inventario: piezas por color y talla + costo. Precios, nombres y fotos salen del catálogo. -->
@@ -649,7 +671,7 @@ function pintar() {
 function mostrarVista() {
   var cat = S.vista === "tienda" || S.vista === "g5" || S.vista === "ocultas";
   $("#v-catalogo").hidden = !cat;
-  ["encargos", "ventas", "inventario", "inversion"].forEach(function (v) { $("#v-" + v).hidden = S.vista !== v; });
+  ["encargos", "ventas", "clientes", "inventario", "inversion"].forEach(function (v) { $("#v-" + v).hidden = S.vista !== v; });
   $$(".tab").forEach(function (t) { t.setAttribute("aria-selected", String(t.dataset.vista === S.vista)); if (t.dataset.vista === S.vista && t.scrollIntoView) t.scrollIntoView({ block: "nearest", inline: "nearest" }); });
   if (cat) pintar(); else if (window.ONYXPANEL.mostrar) window.ONYXPANEL.mostrar(S.vista);
   try { localStorage.setItem("onyx-panel-vista", S.vista); } catch (e) {}
@@ -1417,8 +1439,10 @@ var vistaActual = null;
 function pintar() {
   var n = D.enc.filter(function (e) { return e.estado === "llego"; }).length;
   var b = $("#n-entregar"); b.textContent = n; b.hidden = !n;
+  $("#n-clientes").textContent = OK ? clientes().length : "";
   if (vistaActual === "encargos") pintarEnc();
   else if (vistaActual === "ventas") pintarVen();
+  else if (vistaActual === "clientes") pintarCli();
   else if (vistaActual === "inventario") pintarInv();
   else if (vistaActual === "inversion") pintarMov();
 }
@@ -1462,6 +1486,7 @@ function pintarEnc() {
       '<div class="acciones">' + (st.sig ? '<button class="btn btn--chico btn--rojo" data-act="sig">' + st.btn + "</button>" : "") +
       (wa ? '<a class="btn btn--chico" href="' + wa + '" target="_blank" rel="noopener">WhatsApp</a>' : "") +
       (e.tel ? '<button class="btn btn--chico btn--linea" data-act="tel">Copiar número</button>' : "") +
+      (claveCliente(e.cliente, e.tel) ? '<button class="btn btn--chico btn--linea" data-act="cliente">Cliente</button>' : "") +
       '<button class="btn btn--chico btn--linea" data-act="editar">Editar</button></div></article>';
   }).join("");
 }
@@ -1501,6 +1526,7 @@ function pintarVen() {
       esc([v.metodo, v.tel ? fmtTel(v.tel) : "", v.encargoId ? "de un encargo" : ""].filter(Boolean).join(" · ")) + '</p></div><span class="prod__precio"><b>' + money(v.total) + "</b></span></div>" +
       renglonesHTML(v.items) + (v.notas ? '<p class="nota">' + esc(v.notas) + "</p>" : "") +
       '<div class="acciones">' + (wa ? '<a class="btn btn--chico" href="' + wa + '" target="_blank" rel="noopener">WhatsApp</a>' : "") +
+      (claveCliente(v.cliente, v.tel) ? '<button class="btn btn--chico btn--linea" data-act="cliente">Cliente</button>' : "") +
       '<button class="btn btn--chico btn--linea" data-act="editar">Editar</button></div></article>';
   });
   $("#list-ven").innerHTML = html;
@@ -1583,6 +1609,7 @@ $("#list-enc").addEventListener("click", function (e) {
   var enc = D.enc.find(function (x) { return x.id === b.closest(".tarjeta").dataset.id; }); if (!enc) return;
   var act = b.dataset.act;
   if (act === "editar") return abrirEncargo(enc);
+  if (act === "cliente") return abrirCliente(claveDe(enc));
   if (act === "tel") return copiar(digitos(enc.tel), "Número copiado");
   if (act === "sig") {
     var sig = ESTADOS[enc.estado].sig;
@@ -1594,7 +1621,9 @@ $("#list-enc").addEventListener("click", function (e) {
 });
 $("#list-ven").addEventListener("click", function (e) {
   var b = e.target.closest("[data-act]"); if (!b || !listo()) return;
-  var v = D.ven.find(function (x) { return x.id === b.closest(".tarjeta").dataset.id; }); if (v) abrirVenta(v);
+  var v = D.ven.find(function (x) { return x.id === b.closest(".tarjeta").dataset.id; }); if (!v) return;
+  if (b.dataset.act === "cliente") return abrirCliente(claveDe(v));
+  abrirVenta(v);
 });
 $("#list-inv").addEventListener("click", function (e) {
   var b = e.target.closest("[data-act]"); if (!b || !listo()) return;
@@ -1767,11 +1796,12 @@ function leerRenglones(caja) {
 }
 
 /* ---------- encargo ---------- */
-function abrirEncargo(enc) {
-  var e = enc || { estado: "pendiente", items: [{}] };
+function abrirEncargo(enc, pre) {
+  var e = enc || Object.assign({ estado: "pendiente", items: [{}] }, pre || {});
   abrirHoja(enc ? "Editar encargo" : "Nuevo encargo",
     '<div class="dos"><div class="campo"><label for="f-cli">Cliente</label><input id="f-cli" value="' + esc(e.cliente || "") + '" placeholder="Nombre" autocomplete="off"></div>' +
     '<div class="campo"><label for="f-tel">WhatsApp</label><input id="f-tel" inputmode="tel" value="' + esc(e.tel || "") + '" placeholder="10 dígitos" autocomplete="off"></div></div>' +
+    '<div class="sug sug--cli" id="f-csug" hidden></div><div class="cli-pista" id="f-cpista"></div>' +
     '<div class="campo"><span class="lbl">Qué pidió</span><div id="f-items" style="display:flex;flex-direction:column;gap:8px"></div><button type="button" class="btn btn--chico" id="f-add" style="align-self:flex-start">+ Otra prenda</button></div>' +
     '<div class="total"><span>Total</span><b id="f-total">$0</b></div>' +
     '<div class="dos"><div class="campo"><label for="f-ant">Anticipo</label><input id="f-ant" inputmode="numeric" value="' + (e.anticipo ? esc(e.anticipo) : "") + '" placeholder="$0"></div>' +
@@ -1780,12 +1810,13 @@ function abrirEncargo(enc) {
     (enc ? '<button type="button" class="btn btn--peligro" id="f-del" style="margin-right:auto">Borrar</button>' : "") +
     '<button type="button" class="btn btn--linea" data-cerrar2>Cancelar</button><button type="button" class="btn btn--rojo" id="f-save">Guardar</button>');
   var caja = $("#f-items");
+  conectarCliente("f", enc);
   function upd() { $("#f-total").textContent = money(totalDe(leerRenglones(caja))); }
   conectarRenglones(caja, "encargo", upd);
   (e.items && e.items.length ? e.items : [{}]).forEach(function (it) { agregarRenglon(caja, it, "encargo"); });
   upd();
   $("#f-add").addEventListener("click", function () { $(".r-prod", agregarRenglon(caja, {}, "encargo")).focus(); });
-  if (!enc) setTimeout(function () { $("#f-cli").focus(); }, 50);
+  if (!enc && !(pre && (pre.cliente || pre.tel))) setTimeout(function () { $("#f-cli").focus(); }, 50);
   $("#f-save").addEventListener("click", function (ev) {
     var items = leerRenglones(caja), cliente = $("#f-cli").value.trim(), tel = $("#f-tel").value.trim();
     if (!cliente && !tel) { toast("Pon al menos el nombre o el número"); return; }
@@ -1875,20 +1906,22 @@ function abrirLista() {
 }
 
 /* ---------- venta ---------- */
-function abrirVenta(v) {
-  var e = v || { fecha: hoy(), metodo: "Efectivo", items: [{}] };
+function abrirVenta(v, pre) {
+  var e = v || Object.assign({ fecha: hoy(), metodo: "Efectivo", items: [{}] }, pre || {});
   abrirHoja(v ? "Editar venta" : "Nueva venta",
     '<div class="campo"><span class="lbl">Qué vendiste</span><div id="v-items" style="display:flex;flex-direction:column;gap:8px"></div><button type="button" class="btn btn--chico" id="v-add" style="align-self:flex-start">+ Otra prenda</button></div>' +
     '<div class="total"><span>Total</span><b id="v-total">$0</b></div>' +
     '<div class="campo"><span class="lbl">Pago</span>' + segHTML("v-met", METODOS, e.metodo || "Efectivo") + "</div>" +
-    '<div class="dos"><div class="campo"><label for="v-cli">Cliente (opcional)</label><input id="v-cli" value="' + esc(e.cliente || "") + '" autocomplete="off"></div>' +
-    '<div class="campo"><label for="v-tel">WhatsApp (opcional)</label><input id="v-tel" inputmode="tel" value="' + esc(e.tel || "") + '" autocomplete="off"></div></div>' +
+    '<div class="dos"><div class="campo"><label for="v-cli">Cliente (opcional)</label><input id="v-cli" value="' + esc(e.cliente || "") + '" placeholder="Nombre" autocomplete="off"></div>' +
+    '<div class="campo"><label for="v-tel">WhatsApp (opcional)</label><input id="v-tel" inputmode="tel" value="' + esc(e.tel || "") + '" placeholder="10 dígitos" autocomplete="off"></div></div>' +
+    '<div class="sug sug--cli" id="v-csug" hidden></div><div class="cli-pista" id="v-cpista"></div>' +
     '<div class="dos"><div class="campo"><label for="v-fecha">Fecha</label><input id="v-fecha" type="date" value="' + esc(e.fecha || hoy()) + '"></div><div></div></div>' +
     '<div class="campo"><label for="v-not">Notas</label><textarea id="v-not" rows="2">' + esc(e.notas || "") + "</textarea></div>" +
     '<p class="pista" style="margin:0">' + (v ? "Cambiar las prendas de una venta ya guardada no mueve el inventario. Si te equivocaste de prenda, bórrala y regístrala de nuevo." : "Las prendas que estén contadas en tu inventario se descuentan al guardar.") + "</p>",
     (v ? '<button type="button" class="btn btn--peligro" id="v-del" style="margin-right:auto">Borrar</button>' : "") +
     '<button type="button" class="btn btn--linea" data-cerrar2>Cancelar</button><button type="button" class="btn btn--rojo" id="v-save">Guardar venta</button>');
   var caja = $("#v-items");
+  conectarCliente("v", v);
   function upd() { $("#v-total").textContent = money(totalDe(leerRenglones(caja))); }
   conectarRenglones(caja, "venta", upd);
   (e.items && e.items.length ? e.items : [{}]).forEach(function (it) { agregarRenglon(caja, it, "venta"); });
@@ -2335,12 +2368,187 @@ function abrirInicial() {
   });
 }
 
+/* ---------- clientes ----------
+   No hay archivo aparte: cada cliente sale de sus encargos y ventas. Se reconoce por su WhatsApp
+   (últimos 10 dígitos); si no tiene número, por su nombre. Un registro sin número cuyo nombre
+   coincide con un solo cliente con número se junta con ese cliente. */
+function claveCliente(nombre, tel) {
+  var d = digitos(tel); if (d.length >= 10) return "t" + d.slice(-10);
+  var n = norm(nombre).trim().replace(/\s+/g, " "); return n ? "n" + n : "";
+}
+function cuandoReg(r, tipo) { return String(tipo === "ven" ? (r.creado || (r.fecha ? r.fecha + "T12:00:00" : "")) : (r.actualizado || r.creado || "")); }
+function clientes() {
+  var m = {}, conTel = {};
+  function add(k, r, tipo) {
+    var c = m[k] || (m[k] = { k: k, nombre: "", tel: "", enc: [], ven: [], ult: "", claves: {} });
+    var f = cuandoReg(r, tipo);
+    if (f >= c.ult) { c.ult = f; if (r.cliente) c.nombre = r.cliente; if (digitos(r.tel)) c.tel = r.tel; }
+    else { if (!c.nombre && r.cliente) c.nombre = r.cliente; if (!c.tel && digitos(r.tel)) c.tel = r.tel; }
+    c.claves[claveCliente(r.cliente, r.tel)] = 1;
+    c[tipo].push(r);
+  }
+  var todos = D.enc.map(function (r) { return [r, "enc"]; }).concat(D.ven.map(function (r) { return [r, "ven"]; }));
+  todos.forEach(function (x) {
+    var k = claveCliente(x[0].cliente, x[0].tel); if (!k || k[0] !== "t") return;
+    add(k, x[0], x[1]);
+    var n = claveCliente(x[0].cliente, ""); if (n) (conTel[n] = conTel[n] || {})[k] = 1;
+  });
+  todos.forEach(function (x) {
+    var k = claveCliente(x[0].cliente, x[0].tel); if (!k || k[0] === "t") return;
+    var ks = Object.keys(conTel[k] || {});
+    add(ks.length === 1 ? ks[0] : k, x[0], x[1]);
+  });
+  return Object.keys(m).map(function (k) {
+    var c = m[k];
+    c.comprado = c.ven.reduce(function (s, v) { return s + num(v.total); }, 0);
+    c.activos = c.enc.filter(function (e) { return ACTIVOS.indexOf(e.estado) >= 0; });
+    c.debe = c.activos.reduce(function (s, e) { return s + Math.max(0, totalDe(e.items) - num(e.anticipo)); }, 0);
+    c.nombreReal = c.nombre;
+    if (!c.nombre) c.nombre = c.tel ? fmtTel(c.tel) : "Sin nombre";
+    return c;
+  }).sort(function (a, b) { return b.ult.localeCompare(a.ult); });
+}
+// Busca el cliente por la clave de un nombre/teléfono (también si quedó junto con otro por el nombre)
+function clienteDe(k) { return k ? clientes().find(function (c) { return c.k === k || c.claves[k]; }) || null : null; }
+function claveDe(r) { var c = clienteDe(claveCliente(r.cliente, r.tel)); return c ? c.k : claveCliente(r.cliente, r.tel); }
+function resumenCli(c) {
+  var t = [];
+  t.push('<span class="aviso-r' + (c.ven.length ? " aviso-r--verde" : "") + '">' + (c.ven.length ? c.ven.length + (c.ven.length === 1 ? " compra" : " compras") + " · " + money(c.comprado) : "Aún no compra") + "</span>");
+  if (c.activos.length) t.push('<span class="aviso-r aviso-r--amarillo">' + c.activos.length + (c.activos.length === 1 ? " encargo activo" : " encargos activos") + "</span>");
+  if (c.debe) t.push('<span class="aviso-r aviso-r--rojo">Debe ' + money(c.debe) + "</span>");
+  return t.join("");
+}
+function coincide(c, q) {
+  var d = digitos(q), pal = norm(q).trim().split(/\s+/).filter(Boolean);
+  if (!pal.length) return true;
+  if (d.length >= 3 && digitos(c.tel).indexOf(d) >= 0) return true;
+  var txt = norm(c.nombreReal); return pal.every(function (w) { return txt.indexOf(w) >= 0; });
+}
+function preDe(c) { return { cliente: c.nombreReal || "", tel: c.tel || "" }; }
+
+// Campo «Cliente» de encargos y ventas: al tocarlo salen tus clientes; al elegir uno se llena su WhatsApp
+function conectarCliente(px, reg) {
+  var inN = $("#" + px + "-cli"), inT = $("#" + px + "-tel"), box = $("#" + px + "-csug"), pista = $("#" + px + "-cpista"), lista = [];
+  function estadoCli() {
+    var k = claveCliente(inN.value, inT.value), c = k && clienteDe(k);
+    if (!k) { pista.innerHTML = ""; return; }
+    // Al editar el único registro de un cliente, no cuenta como «ya guardado»
+    if (c && reg && c.enc.length + c.ven.length === 1 && (c.enc[0] === reg || c.ven[0] === reg)) c = null;
+    pista.innerHTML = c ? '<span class="aviso-r aviso-r--verde">✓ Cliente guardado</span>' + resumenCli(c)
+      : '<span class="aviso-r aviso-r--amarillo">Cliente nuevo: se guarda al guardar</span>';
+  }
+  function pintarSugCli(q) {
+    var todos = clientes();
+    lista = todos.filter(function (c) { return coincide(c, q); }).slice(0, 6);
+    var k = claveCliente(inN.value, inT.value);
+    if (!lista.length || (lista.length === 1 && k && clienteDe(k) === lista[0])) { box.hidden = true; return; }
+    box.innerHTML = '<p class="sug__tit">' + (q.trim() ? "Tus clientes" : "Elige un cliente guardado") + "</p>" + lista.map(function (c, i) {
+      return '<button type="button" class="sug__op" data-ci="' + i + '"><span class="sug__n"><b>' + esc(c.nombre) + "</b><small>" +
+        esc([c.tel ? fmtTel(c.tel) : "sin número", c.ven.length ? c.ven.length + (c.ven.length === 1 ? " compra" : " compras") : "", c.activos.length ? c.activos.length + (c.activos.length === 1 ? " encargo activo" : " encargos activos") : ""].filter(Boolean).join(" · ")) + "</small></span></button>";
+    }).join("");
+    box.hidden = false;
+  }
+  function elegir(i) {
+    var c = lista[i]; if (!c) return;
+    inN.value = c.nombreReal || ""; inT.value = c.tel || "";
+    box.hidden = true; estadoCli();
+  }
+  [inN, inT].forEach(function (el) {
+    el.addEventListener("focus", function () { pintarSugCli(el.value); });
+    el.addEventListener("input", function () {
+      // Si el número ya es de un cliente y no hay nombre, se llena solo
+      if (el === inT && !inN.value.trim()) { var c = clienteDe(claveCliente("", inT.value)); if (c && c.nombreReal) inN.value = c.nombreReal; }
+      pintarSugCli(el.value); estadoCli();
+    });
+    el.addEventListener("keydown", function (e) {
+      if (e.key === "Enter" && !box.hidden && lista.length) { e.preventDefault(); elegir(0); }
+      if (e.key === "Escape" && !box.hidden) { e.preventDefault(); e.stopPropagation(); box.hidden = true; }
+    });
+    el.addEventListener("blur", function () { setTimeout(function () { if (document.activeElement !== inN && document.activeElement !== inT) box.hidden = true; }, 150); });
+  });
+  box.addEventListener("pointerdown", function (e) { e.preventDefault(); });
+  box.addEventListener("click", function (e) { var b = e.target.closest("[data-ci]"); if (b) elegir(Number(b.dataset.ci)); });
+  estadoCli();
+  // La hoja enfoca el campo al abrirse (antes de conectar esto): muestra la lista desde el principio
+  setTimeout(function () { var a = document.activeElement; if ((a === inN || a === inT) && !reg) pintarSugCli(a.value); }, 60);
+}
+
+function pintarCli() {
+  var l = clientes();
+  $("#s-cli").textContent = OK ? l.length : "–";
+  var com = l.filter(function (c) { return c.ven.length; }).length, rep = l.filter(function (c) { return c.ven.length > 1; }).length;
+  $("#s-cli-com").textContent = OK ? com : "–";
+  $("#s-cli-rep").textContent = rep + (rep === 1 ? " repitió" : " repitieron");
+  $("#s-cli-enc").textContent = OK ? l.filter(function (c) { return c.activos.length; }).length : "–";
+  if (!OK) return;
+  var q = $("#q-cli").value;
+  var f = l.filter(function (c) { return coincide(c, q); });
+  if (!f.length) {
+    $("#list-cli").innerHTML = l.length ? vacioHTML("No encontré ese cliente", "Prueba con otra parte del nombre o del número.")
+      : vacioHTML("Aún no tienes clientes", "Se guardan solos cuando registras un encargo o una venta con nombre o WhatsApp.");
+    return;
+  }
+  $("#list-cli").innerHTML = f.map(function (c) {
+    var wa = waLink(c.tel);
+    return '<article class="tarjeta" data-k="' + esc(c.k) + '"><div class="tarjeta__cab"><div class="tarjeta__quien"><h3>' + esc(c.nombre) + "</h3><p>" +
+      esc((c.tel ? fmtTel(c.tel) : "Sin número") + " · último pedido " + hace(c.ult)) + "</p></div></div>" +
+      '<div class="cli-chips">' + resumenCli(c) + "</div>" +
+      '<div class="acciones"><button class="btn btn--chico btn--rojo" data-act="enc">+ Encargo</button><button class="btn btn--chico btn--rojo" data-act="ven">+ Venta</button>' +
+      (wa ? '<a class="btn btn--chico" href="' + wa + '" target="_blank" rel="noopener">WhatsApp</a>' : "") +
+      '<button class="btn btn--chico btn--linea" data-act="hist">Historial</button></div></article>';
+  }).join("");
+}
+$("#q-cli").addEventListener("input", pintarCli);
+$("#list-cli").addEventListener("click", function (e) {
+  var b = e.target.closest("[data-act]"); if (!b || !listo()) return;
+  var c = clienteDe(b.closest(".tarjeta").dataset.k); if (!c) return;
+  if (b.dataset.act === "enc") return abrirEncargo(null, preDe(c));
+  if (b.dataset.act === "ven") return abrirVenta(null, preDe(c));
+  if (b.dataset.act === "hist") return abrirCliente(c.k);
+});
+
+// Historial de un cliente: sus encargos y compras, del más nuevo al más viejo
+function abrirCliente(k) {
+  var c = clienteDe(k); if (!c) return toast("No encontré a ese cliente");
+  var regs = c.enc.map(function (r) { return { r: r, t: "enc", f: cuandoReg(r, "enc") }; })
+    .concat(c.ven.map(function (r) { return { r: r, t: "ven", f: cuandoReg(r, "ven") }; }))
+    .sort(function (a, b) { return b.f.localeCompare(a.f); });
+  var wa = waLink(c.tel);
+  abrirHoja(c.nombre,
+    "<p style='margin:0'>" + esc(c.tel ? fmtTel(c.tel) : "Sin número") + "</p>" +
+    '<div class="cli-chips" style="margin:0">' + resumenCli(c) + "</div>" +
+    '<div class="acciones" style="margin:0"><button type="button" class="btn btn--rojo" data-h="enc">+ Encargo</button><button type="button" class="btn btn--rojo" data-h="ven">+ Venta</button>' +
+    (wa ? '<a class="btn" href="' + wa + '" target="_blank" rel="noopener">WhatsApp</a>' : "") + "</div>" +
+    '<span class="lbl">Historial</span>' +
+    '<div class="hist">' + regs.map(function (x) {
+      var r = x.r;
+      if (x.t === "enc") {
+        var st = ESTADOS[r.estado] || ESTADOS.pendiente, tot = totalDe(r.items), resta = Math.max(0, tot - num(r.anticipo));
+        return '<article class="tarjeta"><div class="tarjeta__cab"><div class="tarjeta__quien"><h3>Encargo</h3><p>' + esc(fdate(r.creado)) + '</p></div><span class="pildora st-' + esc(r.estado) + '">' + st.t + "</span></div>" +
+          renglonesHTML(r.items) + '<div class="cuentas"><span>Total <b>' + money(tot) + "</b></span><span>Anticipo <b>" + money(r.anticipo) + '</b></span><span class="' + (resta && ACTIVOS.indexOf(r.estado) >= 0 ? "debe" : "") + '">Resta <b>' + money(resta) + "</b></span></div>" +
+          '<div class="acciones"><button type="button" class="btn btn--chico btn--linea" data-h="eenc" data-id="' + esc(r.id) + '">Editar</button></div></article>';
+      }
+      return '<article class="tarjeta"><div class="tarjeta__cab"><div class="tarjeta__quien"><h3>Compra</h3><p>' + esc([fdate(r.fecha), r.metodo, r.encargoId ? "de un encargo" : ""].filter(Boolean).join(" · ")) + '</p></div><span class="prod__precio"><b>' + money(r.total) + "</b></span></div>" +
+        renglonesHTML(r.items) + '<div class="acciones"><button type="button" class="btn btn--chico btn--linea" data-h="even" data-id="' + esc(r.id) + '">Editar</button></div></article>';
+    }).join("") + "</div>",
+    '<button type="button" class="btn btn--linea" data-cerrar2>Cerrar</button>');
+  $("#h2-c").onclick = function (e) {
+    var b = e.target.closest("[data-h]"); if (!b) return;
+    $("#h2-c").onclick = null;
+    var h = b.dataset.h;
+    if (h === "enc") return abrirEncargo(null, preDe(c));
+    if (h === "ven") return abrirVenta(null, preDe(c));
+    if (h === "eenc") { var en = D.enc.find(function (x) { return x.id === b.dataset.id; }); if (en) abrirEncargo(en); return; }
+    if (h === "even") { var ve = D.ven.find(function (x) { return x.id === b.dataset.id; }); if (ve) abrirVenta(ve); }
+  };
+}
+
 /* ---------- conexión con el panel ---------- */
 P.mostrar = function (v) { vistaActual = v; pintar(); if (OK && Date.now() - cargadoEn > 60000 && !enCola && !pendientesInv()) cargarDatos(); };
 P.alCargar = function () { cargarDatos(); };
 if (P.S.productos && P.S.productos.length) cargarDatos();
 // Cuando vuelves a Tienda o G5, la vista de datos se queda quieta
-$$(".tab").forEach(function (t) { t.addEventListener("click", function () { if (t.dataset.vista === "tienda" || t.dataset.vista === "g5") vistaActual = null; }); });
+$$(".tab").forEach(function (t) { t.addEventListener("click", function () { if (t.dataset.vista === "tienda" || t.dataset.vista === "g5" || t.dataset.vista === "ocultas") vistaActual = null; }); });
 })();
 </script>
 </body>
