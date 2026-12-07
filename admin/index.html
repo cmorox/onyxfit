@@ -242,6 +242,8 @@ button.stat[aria-pressed="true"] { border-color: var(--rojo); }
 .aviso-r--verde { background: rgba(60,207,138,.18); color: #7be3b0; }
 .btn-alta { display: inline-flex; align-items: center; justify-content: center; background: var(--rojo); color: #fff; border: 0; border-radius: 9px; padding: 9px 14px; font-weight: 800; font-size: 14px; }
 .btn-alta:hover { filter: brightness(1.1); }
+.ganancia { margin: -4px 0 0; padding: 8px 12px; border-radius: 9px; background: rgba(60,207,138,.18); color: #7be3b0; font-weight: 800; font-size: 14px; }
+.ganancia--mal { background: rgba(240,68,68,.2); color: #ff8a8a; }
 .botones-r { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 2px; }
 .botones-r .btn { background: var(--carbon-4); border-color: rgba(244,244,239,.34); }
 .total { display: flex; justify-content: space-between; font-weight: 800; font-size: 16px; }
@@ -655,7 +657,7 @@ var dlgEd = $("#editor"), ed = $("#ed");
 // alta (opcional): prenda nueva que se da de alta desde una compra. { p: datos ya llenos, alListo: fn(prenda) }
 function abrirEditor(i, alta) {
   var marcas = S.productos.map(function (p) { return p.marca; });
-  S.ed = { i: i, alta: alta || null, p: i >= 0 ? copia(S.productos[i]) : Object.assign({
+  S.ed = { i: i, alta: alta || null, costo: alta && alta.costo ? alta.costo : null, p: i >= 0 ? copia(S.productos[i]) : Object.assign({
     id: "", marca: marcas[0] || "YoungLA", nombre: "", precio: null, categoria: "compresion", g5: S.vista === "g5",
     colores: [{ nombre: "", tono: "#1c1c1c", fotos: [] }] }, alta ? copia(alta.p) : {}) };
   $("#ed-titulo").textContent = alta ? "Dar de alta prenda" : i >= 0 ? "Editar prenda" : "Nueva prenda";
@@ -671,6 +673,22 @@ function chipsTallas(lista, activas, atributo, extra) {
     return '<button type="button" ' + atributo + '="' + esc(t) + '"' + (extra || "") + ' aria-pressed="' + (activas.indexOf(t) >= 0) + '">' + esc(t) + "</button>";
   }).join("") + "</div>";
 }
+// Piezas del editor (en el alta desde una compra van en otro orden: nombre y precios primero)
+function seccionHTML(p) { return '<div class="campo"><span class="lbl">Sección</span><div class="seg"><button type="button" data-seccion="tienda" aria-pressed="' + !p.g5 + '">Tienda</button><button type="button" data-seccion="g5" aria-pressed="' + !!p.g5 + '">G5</button></div></div>'; }
+function marcaCatHTML(p, marcas) {
+  return '<div class="dos"><div class="campo"><label for="e-marca">Marca</label><input id="e-marca" data-campo="marca" list="dl-marcas" value="' + esc(p.marca) + '"><datalist id="dl-marcas">' + marcas.map(function (m) { return '<option value="' + esc(m) + '">'; }).join("") + "</datalist></div>" +
+    '<div class="campo"><label for="e-cat">Categoría</label><select id="e-cat" data-campo="categoria">' + CATEGORIAS.map(function (c) { return '<option value="' + c[0] + '"' + (c[0] === p.categoria ? " selected" : "") + ">" + c[1] + "</option>"; }).join("") + "</select></div></div>";
+}
+function nombreHTML(p) { return '<div class="campo"><label for="e-nombre">Nombre</label><input id="e-nombre" data-campo="nombre" value="' + esc(p.nombre) + '" placeholder="Ej. Batman Compression"></div>'; }
+function precioHTML(p, t) { return '<div class="campo"><label for="e-precio">' + t + '</label><input id="e-precio" data-campo="precio" data-num inputmode="numeric" value="' + (p.precio != null ? esc(p.precio) : "") + '" placeholder="Vacío = Consultar"></div>'; }
+function antesHTML(p, solo) { return (solo ? '<div class="dos">' : "") + '<div class="campo"><label for="e-antes">Precio antes</label><input id="e-antes" data-campo="precioAntes" data-num inputmode="numeric" value="' + (p.precioAntes != null ? esc(p.precioAntes) : "") + '" placeholder="Opcional"><small>Sale tachado junto al precio.</small></div>' + (solo ? "<span></span></div>" : ""); }
+// El costo NO va en la prenda (productos.js es público): se guarda aparte en S.ed.costo y pasa a la compra
+function precioCostoHTML(p) {
+  var c = S.ed.costo, g = p.precio && c ? Math.round((p.precio - c) / p.precio * 100) : null;
+  return '<div class="dos">' + precioHTML(p, "Precio de venta") +
+    '<div class="campo"><label for="e-costo">Te costó (c/u)</label><input id="e-costo" inputmode="numeric" value="' + (c ? esc(c) : "") + '" placeholder="$ lo que pagaste"><small>Privado: no sale en la página.</small></div></div>' +
+    '<p class="ganancia" id="e-gan"' + (g == null ? " hidden" : "") + ">" + (g == null ? "" : "Ganas " + dinero(p.precio - c) + " por pieza (" + g + "%)") + "</p>";
+}
 function pintarEditor(arriba) {
   var p = S.ed.p, sc = ed.scrollTop;
   var marcas = []; S.productos.forEach(function (x) { if (marcas.indexOf(x.marca) < 0) marcas.push(x.marca); });
@@ -678,12 +696,8 @@ function pintarEditor(arriba) {
     (S.ed.alta ? '<div class="campo"><span class="lbl">¿Se ve en la página?</span><div class="seg"><button type="button" data-pagina="si" aria-pressed="' + !p.oculto + '">Sí, publicarla</button><button type="button" data-pagina="no" aria-pressed="' + !!p.oculto + '">No, solo registrarla</button></div>' +
       "<small>" + (p.oculto ? "Queda guardada en el catálogo pero oculta: no sale en la página. Puede ir sin fotos; cuando quieras mostrarla, ábrela en Tienda o G5, agrégale fotos y quita «Ocultar»."
         : "Sale en la página cuando toques «Publicar». Necesita al menos una foto por color.") + "</small></div>" : "") +
-    '<div class="campo"><span class="lbl">Sección</span><div class="seg"><button type="button" data-seccion="tienda" aria-pressed="' + !p.g5 + '">Tienda</button><button type="button" data-seccion="g5" aria-pressed="' + !!p.g5 + '">G5</button></div></div>' +
-    '<div class="dos"><div class="campo"><label for="e-marca">Marca</label><input id="e-marca" data-campo="marca" list="dl-marcas" value="' + esc(p.marca) + '"><datalist id="dl-marcas">' + marcas.map(function (m) { return '<option value="' + esc(m) + '">'; }).join("") + "</datalist></div>" +
-    '<div class="campo"><label for="e-cat">Categoría</label><select id="e-cat" data-campo="categoria">' + CATEGORIAS.map(function (c) { return '<option value="' + c[0] + '"' + (c[0] === p.categoria ? " selected" : "") + ">" + c[1] + "</option>"; }).join("") + "</select></div></div>" +
-    '<div class="campo"><label for="e-nombre">Nombre</label><input id="e-nombre" data-campo="nombre" value="' + esc(p.nombre) + '" placeholder="Ej. Batman Compression"></div>' +
-    '<div class="dos"><div class="campo"><label for="e-precio">Precio</label><input id="e-precio" data-campo="precio" data-num inputmode="numeric" value="' + (p.precio != null ? esc(p.precio) : "") + '" placeholder="Vacío = Consultar"></div>' +
-    '<div class="campo"><label for="e-antes">Precio antes</label><input id="e-antes" data-campo="precioAntes" data-num inputmode="numeric" value="' + (p.precioAntes != null ? esc(p.precioAntes) : "") + '" placeholder="Opcional"><small>Sale tachado junto al precio.</small></div></div>' +
+    (S.ed.alta ? nombreHTML(p) + precioCostoHTML(p) + seccionHTML(p) + marcaCatHTML(p, marcas) + (p.g5 || p.precioAntes != null ? antesHTML(p, true) : "")
+      : seccionHTML(p) + marcaCatHTML(p, marcas) + nombreHTML(p) + '<div class="dos">' + precioHTML(p, "Precio") + antesHTML(p) + "</div>") +
     '<div class="interruptores">' +
       inter("agotado", "Agotado", "Se ve con la etiqueta «Agotado».") +
       (S.ed.alta ? "" : inter("oculto", "Ocultar", "No sale en la página, pero se queda guardada.")) +
@@ -719,6 +733,14 @@ ed.addEventListener("input", function (e) {
   var p = S.ed.p, el = e.target;
   if (el.dataset.campo) p[el.dataset.campo] = el.hasAttribute("data-num") ? numero(el.value) : el.value;
   if (el.dataset.ccampo) p.colores[Number(el.closest(".color").dataset.ci)][el.dataset.ccampo] = el.value;
+  if (el.id === "e-costo") S.ed.costo = numero(el.value);
+  // Ganancia al momento (solo en el alta)
+  var gan = $("#e-gan");
+  if (gan && (el.id === "e-costo" || el.id === "e-precio")) {
+    var c = S.ed.costo, g = p.precio && c ? Math.round((p.precio - c) / p.precio * 100) : null;
+    gan.hidden = g == null; gan.className = "ganancia" + (g != null && g < 0 ? " ganancia--mal" : "");
+    gan.textContent = g == null ? "" : (g < 0 ? "Pierdes " + dinero(c - p.precio) : "Ganas " + dinero(p.precio - c)) + " por pieza (" + g + "%)";
+  }
 });
 ed.addEventListener("change", function (e) {
   var el = e.target, p = S.ed.p;
@@ -797,7 +819,7 @@ $("#ed-listo").addEventListener("click", function () {
   if (!alta && S.vista !== (p.g5 ? "g5" : "tienda")) { S.vista = p.g5 ? "g5" : "tienda"; }
   dlgEd.close();
   huboCambio();
-  if (alta) { if (alta.alListo) alta.alListo(p); return; }
+  if (alta) { if (alta.alListo) alta.alListo(p, S.ed.costo); return; }
   toast("Guardada. Toca «Publicar» para subirla a la página.");
 });
 $("#ed-duplicar").addEventListener("click", function () {
@@ -1033,7 +1055,7 @@ window.ONYXPANEL = {
   ORDEN_TALLAS: ORDEN_TALLAS, huboCambio: function () { huboCambio(); },
   CATEGORIAS: CATEGORIAS,
   // Alta de prenda desde una compra: abre el editor con los datos llenos
-  nuevaPrenda: function (datos, alListo) { abrirEditor(-1, { p: datos, alListo: alListo }); },
+  nuevaPrenda: function (datos, alListo, costo) { abrirEditor(-1, { p: datos, alListo: alListo, costo: costo }); },
   sinPublicar: function (id) { return !JSON.parse(S.original).some(function (p) { return p.id === id; }); },
   cambiosCatalogo: function () { return cambios().length; },
   publicar: function () { $("#publicar").click(); },
@@ -2074,9 +2096,10 @@ function abrirCompra(c) {
     var colores = [];
     filas.forEach(function (r) { var c = $(".r-color", r).value.trim(); if (c && !colores.some(function (x) { return norm(x) === norm(c); })) colores.push(c); });
     P.nuevaPrenda({ marca: marcaDe($("#m-prov").value, escrito), nombre: quitarMarca(escrito), categoria: categoriaDe(escrito), oculto: true,
-      colores: (colores.length ? colores : [""]).map(function (c) { return { nombre: c, tono: "#1c1c1c", fotos: [] }; }) }, function (p) {
+      colores: (colores.length ? colores : [""]).map(function (c) { return { nombre: c, tono: "#1c1c1c", fotos: [] }; }) }, function (p, costo) {
       altas.push(p.id);
       filas.forEach(function (r) {
+        if (costo) $(".r-precio", r).value = costo; // lo que te costó pasa a «Costo c/u» de la compra
         $(".r-prod", r).value = nombreDe(p);
         var c = (p.colores || []).find(function (x) { return norm(x.nombre) === norm($(".r-color", r).value); });
         if (c) $(".r-color", r).value = c.nombre; else if (p.colores.length === 1) $(".r-color", r).value = p.colores[0].nombre;
@@ -2085,7 +2108,7 @@ function abrirCompra(c) {
       });
       upd();
       toast("«" + p.nombre + "» dada de alta" + (p.oculto ? " (oculta)" : ""));
-    });
+    }, num($(".r-precio", row).value) || null);
   }
   (e.items && e.items.length ? e.items : [{}]).forEach(function (it) { agregarRenglon(caja, it, "compra"); });
   $("#m-ropa").addEventListener("input", upd); $("#m-env").addEventListener("input", upd);
