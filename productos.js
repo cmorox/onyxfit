@@ -5,7 +5,7 @@
 
   - precio: número sin signo ni comas (1200). null = «Consultar».
   - precioAntes: opcional; precio anterior que sale tachado.
-  - categoria: "compresion", "hoodies", "baggy", "shorts" o "playeras".
+  - categoria: "compresion", "hoodies", "baggy", "shorts", "playeras" o "tanks".
   - g5: true = va en la sección G5 en lugar de la tienda.
   - colores: cada color con nombre, tono (bolita) y fotos (nombres en img/productos/; sin extensión = .webp).
   - original: true SOLO si la prenda está confirmada como original.
@@ -58,7 +58,7 @@ window.ONYX_PRODUCTOS = [
     "marca": "YoungLA",
     "nombre": "Wife Lovers 3 Pack",
     "precio": 1100,
-    "categoria": "playeras",
+    "categoria": "tanks",
     "original": true,
     "colores": [
       {

@@ -14,7 +14,7 @@
 /* Panel del catálogo: una columna, lista de prendas por sección (Tienda / G5), editor a pantalla completa, barra fija para publicar */
 :root {
   --carbon: #111315; --carbon-2: #181b1e; --carbon-3: #22262a; --carbon-4: #2c3136;
-  --linea: rgba(244,244,239,.12); --hueso: #f4f4ef; --hueso-2: rgba(244,244,239,.7); --hueso-3: rgba(244,244,239,.45);
+  --linea: rgba(244,244,239,.22); --hueso: #f4f4ef; --hueso-2: rgba(244,244,239,.86); --hueso-3: rgba(244,244,239,.66);
   --rojo: #f04444; --rojo-suave: rgba(240,68,68,.15); --verde: #3ccf8a; --amarillo: #f2b33d;
   --display: "Archivo", "Arial Black", system-ui, sans-serif;
   --texto: "Archivo", system-ui, -apple-system, "Segoe UI", sans-serif;
@@ -228,7 +228,22 @@ button.stat[aria-pressed="true"] { border-color: var(--rojo); }
 .pista { font-size: 12px; color: var(--hueso-3); }
 .pista b { color: var(--verde); }
 .renglon .r-pista:empty { display: none; }
-.mini--rojo { color: var(--rojo); font-weight: 600; font-size: 12px; }
+/* Compras: renglones bien separados y avisos que se distinguen de un vistazo */
+.renglon--compra { background: var(--carbon-2); border: 1.5px solid rgba(244,244,239,.28); padding: 12px; }
+.renglon--compra input, .renglon--compra select { border-color: rgba(244,244,239,.34); background: #0b0c0e; color: var(--hueso); font-size: 15px; }
+.renglon--compra input::placeholder { color: rgba(244,244,239,.55); }
+.renglon--compra input:focus, .renglon--compra select:focus { border-color: var(--rojo); outline: none; }
+.renglon--compra .r-campo > span { font-size: 11px; color: var(--hueso-2); }
+.renglon--compra .r-prod { font-weight: 700; }
+.renglon--compra .r-pista { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 13.5px; }
+.aviso-r { display: inline-block; padding: 4px 9px; border-radius: 7px; font-weight: 700; background: var(--carbon-4); color: var(--hueso); }
+.aviso-r--rojo { background: rgba(240,68,68,.2); color: #ff8a8a; }
+.aviso-r--amarillo { background: rgba(242,179,61,.2); color: #ffd27a; }
+.aviso-r--verde { background: rgba(60,207,138,.18); color: #7be3b0; }
+.btn-alta { display: inline-flex; align-items: center; justify-content: center; background: var(--rojo); color: #fff; border: 0; border-radius: 9px; padding: 9px 14px; font-weight: 800; font-size: 14px; }
+.btn-alta:hover { filter: brightness(1.1); }
+.botones-r { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 2px; }
+.botones-r .btn { background: var(--carbon-4); border-color: rgba(244,244,239,.34); }
 .total { display: flex; justify-content: space-between; font-weight: 800; font-size: 16px; }
 .check { display: flex; gap: 8px; align-items: center; font-size: 14px; }
 .check input { accent-color: var(--rojo); width: 18px; height: 18px; }
@@ -431,7 +446,7 @@ var PRUEBA = /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname) || loc
 var K_LLAVE = "onyx-panel-llave", K_BORRADOR = "onyx-panel-borrador";
 var TALLAS_STD = ["S", "M", "L", "XL"];
 var ORDEN_TALLAS = ["XS", "S", "M", "L", "XL", "XXL", "2XL", "3XL"];
-var CATEGORIAS = [["compresion", "Compresión"], ["hoodies", "Hoodies y zip-ups"], ["baggy", "Baggy y sweats"], ["shorts", "Shorts"], ["playeras", "Playeras"]];
+var CATEGORIAS = [["compresion", "Compresión"], ["hoodies", "Hoodies y zip-ups"], ["baggy", "Baggy y sweats"], ["shorts", "Shorts"], ["playeras", "Playeras"], ["tanks", "Tanks"]];
 
 function $(s, el) { return (el || document).querySelector(s); }
 function $$(s, el) { return Array.prototype.slice.call((el || document).querySelectorAll(s)); }
@@ -501,7 +516,7 @@ var CABECERA = "/*\n" +
 "  Se edita desde el panel (onyxfitmx.com/admin) o a mano. Si lo editas a mano, respeta el formato.\n\n" +
 "  - precio: número sin signo ni comas (1200). null = «Consultar».\n" +
 "  - precioAntes: opcional; precio anterior que sale tachado.\n" +
-"  - categoria: \"compresion\", \"hoodies\", \"baggy\", \"shorts\" o \"playeras\".\n" +
+"  - categoria: \"compresion\", \"hoodies\", \"baggy\", \"shorts\", \"playeras\" o \"tanks\".\n" +
 "  - g5: true = va en la sección G5 en lugar de la tienda.\n" +
 "  - colores: cada color con nombre, tono (bolita) y fotos (nombres en img/productos/; sin extensión = .webp).\n" +
 "  - original: true SOLO si la prenda está confirmada como original.\n" +
@@ -1604,12 +1619,18 @@ function hidratar(row, it, modo) {
   $(".r-talla", row).innerHTML = ops.map(function (t) { return '<option value="' + esc(t) + '"' + (t === cur ? " selected" : "") + ">" + (t ? esc(t) : "Talla") + "</option>"; }).join("");
   if (modo === "compra") {
     var hc = $(".r-pista", row), escrito = $(".r-prod", row).value.trim();
-    if (!p) { hc.innerHTML = escrito ? 'No está en Tienda ni en G5. <button type="button" class="mini mini--rojo" data-alta>Dar de alta esta prenda</button>' : ""; return; }
+    // El botón de alta sale siempre que el renglón no sea una prenda del catálogo (aunque esté vacío)
+    if (!p) {
+      hc.innerHTML = '<span class="aviso-r' + (escrito ? " aviso-r--rojo" : "") + '">' + (escrito ? "«" + esc(escrito) + "» no está en Tienda ni en G5" : "¿Es una prenda que no está en Tienda ni en G5?") + "</span>" +
+        '<button type="button" class="btn-alta" data-alta>+ Dar de alta como prenda nueva</button>';
+      return;
+    }
     var t = [];
-    if (P.sinPublicar(p.id)) t.push("Prenda nueva: se guarda al tocar «Publicar»");
-    if (p.oculto) t.push("No sale en la página");
-    if (color && !cn) t.push("El color «" + esc(color) + "» no está en esta prenda: no se sumará al inventario");
-    hc.innerHTML = t.join(" · ");
+    if (P.sinPublicar(p.id)) t.push('<span class="aviso-r aviso-r--amarillo">Nueva: se guarda al tocar «Publicar»</span>');
+    if (p.oculto) t.push('<span class="aviso-r">Oculta: no sale en la página</span>');
+    if (color && !cn) t.push('<span class="aviso-r aviso-r--rojo">El color «' + esc(color) + "» no está en esta prenda: no se sumará al inventario</span>");
+    if (!t.length) t.push('<span class="aviso-r aviso-r--verde">✓ En el catálogo</span>');
+    hc.innerHTML = t.join("");
   }
   if (modo === "venta") {
     var h = $(".r-pista", row);
@@ -2017,7 +2038,7 @@ function abrirCompra(c) {
     '<div class="dos"><div class="campo"><label for="m-fecha">Fecha</label><input id="m-fecha" type="date" value="' + esc(e.fecha || hoy()) + '"></div>' +
     '<div class="campo"><label for="m-prov">Proveedor</label><input id="m-prov" list="dl-prov" value="' + esc(e.proveedor || "") + '" placeholder="Ej. YoungLA" autocomplete="off"><datalist id="dl-prov">' + provs.map(function (p) { return '<option value="' + esc(p) + '">'; }).join("") + "</datalist></div></div>" +
     '<div class="campo"><span class="lbl">Qué compraste</span><small>Por renglón: prenda, color, talla, cuántas piezas y lo que pagaste por cada una (opcional).</small>' +
-      '<div id="m-items" style="display:flex;flex-direction:column;gap:8px"></div><button type="button" class="btn btn--chico" id="m-add" style="align-self:flex-start">+ Otra prenda</button></div>' +
+      '<div id="m-items" style="display:flex;flex-direction:column;gap:10px"></div><div class="botones-r"><button type="button" class="btn" id="m-add">+ Otra prenda del catálogo</button><button type="button" class="btn-alta" id="m-alta">+ Prenda nueva (dar de alta)</button></div></div>' +
     '<div class="dos"><div class="campo"><label for="m-ropa">Pagaste por la ropa</label><input id="m-ropa" inputmode="numeric" value="' + (c && e.ropa && !(todasPrecio && e.ropa === totalPrecios(e.items)) ? esc(e.ropa) : "") + '" placeholder="$0"><small id="m-ropaq">Con descuento e impuestos</small></div>' +
     '<div class="campo"><label for="m-env">Envío y extras</label><input id="m-env" inputmode="numeric" value="' + (e.envio ? esc(e.envio) : "") + '" placeholder="$0"><small>Paquetería, aduana, comisiones</small></div></div>' +
     '<div class="total"><span>Total de la compra</span><b id="m-total">$0</b></div>' +
@@ -2044,8 +2065,12 @@ function abrirCompra(c) {
   var altas = [];
   caja.addEventListener("click", function (ev) {
     if (!ev.target.closest("[data-alta]")) return;
-    var row = ev.target.closest(".renglon"), escrito = $(".r-prod", row).value.trim(), clave_ = norm(escrito);
-    var filas = $$(".renglon", caja).filter(function (r) { return norm($(".r-prod", r).value).trim() === clave_ && !porNombre($(".r-prod", r).value); });
+    darDeAlta(ev.target.closest(".renglon"));
+  });
+  function darDeAlta(row) {
+    var escrito = $(".r-prod", row).value.trim(), clave_ = norm(escrito);
+    // Si escribiste el nombre, junta todos los renglones con ese mismo nombre (uno por color)
+    var filas = !escrito ? [row] : $$(".renglon", caja).filter(function (r) { return norm($(".r-prod", r).value).trim() === clave_ && !porNombre($(".r-prod", r).value); });
     var colores = [];
     filas.forEach(function (r) { var c = $(".r-color", r).value.trim(); if (c && !colores.some(function (x) { return norm(x) === norm(c); })) colores.push(c); });
     P.nuevaPrenda({ marca: marcaDe($("#m-prov").value, escrito), nombre: quitarMarca(escrito), categoria: categoriaDe(escrito), oculto: true,
@@ -2061,11 +2086,16 @@ function abrirCompra(c) {
       upd();
       toast("«" + p.nombre + "» dada de alta" + (p.oculto ? " (oculta)" : ""));
     });
-  });
+  }
   (e.items && e.items.length ? e.items : [{}]).forEach(function (it) { agregarRenglon(caja, it, "compra"); });
   $("#m-ropa").addEventListener("input", upd); $("#m-env").addEventListener("input", upd);
   upd();
   $("#m-add").addEventListener("click", function () { $(".r-prod", agregarRenglon(caja, {}, "compra")).focus(); });
+  // Prenda nueva directo: usa el renglón vacío si hay uno, si no agrega otro, y abre el alta
+  $("#m-alta").addEventListener("click", function () {
+    var vacio = $$(".renglon", caja).find(function (r) { return !$(".r-prod", r).value.trim(); });
+    darDeAlta(vacio || agregarRenglon(caja, {}, "compra"));
+  });
   if (!c) setTimeout(function () { $("#m-prov").focus(); }, 50);
   $("#m-save").addEventListener("click", function (ev) {
     var r = calc(), env = num($("#m-env").value);
@@ -2125,6 +2155,7 @@ function categoriaDe(nombre) {
   var t = norm(nombre);
   if (/compres/.test(t)) return "compresion";
   if (/hoodie|zip|sudadera|jacket|chamarra/.test(t)) return "hoodies";
+  if (/tank|sleeveless|sin manga|stringer/.test(t)) return "tanks";
   if (/short/.test(t)) return "shorts";
   if (/sweat|jogger|pant|jean|baggy|cargo|pants/.test(t)) return "baggy";
   if (/tee|tank|playera|camis|shirt|cut-?off|oversize/.test(t)) return "playeras";
