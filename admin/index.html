@@ -149,6 +149,7 @@ dialog:not(.completo) .hoja { max-height: 90dvh; }
 .recorte p { margin: 0; font-size: 13px; color: var(--hueso-3); text-align: center; }
 .progreso { font-size: 13px; color: var(--hueso-3); }
 .toast { position: fixed; z-index: 30; left: 50%; bottom: calc(90px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); background: var(--hueso); color: var(--carbon); padding: 10px 16px; border-radius: 10px; font-weight: 700; font-size: 14px; max-width: calc(100% - 32px); }
+.toast[popover] { right: auto; top: auto; margin: 0; border: 0; overflow: visible; }
 @media (max-width: 420px) { .interruptores { grid-template-columns: 1fr; } .fila { grid-template-columns: 56px minmax(0, 1fr) auto; } .fila__foto { width: 56px; height: 64px; } }
 
 /* ---- Encargos, ventas e inventario ---- */
@@ -226,6 +227,8 @@ button.stat[aria-pressed="true"] { border-color: var(--rojo); }
 .renglon__x { flex: none; background: none; border: 0; color: var(--hueso-3); font-size: 22px; padding: 0 6px; }
 .pista { font-size: 12px; color: var(--hueso-3); }
 .pista b { color: var(--verde); }
+.renglon .r-pista:empty { display: none; }
+.mini--rojo { color: var(--rojo); font-weight: 600; font-size: 12px; }
 .total { display: flex; justify-content: space-between; font-weight: 800; font-size: 16px; }
 .check { display: flex; gap: 8px; align-items: center; font-size: 14px; }
 .check input { accent-color: var(--rojo); width: 18px; height: 18px; }
@@ -416,7 +419,7 @@ button.stat[aria-pressed="true"] { border-color: var(--rojo); }
   <div class="hoja__pie" id="h2-p"></div>
 </form></dialog>
 
-<div class="toast" id="toast" hidden></div>
+<div class="toast" id="toast" popover="manual" hidden></div>
 
 <script>
 (function () {
@@ -447,7 +450,12 @@ var S = {
 
 /* ---------- avisos ---------- */
 var toastT;
-function toast(t) { var el = $("#toast"); el.textContent = t; el.hidden = false; clearTimeout(toastT); toastT = setTimeout(function () { el.hidden = true; }, 2800); }
+function toast(t) {
+  var el = $("#toast"); el.textContent = t; el.hidden = false;
+  // Como «popover» queda encima de las ventanas abiertas (si no, se escondía detrás)
+  if (el.showPopover) { try { if (el.matches(":popover-open")) el.hidePopover(); el.showPopover(); } catch (e) {} }
+  clearTimeout(toastT); toastT = setTimeout(function () { el.hidden = true; if (el.hidePopover) { try { el.hidePopover(); } catch (e) {} } }, 2800);
+}
 function mensaje(titulo, html, botones) {
   $("#msg-t").textContent = titulo; $("#msg-c").innerHTML = html;
   $("#msg-p").innerHTML = "";
@@ -629,12 +637,13 @@ $("#nueva").addEventListener("click", function () { abrirEditor(-1); });
 
 /* ---------- editor ---------- */
 var dlgEd = $("#editor"), ed = $("#ed");
-function abrirEditor(i) {
+// alta (opcional): prenda nueva que se da de alta desde una compra. { p: datos ya llenos, alListo: fn(prenda) }
+function abrirEditor(i, alta) {
   var marcas = S.productos.map(function (p) { return p.marca; });
-  S.ed = { i: i, p: i >= 0 ? copia(S.productos[i]) : {
+  S.ed = { i: i, alta: alta || null, p: i >= 0 ? copia(S.productos[i]) : Object.assign({
     id: "", marca: marcas[0] || "YoungLA", nombre: "", precio: null, categoria: "compresion", g5: S.vista === "g5",
-    colores: [{ nombre: "", tono: "#1c1c1c", fotos: [] }] } };
-  $("#ed-titulo").textContent = i >= 0 ? "Editar prenda" : "Nueva prenda";
+    colores: [{ nombre: "", tono: "#1c1c1c", fotos: [] }] }, alta ? copia(alta.p) : {}) };
+  $("#ed-titulo").textContent = alta ? "Dar de alta prenda" : i >= 0 ? "Editar prenda" : "Nueva prenda";
   $("#ed-borrar").hidden = i < 0; $("#ed-duplicar").hidden = i < 0;
   pintarEditor(true);
   dlgEd.showModal();
@@ -651,6 +660,9 @@ function pintarEditor(arriba) {
   var p = S.ed.p, sc = ed.scrollTop;
   var marcas = []; S.productos.forEach(function (x) { if (marcas.indexOf(x.marca) < 0) marcas.push(x.marca); });
   ed.innerHTML =
+    (S.ed.alta ? '<div class="campo"><span class="lbl">¿Se ve en la página?</span><div class="seg"><button type="button" data-pagina="si" aria-pressed="' + !p.oculto + '">Sí, publicarla</button><button type="button" data-pagina="no" aria-pressed="' + !!p.oculto + '">No, solo registrarla</button></div>' +
+      "<small>" + (p.oculto ? "Queda guardada en el catálogo pero oculta: no sale en la página. Puede ir sin fotos; cuando quieras mostrarla, ábrela en Tienda o G5, agrégale fotos y quita «Ocultar»."
+        : "Sale en la página cuando toques «Publicar». Necesita al menos una foto por color.") + "</small></div>" : "") +
     '<div class="campo"><span class="lbl">Sección</span><div class="seg"><button type="button" data-seccion="tienda" aria-pressed="' + !p.g5 + '">Tienda</button><button type="button" data-seccion="g5" aria-pressed="' + !!p.g5 + '">G5</button></div></div>' +
     '<div class="dos"><div class="campo"><label for="e-marca">Marca</label><input id="e-marca" data-campo="marca" list="dl-marcas" value="' + esc(p.marca) + '"><datalist id="dl-marcas">' + marcas.map(function (m) { return '<option value="' + esc(m) + '">'; }).join("") + "</datalist></div>" +
     '<div class="campo"><label for="e-cat">Categoría</label><select id="e-cat" data-campo="categoria">' + CATEGORIAS.map(function (c) { return '<option value="' + c[0] + '"' + (c[0] === p.categoria ? " selected" : "") + ">" + c[1] + "</option>"; }).join("") + "</select></div></div>" +
@@ -659,7 +671,7 @@ function pintarEditor(arriba) {
     '<div class="campo"><label for="e-antes">Precio antes</label><input id="e-antes" data-campo="precioAntes" data-num inputmode="numeric" value="' + (p.precioAntes != null ? esc(p.precioAntes) : "") + '" placeholder="Opcional"><small>Sale tachado junto al precio.</small></div></div>' +
     '<div class="interruptores">' +
       inter("agotado", "Agotado", "Se ve con la etiqueta «Agotado».") +
-      inter("oculto", "Ocultar", "No sale en la página, pero se queda guardada.") +
+      (S.ed.alta ? "" : inter("oculto", "Ocultar", "No sale en la página, pero se queda guardada.")) +
       inter("sobrePedido", "Sobre pedido", "Las tallas que no tengas se piden (2 a 3 semanas). Abajo, en cada color, marca las que sí tienes.") +
       inter("original", "Original", "Dice «Prenda original» en la ficha.") +
     "</div>" +
@@ -707,6 +719,7 @@ ed.addEventListener("click", function (e) {
   var b = e.target.closest("button"); if (!b) return;
   var p = S.ed.p, caja = b.closest(".color"), ci = caja ? Number(caja.dataset.ci) : -1, c = ci >= 0 ? p.colores[ci] : null;
   if (b.dataset.seccion) { p.g5 = b.dataset.seccion === "g5"; return pintarEditor(); }
+  if (b.dataset.pagina) { p.oculto = b.dataset.pagina === "no"; return pintarEditor(); }
   if (b.dataset.talla) { var ts = alternar(tallasDe(p).slice(), b.dataset.talla); if (!ts.length) return toast("Deja al menos una talla"); p.tallas = ts.join() === TALLAS_STD.join() ? undefined : ts;
     if (p.enExistencia) p.enExistencia = p.enExistencia.filter(function (t) { return ts.indexOf(t) >= 0; });
     p.colores.forEach(function (k) { if (k.enExistencia && !k.tallas) k.enExistencia = k.enExistencia.filter(function (t) { return ts.indexOf(t) >= 0; }); }); return pintarEditor(); }
@@ -751,8 +764,11 @@ $("#ed-listo").addEventListener("click", function () {
   for (var k = 0; k < p.colores.length; k++) {
     var c = p.colores[k]; c.nombre = (c.nombre || "").trim();
     if (!c.nombre) return toast("Ponle nombre a cada color");
-    if (!c.fotos.length) return toast("El color «" + c.nombre + "» necesita al menos una foto");
+    // Una prenda oculta puede ir sin fotos (por ejemplo, la acabas de comprar y aún no llega)
+    if (!c.fotos.length && !p.oculto) return toast("El color «" + c.nombre + "» necesita al menos una foto" + (S.ed.alta ? " (o elige «No, solo registrarla»)" : ""));
   }
+  var nombres = p.colores.map(function (c) { return norm(c.nombre); });
+  if (nombres.some(function (n, k) { return nombres.indexOf(n) !== k; })) return toast("Hay dos colores con el mismo nombre");
   if (p.precioAntes != null && (p.precio == null || p.precioAntes <= p.precio)) p.precioAntes = null;
   if (!p.sobrePedido) { delete p.enExistencia; p.colores.forEach(function (k) { delete k.enExistencia; }); }
   if (S.ed.i >= 0) S.productos[S.ed.i] = p;
@@ -762,9 +778,11 @@ $("#ed-listo").addEventListener("click", function () {
     var j = S.productos.findIndex(function (x) { return !!x.g5 === !!p.g5; });
     S.productos.splice(j < 0 ? S.productos.length : j, 0, p);
   }
-  if (S.vista !== (p.g5 ? "g5" : "tienda")) { S.vista = p.g5 ? "g5" : "tienda"; }
+  var alta = S.ed.alta;
+  if (!alta && S.vista !== (p.g5 ? "g5" : "tienda")) { S.vista = p.g5 ? "g5" : "tienda"; }
   dlgEd.close();
   huboCambio();
+  if (alta) { if (alta.alListo) alta.alListo(p); return; }
   toast("Guardada. Toca «Publicar» para subirla a la página.");
 });
 $("#ed-duplicar").addEventListener("click", function () {
@@ -998,6 +1016,12 @@ window.ONYXPANEL = {
   S: S, PRUEBA: PRUEBA, AUTOR: AUTOR, esc: esc, dinero: dinero, norm: norm, copia: copia, toast: toast, mensaje: mensaje,
   rutaFoto: rutaFoto, errorGH: errorGH, llave: function () { return S.llave; }, TALLAS_STD: TALLAS_STD,
   ORDEN_TALLAS: ORDEN_TALLAS, huboCambio: function () { huboCambio(); },
+  CATEGORIAS: CATEGORIAS,
+  // Alta de prenda desde una compra: abre el editor con los datos llenos
+  nuevaPrenda: function (datos, alListo) { abrirEditor(-1, { p: datos, alListo: alListo }); },
+  sinPublicar: function (id) { return !JSON.parse(S.original).some(function (p) { return p.id === id; }); },
+  cambiosCatalogo: function () { return cambios().length; },
+  publicar: function () { $("#publicar").click(); },
   alCargar: null, mostrar: null
 };
 // Sin llave guardada, /admin se ve como una página que no existe. Para entrar se abre
@@ -1534,7 +1558,7 @@ function pintarSug(row) {
     return '<button type="button" class="sug__op" data-i="' + i + '" aria-selected="' + (i === 0) + '">' + mini(fotoDe(p)) +
       '<span class="sug__n"><b>' + esc(nombreDe(p)) + "</b><small>" + esc(p.marca + (nc > 1 ? " · " + nc + " colores" : nc === 1 ? " · " + p.colores[0].nombre : "") + (p.g5 ? " · G5" : "") + (p.oculto ? " · oculta" : "")) + "</small></span>" +
       '<span class="sug__p">' + (p.precio != null ? money(p.precio) : "") + "</span></button>";
-  }).join("") : '<p class="sug__vacio">Ninguna prenda del catálogo coincide. Puedes dejarlo escrito así.</p>';
+  }).join("") : '<p class="sug__vacio">Ninguna prenda del catálogo coincide. ' + (row.classList.contains("renglon--compra") ? "Abajo puedes darla de alta." : "Puedes dejarlo escrito así.") + "</p>";
   box.hidden = false;
 }
 function marcarSug(row, i) {
@@ -1567,7 +1591,7 @@ function renglonHTML(it, modo) {
     et("Talla") + '<select class="r-talla" aria-label="Talla"></select>' + fin +
     (compra ? et("Piezas") + '<input class="r-cant" inputmode="numeric" placeholder="1" aria-label="Piezas" value="' + esc(it.cant || 1) + '">' + fin : "") +
     et("Costo c/u") + '<input class="r-precio" inputmode="numeric" placeholder="' + (compra ? "$ opcional" : "Precio $") + '" aria-label="' + (compra ? "Lo que pagaste por cada pieza" : "Precio") + '" value="' + (it.precio ? esc(it.precio) : "") + '">' + fin + '</div>' +
-    (modo === "venta" ? '<div class="pista r-pista"></div>' : "") + "</div>";
+    (modo === "venta" || compra ? '<div class="pista r-pista"></div>' : "") + "</div>";
 }
 function hidratar(row, it, modo) {
   var p = porNombre($(".r-prod", row).value), color = $(".r-color", row).value;
@@ -1578,6 +1602,15 @@ function hidratar(row, it, modo) {
   var cur = it ? it.talla : $(".r-talla", row).value;
   var ops = [""].concat(tallas); if (cur && ops.indexOf(cur) < 0) ops.push(cur);
   $(".r-talla", row).innerHTML = ops.map(function (t) { return '<option value="' + esc(t) + '"' + (t === cur ? " selected" : "") + ">" + (t ? esc(t) : "Talla") + "</option>"; }).join("");
+  if (modo === "compra") {
+    var hc = $(".r-pista", row), escrito = $(".r-prod", row).value.trim();
+    if (!p) { hc.innerHTML = escrito ? 'No está en Tienda ni en G5. <button type="button" class="mini mini--rojo" data-alta>Dar de alta esta prenda</button>' : ""; return; }
+    var t = [];
+    if (P.sinPublicar(p.id)) t.push("Prenda nueva: se guarda al tocar «Publicar»");
+    if (p.oculto) t.push("No sale en la página");
+    if (color && !cn) t.push("El color «" + esc(color) + "» no está en esta prenda: no se sumará al inventario");
+    hc.innerHTML = t.join(" · ");
+  }
   if (modo === "venta") {
     var h = $(".r-pista", row);
     if (!p) { h.textContent = $(".r-prod", row).value ? "No está en el catálogo: no se descontará nada del inventario." : ""; return; }
@@ -2007,6 +2040,28 @@ function abrirCompra(c) {
       : r.items.map(function (i) { return "<li><span>" + (cantDe(i) > 1 ? cantDe(i) + "× " : "") + esc(i.prod) + (i.color || i.talla ? " · " + esc([i.color, i.talla].filter(Boolean).join(" ")) : "") + "</span><b>" + money(i.costo) + "</b></li>"; }).join("");
   }
   conectarRenglones(caja, "compra", upd);
+  // Prenda que no está en Tienda ni en G5: se da de alta aquí mismo (con los colores de todos sus renglones)
+  var altas = [];
+  caja.addEventListener("click", function (ev) {
+    if (!ev.target.closest("[data-alta]")) return;
+    var row = ev.target.closest(".renglon"), escrito = $(".r-prod", row).value.trim(), clave_ = norm(escrito);
+    var filas = $$(".renglon", caja).filter(function (r) { return norm($(".r-prod", r).value).trim() === clave_ && !porNombre($(".r-prod", r).value); });
+    var colores = [];
+    filas.forEach(function (r) { var c = $(".r-color", r).value.trim(); if (c && !colores.some(function (x) { return norm(x) === norm(c); })) colores.push(c); });
+    P.nuevaPrenda({ marca: marcaDe($("#m-prov").value, escrito), nombre: quitarMarca(escrito), categoria: categoriaDe(escrito), oculto: true,
+      colores: (colores.length ? colores : [""]).map(function (c) { return { nombre: c, tono: "#1c1c1c", fotos: [] }; }) }, function (p) {
+      altas.push(p.id);
+      filas.forEach(function (r) {
+        $(".r-prod", r).value = nombreDe(p);
+        var c = (p.colores || []).find(function (x) { return norm(x.nombre) === norm($(".r-color", r).value); });
+        if (c) $(".r-color", r).value = c.nombre; else if (p.colores.length === 1) $(".r-color", r).value = p.colores[0].nombre;
+        $(".sug", r).hidden = true;
+        hidratar(r, null, "compra");
+      });
+      upd();
+      toast("«" + p.nombre + "» dada de alta" + (p.oculto ? " (oculta)" : ""));
+    });
+  });
   (e.items && e.items.length ? e.items : [{}]).forEach(function (it) { agregarRenglon(caja, it, "compra"); });
   $("#m-ropa").addEventListener("input", upd); $("#m-env").addEventListener("input", upd);
   upd();
@@ -2032,6 +2087,7 @@ function abrirCompra(c) {
         cerrarHoja();
         toast((c ? "Compra guardada" : "Compra registrada") + (n ? " · " + n + (n === 1 ? " pieza sumada" : " piezas sumadas") + " al inventario" : ""));
         if (costos) ponerCostos(items).catch(fallo);
+        avisoAltas(altas);
       }, function (er) { ev.target.disabled = false; fallo(er); });
   });
   if (c) $("#m-del").addEventListener("click", function () {
@@ -2041,6 +2097,38 @@ function abrirCompra(c) {
         .then(function () { moverPiezas(c.items || [], -1); cerrarHoja(); toast("Compra borrada"); }, fallo);
     });
   });
+}
+// Las prendas dadas de alta viven en productos.js: quedan guardadas hasta que tocas «Publicar»
+function avisoAltas(ids) {
+  var nuevas = ids.map(porId).filter(function (p) { return p && P.sinPublicar(p.id); });
+  if (!nuevas.length || !P.cambiosCatalogo()) return;
+  var vis = nuevas.filter(function (p) { return !p.oculto; }).length, ocu = nuevas.length - vis;
+  P.mensaje(nuevas.length === 1 ? "Prenda nueva sin publicar" : nuevas.length + " prendas nuevas sin publicar",
+    "<p style='margin:0'>" + nuevas.map(function (p) { return "<b>" + esc(p.nombre) + "</b>" + (p.oculto ? " (oculta)" : ""); }).join(", ") + ".</p>" +
+    "<p style='margin:10px 0 0'>" + (nuevas.length === 1 ? "Para que quede guardada" : "Para que queden guardadas") + " en el catálogo toca «Publicar». " +
+    (vis ? (vis === 1 ? "La que marcaste «Sí» sale" : "Las que marcaste «Sí» salen") + " en la página. " : "") +
+    (ocu ? (ocu === 1 ? "La oculta no se ve en la página: solo queda registrada" : "Las ocultas no se ven en la página: solo quedan registradas") + " para tu inventario." : "") + "</p>" +
+    (P.cambiosCatalogo() > nuevas.length ? "<p class='pista' style='margin:10px 0 0'>Ojo: también se publicarán otros cambios del catálogo que tenías pendientes.</p>" : ""),
+    [{ t: "Después" }, { t: "Publicar ahora", rojo: true, fn: P.publicar }]);
+}
+// Adivina marca y categoría para la prenda nueva (se pueden cambiar en el editor)
+function marcas() { var l = []; (P.S.productos || []).forEach(function (p) { if (p.marca && l.indexOf(p.marca) < 0) l.push(p.marca); }); return l; }
+function marcaDe(prov, nombre) {
+  var l = marcas(), t = norm(prov + " " + nombre);
+  return l.find(function (m) { return t.indexOf(norm(m)) >= 0; }) || (l.indexOf("YoungLA") >= 0 ? "YoungLA" : l[0] || "YoungLA");
+}
+function quitarMarca(nombre) {
+  var m = marcas().find(function (x) { return norm(nombre).indexOf(norm(x) + " ") === 0; });
+  return m ? nombre.slice(m.length).trim() : nombre;
+}
+function categoriaDe(nombre) {
+  var t = norm(nombre);
+  if (/compres/.test(t)) return "compresion";
+  if (/hoodie|zip|sudadera|jacket|chamarra/.test(t)) return "hoodies";
+  if (/short/.test(t)) return "shorts";
+  if (/sweat|jogger|pant|jean|baggy|cargo|pants/.test(t)) return "baggy";
+  if (/tee|tank|playera|camis|shirt|cut-?off|oversize/.test(t)) return "playeras";
+  return "compresion";
 }
 function totalPrecios(items) { return (items || []).reduce(function (s, i) { return s + num(i.precio) * cantDe(i); }, 0); }
 
