@@ -48,6 +48,7 @@ window.ONYX_PRODUCTOS = [
     "nombre": "Onyx V5 Compression Longsleeve",
     "precio": 1300,
     "categoria": "compresion",
+    "original": true,
     "colores": [
       {
         "nombre": "Rojo",
@@ -57,8 +58,7 @@ window.ONYX_PRODUCTOS = [
           "gymshark-onyx-v5-compression-longsleeve-color-mxdty009"
         ]
       }
-    ],
-    "original": true
+    ]
   },
   {
     "id": "gymshark-onyx-v1-compression-tee",
@@ -159,7 +159,9 @@ window.ONYX_PRODUCTOS = [
           "batman-compression-color-mxdtp5fd",
           "batman-compression-color-mxdtp5qz"
         ],
-        "enExistencia": []
+        "enExistencia": [
+          "M"
+        ]
       }
     ]
   },
