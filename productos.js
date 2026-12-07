@@ -1304,6 +1304,419 @@ window.ONYX_PRODUCTOS = [
     ]
   },
   {
+    "id": "gymshark-player-hands-hoodie",
+    "marca": "YoungLA",
+    "nombre": "Gymshark Player Hands Hoodie",
+    "precio": 550,
+    "categoria": "hoodies",
+    "g5": true,
+    "oculto": true,
+    "colores": [
+      {
+        "nombre": "Negro",
+        "tono": "#1c1c1c",
+        "fotos": [
+          "youngla-gymshark-player-hands-hoodie-negro-mxcv319u"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "youngla-acid-wash-short",
+    "marca": "YoungLA",
+    "nombre": "YoungLA Acid Wash Short",
+    "precio": 350,
+    "categoria": "shorts",
+    "g5": true,
+    "oculto": true,
+    "colores": [
+      {
+        "nombre": "Negro deslavado",
+        "tono": "#1c1c1c",
+        "fotos": [
+          "youngla-youngla-acid-wash-short-negro-deslavado-mxcv1y01"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "dfyne-dfyne-crop-hoodie",
+    "marca": "DFYNE",
+    "nombre": "DFYNE Crop Hoodie",
+    "precio": 550,
+    "categoria": "hoodies",
+    "g5": true,
+    "oculto": true,
+    "tallas": [
+      "S",
+      "M",
+      "L"
+    ],
+    "colores": [
+      {
+        "nombre": "Negro",
+        "tono": "#1c1c1c",
+        "fotos": [
+          "dfyne-dfyne-crop-hoodie-negro-mxcv0d4v"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "controlled-insanity-controlled-insanity-oversized",
+    "marca": "Controlled Insanity",
+    "nombre": "Controlled Insanity Oversized",
+    "precio": 480,
+    "categoria": "playeras",
+    "g5": true,
+    "oculto": true,
+    "colores": [
+      {
+        "nombre": "Negro",
+        "tono": "#1c1c1c",
+        "fotos": [
+          "controlled-insanity-controlled-insanity-oversized--mxcuxl0y"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "breathedivinity-breathedivinity-c-tank",
+    "marca": "Breathedivinity",
+    "nombre": "Breathedivinity C Tank",
+    "precio": 380,
+    "categoria": "tanks",
+    "g5": true,
+    "oculto": true,
+    "tallas": [
+      "S",
+      "M",
+      "L"
+    ],
+    "colores": [
+      {
+        "nombre": "Negro",
+        "tono": "#1c1c1c",
+        "fotos": [
+          "breathedivinity-breathedivinity-c-tank-negro-mxcuw90c"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "controlled-insanity-controlled-insanity-baggy",
+    "marca": "Controlled Insanity",
+    "nombre": "Controlled Insanity Baggy",
+    "precio": 500,
+    "categoria": "baggy",
+    "g5": true,
+    "oculto": true,
+    "colores": [
+      {
+        "nombre": "Negro",
+        "tono": "#1c1c1c",
+        "fotos": [
+          "controlled-insanity-controlled-insanity-baggy-negr-mxcutb5v"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "dfyne-dfyne-baggy",
+    "marca": "DFYNE",
+    "nombre": "DFYNE Baggy",
+    "precio": 500,
+    "categoria": "baggy",
+    "g5": true,
+    "oculto": true,
+    "colores": [
+      {
+        "nombre": "Negro",
+        "tono": "#1c1c1c",
+        "fotos": [
+          "dfyne-dfyne-baggy-negro-mxcus6m9"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "youngla-spartan-red-oversized",
+    "marca": "YoungLA",
+    "nombre": "Youngla Spartan Red Oversized",
+    "precio": 450,
+    "categoria": "playeras",
+    "g5": true,
+    "oculto": true,
+    "colores": [
+      {
+        "nombre": "Negro",
+        "tono": "#1c1c1c",
+        "fotos": [
+          "youngla-youngla-spartan-red-oversized-negro-mxcuqe9l",
+          "youngla-youngla-spartan-red-oversized-negro-mxcuqevj",
+          "youngla-youngla-spartan-red-oversized-negro-mxcuqfi8"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "youngla-x-buggs-bunny-oversized",
+    "marca": "YoungLA",
+    "nombre": "Youngla x Buggs Bunny Oversized",
+    "precio": 480,
+    "categoria": "playeras",
+    "g5": true,
+    "oculto": true,
+    "colores": [
+      {
+        "nombre": "Negro",
+        "tono": "#1c1c1c",
+        "fotos": [
+          "youngla-youngla-x-buggs-bunny-oversized-negro-mxcukv33"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "dark-wave-baggy-negro",
+    "marca": "YoungLA",
+    "nombre": "Dark Wave Baggy Negro",
+    "precio": 500,
+    "categoria": "baggy",
+    "g5": true,
+    "oculto": true,
+    "colores": [
+      {
+        "nombre": "Negro",
+        "tono": "#1c1c1c",
+        "fotos": [
+          "youngla-dark-wave-baggy-negro-color-mxcuia3v"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "youngla-x-popeye-red-flamed-wash-oversized",
+    "marca": "YoungLA",
+    "nombre": "YoungLA x Popeye Red Flamed Wash Oversized",
+    "precio": 450,
+    "categoria": "playeras",
+    "g5": true,
+    "oculto": true,
+    "colores": [
+      {
+        "nombre": "Negro deslavado",
+        "tono": "#1c1c1c",
+        "fotos": [
+          "youngla-youngla-x-popeye-red-flamed-wash-oversized-mxcuh5c3"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "controlled-insanity-controlled-insanity-smoke-x-ov",
+    "marca": "Controlled Insanity",
+    "nombre": "Controlled Insanity Smoke X Oversized",
+    "precio": 450,
+    "categoria": "playeras",
+    "g5": true,
+    "oculto": true,
+    "colores": [
+      {
+        "nombre": "Negro",
+        "tono": "#1c1c1c",
+        "fotos": [
+          "controlled-insanity-controlled-insanity-smoke-x-ov-mxcufst7"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "controlled-insanity-controlled-insanity-smoke-over",
+    "marca": "Controlled Insanity",
+    "nombre": "Controlled Insanity Smoke Oversized",
+    "precio": 450,
+    "categoria": "playeras",
+    "g5": true,
+    "oculto": true,
+    "colores": [
+      {
+        "nombre": "Negro",
+        "tono": "#1c1c1c",
+        "fotos": [
+          "controlled-insanity-controlled-insanity-smoke-over-mxcudzzf"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "civil-regime-civil-regime-x-doctor-doom-red-oversi",
+    "marca": "Civil Regime",
+    "nombre": "Civil Regime x Doctor Doom Red Oversized",
+    "precio": 450,
+    "categoria": "playeras",
+    "g5": true,
+    "oculto": true,
+    "colores": [
+      {
+        "nombre": "Negro",
+        "tono": "#1c1c1c",
+        "fotos": [
+          "civil-regime-civil-regime-x-doctor-doom-red-oversi-mxcubq5c"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "breathedivinity-breathedivinity-dark-red-oversized",
+    "marca": "Breathedivinity",
+    "nombre": "Breathedivinity Dark Red Oversized",
+    "precio": 450,
+    "categoria": "playeras",
+    "g5": true,
+    "oculto": true,
+    "colores": [
+      {
+        "nombre": "Negro",
+        "tono": "#1c1c1c",
+        "fotos": [
+          "breathedivinity-breathedivinity-dark-red-oversized-mxcuaata"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "civil-regime-civil-regime-x-doctor-doom-oversized",
+    "marca": "Civil Regime",
+    "nombre": "Civil Regime x Doctor Doom Oversized",
+    "precio": 480,
+    "categoria": "playeras",
+    "g5": true,
+    "oculto": true,
+    "colores": [
+      {
+        "nombre": "Negro",
+        "tono": "#1c1c1c",
+        "fotos": [
+          "civil-regime-civil-regime-x-doctor-doom-oversized--mxcu84t0"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "breathedivinity-breatehdivinity-oversized",
+    "marca": "Breathedivinity",
+    "nombre": "Breatehdivinity Oversized",
+    "precio": 450,
+    "categoria": "playeras",
+    "g5": true,
+    "oculto": true,
+    "colores": [
+      {
+        "nombre": "Negro",
+        "tono": "#1c1c1c",
+        "fotos": [
+          "breathedivinity-breatehdivinity-oversized-negro-mxcu69r3"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "breathedivinity-breathedivinity-oversized-2",
+    "marca": "Breathedivinity",
+    "nombre": "Breathedivinity Oversized",
+    "precio": 450,
+    "categoria": "playeras",
+    "g5": true,
+    "oculto": true,
+    "colores": [
+      {
+        "nombre": "Negro",
+        "tono": "#1c1c1c",
+        "fotos": [
+          "breathedivinity-breathedivinity-oversized-negro-mxcu4wes"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "breathedivinity-breathedivinity-baggy",
+    "marca": "Breathedivinity",
+    "nombre": "Breathedivinity Baggy",
+    "precio": 500,
+    "categoria": "baggy",
+    "g5": true,
+    "oculto": true,
+    "colores": [
+      {
+        "nombre": "Negro",
+        "tono": "#1c1c1c",
+        "fotos": [
+          "breathedivinity-breathedivinity-baggy-negro-mxcu3ogb"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "youngla-baggy",
+    "marca": "YoungLA",
+    "nombre": "Youngla Baggy",
+    "precio": 500,
+    "categoria": "baggy",
+    "g5": true,
+    "oculto": true,
+    "colores": [
+      {
+        "nombre": "Negro",
+        "tono": "#1c1c1c",
+        "fotos": [
+          "youngla-negro-mxcu14i8"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "civil-regime-civil-regime-toji-oversized",
+    "marca": "Civil Regime",
+    "nombre": "Civil Regime Toji Oversized",
+    "precio": 480,
+    "categoria": "playeras",
+    "g5": true,
+    "oculto": true,
+    "colores": [
+      {
+        "nombre": "Negro",
+        "tono": "#1c1c1c",
+        "fotos": [
+          "civil-regime-civil-regime-toji-oversized-negro-mxctzwwo"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "breathedivinity-breathedivinity-tank",
+    "marca": "Breathedivinity",
+    "nombre": "Breathedivinity Tank",
+    "precio": 380,
+    "categoria": "tanks",
+    "g5": true,
+    "oculto": true,
+    "tallas": [
+      "S",
+      "M",
+      "L"
+    ],
+    "colores": [
+      {
+        "nombre": "Negro",
+        "tono": "#1c1c1c",
+        "fotos": [
+          "breathedivinity-breathedivinity-tank-negro-mxctx3mg"
+        ]
+      }
+    ]
+  },
+  {
     "id": "baggy-repel",
     "marca": "YoungLA",
     "nombre": "Baggy Repel",
