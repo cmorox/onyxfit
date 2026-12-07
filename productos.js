@@ -249,8 +249,7 @@ window.ONYX_PRODUCTOS = [
           "yla-batman-longsleeve-all-black-2"
         ],
         "enExistencia": [
-          "S",
-          "M"
+          "S"
         ]
       },
       {
@@ -261,8 +260,7 @@ window.ONYX_PRODUCTOS = [
           "yla-batman-longsleeve-burgundy-2"
         ],
         "enExistencia": [
-          "S",
-          "M"
+          "S"
         ]
       }
     ]
@@ -376,7 +374,6 @@ window.ONYX_PRODUCTOS = [
           "yla-tree-camo-dark-2"
         ],
         "enExistencia": [
-          "S",
           "M"
         ]
       },
