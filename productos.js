@@ -1304,6 +1304,86 @@ window.ONYX_PRODUCTOS = [
     ]
   },
   {
+    "id": "baggy-repel",
+    "marca": "YoungLA",
+    "nombre": "Baggy Repel",
+    "precio": 500,
+    "categoria": "baggy",
+    "g5": true,
+    "tallas": [
+      "M",
+      "L"
+    ],
+    "colores": [
+      {
+        "nombre": "Negro",
+        "tono": "#1c1c1c",
+        "fotos": [
+          "youngla-color-mxcjtw8v",
+          "youngla-color-mxcjtv7a",
+          "youngla-color-mxcjtvkc"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "dark-wave-baggy",
+    "marca": "YoungLA",
+    "nombre": "Dark Wave Baggy",
+    "precio": 500,
+    "categoria": "baggy",
+    "g5": true,
+    "colores": [
+      {
+        "nombre": "Gris",
+        "tono": "#1c1c1c",
+        "fotos": [
+          "youngla-color-mxcjq0go",
+          "youngla-color-mxcjpyj4",
+          "youngla-color-mxcjpyzm"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "civil-regime-civil-regime-spider-man-oversized",
+    "marca": "Civil Regime",
+    "nombre": "Civil Regime Spider-Man Oversized",
+    "precio": 450,
+    "categoria": "playeras",
+    "g5": true,
+    "colores": [
+      {
+        "nombre": "Blanco",
+        "tono": "#1c1c1c",
+        "fotos": [
+          "youngla-color-mxcjnkc8",
+          "youngla-color-mxcjniww",
+          "youngla-color-mxcjnjd9"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "breathedivinity-breathedivinity-oversized",
+    "marca": "Breathedivinity",
+    "nombre": "Breathedivinity Oversized",
+    "precio": 400,
+    "categoria": "playeras",
+    "g5": true,
+    "colores": [
+      {
+        "nombre": "Negro",
+        "tono": "#1c1c1c",
+        "fotos": [
+          "breathedivinity-breathedivinity-oversized-color-mxcjmt1l",
+          "breathedivinity-breathedivinity-oversized-color-mxcjmrb2",
+          "breathedivinity-breathedivinity-oversized-color-mxcjms2k"
+        ]
+      }
+    ]
+  },
+  {
     "id": "gymshark-hoodie-angel",
     "marca": "Gymshark",
     "nombre": "Hoodie Angel",
