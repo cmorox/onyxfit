@@ -5,7 +5,7 @@
 
   - precio: número sin signo ni comas (1200). null = «Consultar».
   - precioAntes: opcional; precio anterior que sale tachado.
-  - categoria: "compresion", "hoodies", "baggy", "shorts", "playeras" o "tanks".
+  - categoria: "compresion", "hoodies", "baggy", "shorts", "playeras", "tanks" o "accesorios".
   - g5: true = va en la sección G5 en lugar de la tienda.
   - colores: cada color con nombre, tono (bolita) y fotos (nombres en img/productos/; sin extensión = .webp).
   - original: true SOLO si la prenda está confirmada como original.
@@ -757,6 +757,450 @@ window.ONYX_PRODUCTOS = [
         ],
         "enExistencia": [
           "M"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "batman-classics-hoodie",
+    "marca": "YoungLA",
+    "nombre": "Batman Classics Hoodie",
+    "precio": 1850,
+    "categoria": "hoodies",
+    "original": true,
+    "sobrePedido": true,
+    "colores": [
+      {
+        "nombre": "Dark Madness",
+        "tono": "#3f6f5a",
+        "fotos": [
+          "yla-bc-hoodie-dark-madness-1",
+          "yla-bc-hoodie-dark-madness-2"
+        ]
+      },
+      {
+        "nombre": "Face Off",
+        "tono": "#b08a2a",
+        "fotos": [
+          "yla-bc-hoodie-face-off-1",
+          "yla-bc-hoodie-face-off-2"
+        ]
+      },
+      {
+        "nombre": "Batman Unleashed",
+        "tono": "#8a8f99",
+        "fotos": [
+          "yla-bc-hoodie-unleashed-1",
+          "yla-bc-hoodie-unleashed-2"
+        ]
+      },
+      {
+        "nombre": "Harley Quinn",
+        "tono": "#b02a2a",
+        "fotos": [
+          "yla-bc-hoodie-harley-1",
+          "yla-bc-hoodie-harley-2",
+          "yla-bc-hoodie-harley-3"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "batman-graphic-zip-up",
+    "marca": "YoungLA",
+    "nombre": "Batman Graphic Zip-Up",
+    "precio": 1850,
+    "categoria": "hoodies",
+    "original": true,
+    "sobrePedido": true,
+    "colores": [
+      {
+        "nombre": "Outlaws",
+        "tono": "#6f8a3a",
+        "fotos": [
+          "yla-bc-graphic-zip-outlaws-1",
+          "yla-bc-graphic-zip-outlaws-2"
+        ]
+      },
+      {
+        "nombre": "Temptation",
+        "tono": "#2a8aa8",
+        "fotos": [
+          "yla-bc-graphic-zip-temptation-1",
+          "yla-bc-graphic-zip-temptation-2"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "batman-origins-zip-up",
+    "marca": "YoungLA",
+    "nombre": "Batman Origins Zip-Up",
+    "precio": 2000,
+    "categoria": "hoodies",
+    "original": true,
+    "sobrePedido": true,
+    "colores": [
+      {
+        "nombre": "Negro deslavado",
+        "tono": "#2a2a2c",
+        "fotos": [
+          "yla-bc-origins-zip-black-1",
+          "yla-bc-origins-zip-black-2"
+        ]
+      },
+      {
+        "nombre": "Gris jaspeado",
+        "tono": "#a3a3a3",
+        "fotos": [
+          "yla-bc-origins-zip-grey-1",
+          "yla-bc-origins-zip-grey-2"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "batman-armored-hoodie-v2",
+    "marca": "YoungLA",
+    "nombre": "Batman Armored Hoodie V2",
+    "precio": 2100,
+    "categoria": "hoodies",
+    "original": true,
+    "sobrePedido": true,
+    "colores": [
+      {
+        "nombre": "Negro deslavado",
+        "tono": "#2a2a2c",
+        "fotos": [
+          "yla-bc-armored-hoodie-black-1",
+          "yla-bc-armored-hoodie-black-2"
+        ]
+      },
+      {
+        "nombre": "Gris jaspeado",
+        "tono": "#a3a3a3",
+        "fotos": [
+          "yla-bc-armored-hoodie-grey-1",
+          "yla-bc-armored-hoodie-grey-2"
+        ]
+      },
+      {
+        "nombre": "Azul marino deslavado",
+        "tono": "#2c3550",
+        "fotos": [
+          "yla-bc-armored-hoodie-navy-1",
+          "yla-bc-armored-hoodie-navy-2"
+        ]
+      },
+      {
+        "nombre": "Hueso",
+        "tono": "#e6e0d0",
+        "fotos": [
+          "yla-bc-armored-hoodie-offwhite-1",
+          "yla-bc-armored-hoodie-offwhite-2"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "batman-face-tee",
+    "marca": "YoungLA",
+    "nombre": "Batman Face Tee",
+    "precio": 1100,
+    "categoria": "playeras",
+    "original": true,
+    "sobrePedido": true,
+    "colores": [
+      {
+        "nombre": "Batgirl",
+        "tono": "#8a3d7a",
+        "fotos": [
+          "yla-bc-face-tee-batgirl-1",
+          "yla-bc-face-tee-batgirl-2"
+        ]
+      },
+      {
+        "nombre": "Batman",
+        "tono": "#3a3a5a",
+        "fotos": [
+          "yla-bc-face-tee-batman-1",
+          "yla-bc-face-tee-batman-2"
+        ]
+      },
+      {
+        "nombre": "Joker",
+        "tono": "#4e7a3a",
+        "fotos": [
+          "yla-bc-face-tee-joker-1",
+          "yla-bc-face-tee-joker-2"
+        ]
+      },
+      {
+        "nombre": "Red Hood",
+        "tono": "#a0302a",
+        "fotos": [
+          "yla-bc-face-tee-redhood-1",
+          "yla-bc-face-tee-redhood-2"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "batman-classics-tee",
+    "marca": "YoungLA",
+    "nombre": "Batman Classics Tee",
+    "precio": 1100,
+    "categoria": "playeras",
+    "original": true,
+    "sobrePedido": true,
+    "colores": [
+      {
+        "nombre": "Darkness Falls",
+        "tono": "#2f5f8a",
+        "fotos": [
+          "yla-bc-tee-darkness-falls-1",
+          "yla-bc-tee-darkness-falls-2"
+        ]
+      },
+      {
+        "nombre": "Face Off",
+        "tono": "#b08a2a",
+        "fotos": [
+          "yla-bc-tee-face-off-1",
+          "yla-bc-tee-face-off-2"
+        ]
+      },
+      {
+        "nombre": "Temptation",
+        "tono": "#2a8aa8",
+        "fotos": [
+          "yla-bc-tee-temptation-1",
+          "yla-bc-tee-temptation-2"
+        ]
+      },
+      {
+        "nombre": "The Bat",
+        "tono": "#4a4a4a",
+        "fotos": [
+          "yla-bc-tee-the-bat-1",
+          "yla-bc-tee-the-bat-2"
+        ]
+      },
+      {
+        "nombre": "Dark Madness",
+        "tono": "#3f6f5a",
+        "fotos": [
+          "yla-bc-tee-dark-madness-1",
+          "yla-bc-tee-dark-madness-2"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "batman-beaters-3-pack",
+    "marca": "YoungLA",
+    "nombre": "Batman Beaters 3 Pack",
+    "precio": 1300,
+    "categoria": "tanks",
+    "original": true,
+    "sobrePedido": true,
+    "colores": [
+      {
+        "nombre": "Negro, gris y blanco",
+        "tono": "#8a8a8a",
+        "fotos": [
+          "yla-bc-beaters-1",
+          "yla-bc-beaters-2",
+          "yla-bc-beaters-3"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "batman-face-sweats",
+    "marca": "YoungLA",
+    "nombre": "Batman Face Sweats",
+    "precio": 1900,
+    "categoria": "baggy",
+    "original": true,
+    "sobrePedido": true,
+    "colores": [
+      {
+        "nombre": "Batgirl",
+        "tono": "#8a3d7a",
+        "fotos": [
+          "yla-bc-face-sweats-batgirl-1",
+          "yla-bc-face-sweats-batgirl-2"
+        ]
+      },
+      {
+        "nombre": "Batman",
+        "tono": "#3a3a5a",
+        "fotos": [
+          "yla-bc-face-sweats-batman-1",
+          "yla-bc-face-sweats-batman-2"
+        ]
+      },
+      {
+        "nombre": "Joker",
+        "tono": "#4e7a3a",
+        "fotos": [
+          "yla-bc-face-sweats-joker-1",
+          "yla-bc-face-sweats-joker-2"
+        ]
+      },
+      {
+        "nombre": "Red Hood",
+        "tono": "#a0302a",
+        "fotos": [
+          "yla-bc-face-sweats-redhood-1",
+          "yla-bc-face-sweats-redhood-2"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "batman-armored-sweats-v2",
+    "marca": "YoungLA",
+    "nombre": "Batman Armored Sweats V2",
+    "precio": 2100,
+    "categoria": "baggy",
+    "original": true,
+    "sobrePedido": true,
+    "colores": [
+      {
+        "nombre": "Negro deslavado",
+        "tono": "#2a2a2c",
+        "fotos": [
+          "yla-bc-armored-sweats-black-1",
+          "yla-bc-armored-sweats-black-2"
+        ]
+      },
+      {
+        "nombre": "Gris jaspeado",
+        "tono": "#a3a3a3",
+        "fotos": [
+          "yla-bc-armored-sweats-grey-1",
+          "yla-bc-armored-sweats-grey-2"
+        ]
+      },
+      {
+        "nombre": "Azul marino deslavado",
+        "tono": "#2c3550",
+        "fotos": [
+          "yla-bc-armored-sweats-navy-1",
+          "yla-bc-armored-sweats-navy-2"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "batman-sketch-sweats",
+    "marca": "YoungLA",
+    "nombre": "Batman Sketch Sweats",
+    "precio": 1800,
+    "categoria": "baggy",
+    "original": true,
+    "sobrePedido": true,
+    "colores": [
+      {
+        "nombre": "Negro deslavado",
+        "tono": "#2a2a2c",
+        "fotos": [
+          "yla-bc-sketch-sweats-black-1",
+          "yla-bc-sketch-sweats-black-2"
+        ]
+      },
+      {
+        "nombre": "Gris jaspeado",
+        "tono": "#a3a3a3",
+        "fotos": [
+          "yla-bc-sketch-sweats-grey-1",
+          "yla-bc-sketch-sweats-grey-2"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "batman-baggy-sweats",
+    "marca": "YoungLA",
+    "nombre": "Batman Baggy Sweats",
+    "precio": 2000,
+    "categoria": "baggy",
+    "original": true,
+    "sobrePedido": true,
+    "colores": [
+      {
+        "nombre": "Negro deslavado",
+        "tono": "#2a2a2c",
+        "fotos": [
+          "yla-bc-baggy-sweats-black-1",
+          "yla-bc-baggy-sweats-black-2"
+        ]
+      },
+      {
+        "nombre": "Gris deslavado",
+        "tono": "#55575b",
+        "fotos": [
+          "yla-bc-baggy-sweats-grey-wash-1",
+          "yla-bc-baggy-sweats-grey-wash-2"
+        ]
+      },
+      {
+        "nombre": "Gris jaspeado",
+        "tono": "#a3a3a3",
+        "fotos": [
+          "yla-bc-baggy-sweats-grey-1",
+          "yla-bc-baggy-sweats-grey-2"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "batman-weightlifting-belt",
+    "marca": "YoungLA",
+    "nombre": "Batman Weightlifting Belt",
+    "precio": 2350,
+    "categoria": "accesorios",
+    "original": true,
+    "sobrePedido": true,
+    "colores": [
+      {
+        "nombre": "Negro",
+        "tono": "#121212",
+        "fotos": [
+          "yla-bc-belt-1",
+          "yla-bc-belt-2"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "batman-beanie",
+    "marca": "YoungLA",
+    "nombre": "Batman Beanie",
+    "precio": 700,
+    "categoria": "accesorios",
+    "original": true,
+    "sobrePedido": true,
+    "tallas": [
+      "Única"
+    ],
+    "colores": [
+      {
+        "nombre": "Negro",
+        "tono": "#121212",
+        "fotos": [
+          "yla-bc-beanie-black-1",
+          "yla-bc-beanie-black-2"
+        ]
+      },
+      {
+        "nombre": "Gris",
+        "tono": "#6e6e70",
+        "fotos": [
+          "yla-bc-beanie-grey-1",
+          "yla-bc-beanie-grey-2"
         ]
       }
     ]
