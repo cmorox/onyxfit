@@ -1433,7 +1433,7 @@ window.ONYX_PRODUCTOS = [
       "M",
       "L",
       "XL",
-      "XXL"
+      "2XL"
     ],
     "colores": [
       {
@@ -1459,7 +1459,7 @@ window.ONYX_PRODUCTOS = [
       "M",
       "L",
       "XL",
-      "XXL"
+      "2XL"
     ],
     "colores": [
       {
@@ -1485,7 +1485,7 @@ window.ONYX_PRODUCTOS = [
       "M",
       "L",
       "XL",
-      "XXL"
+      "2XL"
     ],
     "colores": [
       {
@@ -1511,7 +1511,7 @@ window.ONYX_PRODUCTOS = [
       "M",
       "L",
       "XL",
-      "XXL"
+      "2XL"
     ],
     "colores": [
       {
