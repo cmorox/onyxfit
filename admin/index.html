@@ -411,6 +411,12 @@ button.stat { position: relative; cursor: pointer; padding-right: 26px; }
 button.stat::after { content: "›"; position: absolute; right: 10px; top: 50%; transform: translateY(-50%); font-size: 22px; line-height: 1; color: var(--hueso-2); }
 button.stat:hover { border-color: var(--hueso-3); }
 /* Aviso con «Deshacer» */
+/* Modo «Ordenar» del catálogo */
+.orden { grid-column: 1 / -1; display: grid; grid-template-columns: 1.4fr 1fr 1fr 1.4fr; gap: 6px; }
+.orden button { min-height: 44px; border-radius: 9px; border: 1px solid var(--linea); background: var(--carbon-3); font-weight: 800; font-size: 14px; }
+.orden button:disabled { opacity: .35; }
+.ayuda-orden { margin: 0 0 12px; padding: 12px 14px; border-radius: 10px; background: var(--carbon-3); border: 1px solid var(--hueso-3); font-size: 14px; }
+#ordenar[aria-pressed="true"] { background: var(--hueso); color: var(--carbon); border-color: var(--hueso); }
 .toast__acc { background: none; border: 1.5px solid currentColor; color: inherit; border-radius: 8px; padding: 6px 12px; min-height: 36px; font-weight: 800; font-size: 14px; }
 .toast__x { background: none; border: 0; color: inherit; font-size: 24px; line-height: 1; min-width: 36px; min-height: 36px; padding: 0; }
 .estado--error { color: #fff !important; background: var(--rojo-fuerte); padding: 3px 9px; border-radius: 7px; font-weight: 800; cursor: pointer; }
@@ -479,8 +485,10 @@ button.stat:hover { border-color: var(--hueso-3); }
     <div id="v-catalogo">
     <div class="barra">
       <input class="buscar" id="buscar" type="search" placeholder="Buscar prenda" autocomplete="off">
+      <button class="btn" id="ordenar" aria-pressed="false">Ordenar</button>
       <button class="btn btn--rojo" id="nueva">+ Prenda</button>
     </div>
+    <p class="ayuda-orden" id="ayuda-orden" hidden><b>Cambiando el orden.</b> Así se ven las prendas en la página. Usa «Inicio», ↑, ↓ y «Final»; cuando termines toca <b>Listo</b> y luego <b>Publicar</b>.</p>
     <p class="ayuda-ocultas" id="ayuda-ocultas" hidden><b>Se guardan, pero NO salen en la página.</b> Aquí van las prendas que compraste y todavía no llegan. Cuando lleguen, toca «Mostrar en la página» y luego «Publicar».</p>
     <p class="ayuda-g5" id="ayuda-g5" hidden>Las prendas de G5 salen en la pestaña «G5», arriba de la tienda (junto a «Tienda»). Si no hay ninguna, la pestaña no aparece.</p>
     <div class="lista" id="lista"><div class="vacio"><b>Cargando catálogo…</b></div></div>
@@ -546,7 +554,7 @@ button.stat:hover { border-color: var(--hueso-3); }
       </div>
       <div class="filtros" id="f-inv"></div>
       <div class="aviso aviso--amarillo" id="aviso-tallas" hidden><p id="aviso-tallas-t"></p><button type="button" class="btn btn--chico" id="btn-tallas">Ver qué cambia</button></div>
-      <p class="ayuda-g5" style="margin-top:0">Toca + y − para anotar cuántas piezas tienes. Contar no cambia la página: cuando termines, toca «Ver qué cambia» en el aviso amarillo y luego <b>Publicar</b>. Para agregar una prenda nueva o cambiar su precio, hazlo en Tienda o G5 (si no quieres que salga en la página, márcala como «Ocultar»). <span class="estado" data-estado></span></p>
+      <p class="ayuda-g5" style="margin-top:0">Toca <b>+</b> y <b>−</b> para contar tus piezas. Prendas nuevas, precios y fotos se cambian en <b>Página</b>. <span class="estado" data-estado></span></p>
       <div class="lista" id="list-inv"><div class="vacio"><b>Cargando inventario…</b></div></div>
     </div>
 
@@ -644,7 +652,7 @@ function numero(v) { var s = String(v == null ? "" : v).replace(/[^\d.]/g, ""); 
 var S = {
   llave: null, productos: [], original: "[]", textoOriginal: "", cabecera: "", head: null,
   subidas: {}, // ref de la foto -> { path, blob, url }
-  vista: "hoy", ed: null
+  vista: "hoy", ed: null, ordenar: false
 };
 
 /* ---------- avisos ---------- */
@@ -783,7 +791,9 @@ function pintar() {
   $("#n-tienda").textContent = n.tienda; $("#n-g5").textContent = n.g5; $("#n-ocultas").textContent = n.ocultas;
   $("#ayuda-ocultas").hidden = S.vista !== "ocultas";
   $$(".tab").forEach(function (t) { t.setAttribute("aria-selected", String(t.dataset.vista === S.vista)); });
-  $("#ayuda-g5").hidden = S.vista !== "g5";
+  $("#ayuda-g5").hidden = S.vista !== "g5" || S.ordenar;
+  $("#ayuda-orden").hidden = !S.ordenar;
+  $("#ordenar").setAttribute("aria-pressed", String(S.ordenar)); $("#ordenar").textContent = S.ordenar ? "Listo" : "Ordenar";
 
   var lista = cambios(), editadas = {};
   lista.forEach(function (c) { if (c.id) editadas[c.id] = 1; });
@@ -814,7 +824,8 @@ function pintar() {
         (foto ? '<img class="fila__foto" src="' + esc(rutaFoto(foto)) + '" alt="" loading="lazy">' : '<span class="fila__foto"></span>') +
         '<button type="button" class="fila__info" data-act="abrir"><small>' + esc(p.marca) + "</small><b>" + esc(p.nombre) + '</b><span class="fila__precio">' + precio + '</span><span class="chips">' + chips.join("") + "</span></button>" +
         (p.oculto ? '<button type="button" class="btn-mostrar" data-act="mostrar">Mostrar en la página</button>' : "") +
-        '<div class="mover"><button type="button" data-act="subir" aria-label="Subir"' + (k === 0 ? " disabled" : "") + '>↑</button><button type="button" data-act="bajar" aria-label="Bajar"' + (k === filas.length - 1 ? " disabled" : "") + ">↓</button></div></div>";
+        (S.ordenar ? '<div class="orden"><button type="button" data-act="inicio"' + (k === 0 ? " disabled" : "") + '>⤒ Inicio</button><button type="button" data-act="subir" aria-label="Subir uno"' + (k === 0 ? " disabled" : "") + '>↑</button>' +
+          '<button type="button" data-act="bajar" aria-label="Bajar uno"' + (k === filas.length - 1 ? " disabled" : "") + '>↓</button><button type="button" data-act="final"' + (k === filas.length - 1 ? " disabled" : "") + ">⤓ Final</button></div>" : "") + "</div>";
     }).join("");
   }
 
@@ -855,6 +866,14 @@ $("#lista").addEventListener("click", function (e) {
   var i = Number(b.closest(".fila").dataset.i);
   if (b.dataset.act === "abrir") return abrirEditor(i);
   if (b.dataset.act === "mostrar") return mostrarEnPagina(i);
+  // Al inicio o al final de su sección (Tienda, G5 u Ocultas)
+  if (b.dataset.act === "inicio" || b.dataset.act === "final") {
+    var pm = S.productos.splice(i, 1)[0], sc = seccion(pm), pos = [];
+    S.productos.forEach(function (x, j) { if (seccion(x) === sc) pos.push(j); });
+    var dest = !pos.length ? S.productos.length : b.dataset.act === "inicio" ? pos[0] : pos[pos.length - 1] + 1;
+    S.productos.splice(dest, 0, pm); huboCambio();
+    return toast("«" + pm.nombre + "» quedó " + (b.dataset.act === "inicio" ? "hasta arriba" : "hasta abajo"));
+  }
   // mover dentro de la misma sección
   var sec = seccion(S.productos[i]), paso = b.dataset.act === "subir" ? -1 : 1, j = i + paso;
   while (j >= 0 && j < S.productos.length && seccion(S.productos[j]) !== sec) j += paso;
@@ -863,6 +882,7 @@ $("#lista").addEventListener("click", function (e) {
   huboCambio();
 });
 $("#nueva").addEventListener("click", function () { abrirEditor(-1); });
+$("#ordenar").addEventListener("click", function () { S.ordenar = !S.ordenar; pintar(); });
 // Pasa una prenda de «Ocultas» a la página (necesita al menos una foto por color)
 function mostrarEnPagina(i) {
   var p = S.productos[i], sin = (p.colores || []).filter(function (c) { return !(c.fotos || []).length; });
@@ -2034,7 +2054,8 @@ function pintarInv() {
     return '<article class="tarjeta" data-id="' + esc(p.id) + '"><div class="prod__cab">' + mini(fotoDe(p), "mini-foto--lg") +
       '<div class="prod__nom"><small>' + esc(p.marca) + "</small><h3>" + esc(p.nombre) + '</h3><span class="chips">' + chips.join("") + "</span></div>" +
       '<div class="prod__precio"><b>' + (p.precio != null ? money(p.precio) : "Consultar") + '</b><button data-act="costo">' + (costo != null ? "costo " + money(costo) + (margen != null ? " · " + margen + "%" : "") : "poner costo") + "</button></div></div>" +
-      cols + (n != null || movimientos(p.id).length ? '<div class="acciones"><button class="btn btn--chico btn--linea" data-act="hist">Historial</button></div>' : "") + "</article>";
+      cols + (n != null || movimientos(p.id).length ? '<div class="acciones"><button class="btn btn--chico btn--linea" data-act="hist">Historial</button>' +
+        (n != null ? '<button class="btn btn--chico btn--linea" data-act="nocontar">Dejar de contar</button>' : "") + "</div>" : "") + "</article>";
   }).join("");
 }
 
@@ -2093,6 +2114,7 @@ $("#list-inv").addEventListener("click", function (e) {
   var id = b.closest(".tarjeta").dataset.id, act = b.dataset.act;
   if (act === "costo") return abrirCosto(id);
   if (act === "hist") return abrirHistorialPrenda(id);
+  if (act === "nocontar") return dejarDeContar(id);
   if (act === "mas" || act === "menos") {
     if (act === "menos" && !(Number((stockVisible(id)[b.dataset.color] || {})[b.dataset.talla]) > 0)) return;
     return moverStock(id, b.dataset.color, b.dataset.talla, act === "mas" ? 1 : -1);
@@ -2647,13 +2669,11 @@ function abrirHistorialPrenda(id) {
 function abrirCosto(id) {
   var p = porId(id); if (!p) return;
   var c = costoDe(id);
-  var tieneConteo = !!Object.keys(stockVisible(id)).length;
   abrirHoja("Costo",
     '<div class="prod__cab">' + mini(fotoDe(p), "mini-foto--lg") + '<div class="prod__nom"><small>' + esc(p.marca) + "</small><h3>" + esc(p.nombre) + "</h3>" +
       '<span class="pista">Precio en la página: ' + (p.precio != null ? money(p.precio) : "Consultar") + "</span></div></div>" +
     '<div class="campo"><label for="c-costo">Lo que te cuesta cada pieza</label><input id="c-costo" inputmode="numeric" value="' + (c != null ? esc(c) : "") + '" placeholder="Para calcular tu ganancia"><small id="c-margen"></small></div>' +
-    '<p class="pista" style="margin:0">Solo tú lo ves. El precio, el nombre y las fotos se cambian en Tienda o G5.</p>' +
-    (tieneConteo ? '<button type="button" class="mini" id="c-nocontar" style="align-self:flex-start">Dejar de contar las piezas de esta prenda</button>' : ""),
+    '<p class="pista" style="margin:0">Solo tú lo ves. El precio, el nombre y las fotos se cambian en Página.</p>',
     '<button type="button" class="btn btn--linea" data-cerrar2>Cancelar</button><button type="button" class="btn btn--rojo" id="c-ok">Guardar</button>');
   function margen() {
     var v = $("#c-costo").value.trim(), pr = num(p.precio);
@@ -2666,11 +2686,12 @@ function abrirCosto(id) {
     cambiar("inv", function (d) { var x = d.productos[id] || (d.productos[id] = {}); if (nuevo == null) delete x.costo; else x.costo = nuevo; }, "Costo")
       .then(function () { cerrarHoja(); toast("Costo guardado"); }, function (er) { ev.target.disabled = false; fallo(er); });
   });
-  if (tieneConteo) $("#c-nocontar").addEventListener("click", function () {
-    confirmar("¿Dejar de contar?", "Se borran las piezas anotadas de " + p.nombre + " (todos los colores). La prenda queda como «Sin contar».", "Dejar de contar", function () {
-      Object.keys(stockVisible(id)).forEach(function (cn) { PEND[clave(id, cn)] = "nocontar"; });
-      guardarInv(); cerrarHoja();
-    });
+}
+function dejarDeContar(id) {
+  var p = porId(id); if (!p) return;
+  confirmar("¿Dejar de contar?", "Se borran las piezas anotadas de " + p.nombre + " (todos los colores). La prenda queda como «Sin contar». Úsalo si ya no la vas a llevar en inventario.", "Dejar de contar", function () {
+    Object.keys(stockVisible(id)).forEach(function (cn) { PEND[clave(id, cn)] = "nocontar"; });
+    guardarInv(); toast("«" + p.nombre + "» quedó sin contar");
   });
 }
 
