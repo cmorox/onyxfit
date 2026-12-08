@@ -405,7 +405,8 @@ button.stat[aria-pressed="true"] { border-color: var(--rojo); }
         <input class="buscar" id="q-inv" type="search" placeholder="Buscar prenda" autocomplete="off">
       </div>
       <div class="filtros" id="f-inv"></div>
-      <p class="ayuda-g5" style="margin-top:0">Toca + y − para anotar cuántas piezas tienes. Las tallas que queden en 0 salen en la página con reloj de «sobre pedido»: cuando termines, toca <b>Publicar</b> abajo. Para agregar una prenda nueva o cambiar su precio, hazlo en Tienda o G5 (si no quieres que salga en la página, márcala como «Ocultar»). <span class="estado" data-estado></span></p>
+      <div class="aviso aviso--amarillo" id="aviso-tallas" hidden><p id="aviso-tallas-t"></p><button type="button" class="btn btn--chico" id="btn-tallas">Ver qué cambia</button></div>
+      <p class="ayuda-g5" style="margin-top:0">Toca + y − para anotar cuántas piezas tienes. Contar no cambia la página: cuando termines, toca «Ver qué cambia» en el aviso amarillo y luego <b>Publicar</b>. Para agregar una prenda nueva o cambiar su precio, hazlo en Tienda o G5 (si no quieres que salga en la página, márcala como «Ocultar»). <span class="estado" data-estado></span></p>
       <div class="lista" id="list-inv"><div class="vacio"><b>Cargando inventario…</b></div></div>
     </div>
 
@@ -866,7 +867,15 @@ $("#ed-listo").addEventListener("click", function () {
   if (!alta && S.vista !== seccion(p)) { S.vista = seccion(p); }
   dlgEd.close();
   huboCambio();
-  if (alta) { if (alta.alListo) alta.alListo(p, S.ed.costo); return; }
+  if (alta) {
+    // Si es oculta y sin fotos nuevas, se guarda en el catálogo en este momento: así la compra nunca queda apuntando a una prenda que no existe
+    if (p.oculto && !(p.colores || []).some(function (c) { return (c.fotos || []).some(function (f) { return S.subidas[f]; }); })) {
+      guardarPrendaYa(p).then(function () { toast("«" + p.nombre + "» quedó guardada en tu catálogo (oculta)"); }, function (e) {
+        mensaje("La prenda no se guardó todavía", "<p style='margin:0'>" + esc(errorGH(e)) + "</p><p style='margin:10px 0 0'>Sigue en borrador en este dispositivo. Toca «Publicar» cuando tengas internet.</p>");
+      });
+    }
+    if (alta.alListo) alta.alListo(p, S.ed.costo); return;
+  }
   toast("Guardada. Toca «Publicar» para subirla a la página.");
 });
 $("#ed-duplicar").addEventListener("click", function () {
@@ -958,10 +967,56 @@ $("#recortador").addEventListener("cancel", function (e) { e.preventDefault(); r
 
 /* ---------- publicar ---------- */
 $("#descartar").addEventListener("click", function () {
-  mensaje("¿Descartar cambios?", "<p style='margin:0'>Se pierden todos los cambios que no has publicado.</p>",
-    [{ t: "Cancelar" }, { t: "Descartar", peligro: true, fn: function () {
-      S.productos = JSON.parse(S.original); S.subidas = {}; try { localStorage.removeItem(K_BORRADOR); } catch (e) {} pintar(); toast("Cambios descartados"); } }]);
+  var nuevas = cambios().filter(function (c) { return c.t === "nueva"; }).map(function (c) { return c.id; });
+  var usadas = window.ONYXPANEL.enUso ? window.ONYXPANEL.enUso(nuevas) : [];
+  function descartar(guardar) {
+    var orig = JSON.parse(S.original);
+    // «Descartar lo demás»: las prendas nuevas que usan tus compras o encargos se quedan, en su lugar
+    S.productos.forEach(function (p, i) {
+      if (guardar.indexOf(p.id) < 0) return;
+      var pos = 0;
+      for (var k = i - 1; k >= 0; k--) { var j = orig.findIndex(function (x) { return x.id === S.productos[k].id; }); if (j >= 0) { pos = j + 1; break; } }
+      orig.splice(pos, 0, p);
+    });
+    S.productos = orig; if (!guardar.length) S.subidas = {};
+    try { localStorage.removeItem(K_BORRADOR); } catch (e) {}
+    if (guardar.length) guardarBorrador();
+    pintar(); if (window.ONYXPANEL.repintar) window.ONYXPANEL.repintar(); toast(guardar.length ? "Descartado lo demás · " + guardar.length + (guardar.length === 1 ? " prenda nueva se queda" : " prendas nuevas se quedan") : "Cambios descartados");
+  }
+  if (!usadas.length) return mensaje("¿Descartar cambios?", "<p style='margin:0'>Se pierden todos los cambios que no has publicado.</p>",
+    [{ t: "Cancelar" }, { t: "Descartar", peligro: true, fn: function () { descartar([]); } }]);
+  var noms = usadas.map(function (id) { var p = S.productos.find(function (x) { return x.id === id; }); return "<b>" + esc(p ? p.nombre : id) + "</b>"; }).join(", ");
+  mensaje("¿Descartar cambios?", "<p style='margin:0'>Ojo: " + noms + (usadas.length === 1 ? " es una prenda nueva que ya usas" : " son prendas nuevas que ya usas") +
+    " en tus compras, encargos o inventario. Si " + (usadas.length === 1 ? "la" : "las") + " descartas, esos registros se quedan sin prenda.</p>",
+    [{ t: "Cancelar" }, { t: "Descartar lo demás", rojo: true, fn: function () { descartar(usadas); } }, { t: "Descartar todo", peligro: true, fn: function () { descartar([]); } }]);
 });
+// Una prenda oculta dada de alta desde una compra se sube sola al catálogo, sin esperar a «Publicar».
+// Solo se sube ESA prenda: tus otros cambios pendientes siguen en borrador.
+function guardarPrendaYa(p) {
+  var base = JSON.parse(S.original);
+  if (base.some(function (x) { return x.id === p.id; })) return Promise.resolve();
+  var i = S.productos.indexOf(p), pos = 0;
+  for (var k = i - 1; k >= 0; k--) { var j = base.findIndex(function (x) { return x.id === S.productos[k].id; }); if (j >= 0) { pos = j + 1; break; } }
+  base.splice(pos, 0, limpiar(p));
+  var texto = serializar(base), head;
+  function listo(nuevoHead) {
+    S.head = nuevoHead || S.head; S.textoOriginal = texto; S.original = JSON.stringify(base.map(limpiar));
+    guardarBorrador(); pintar();
+  }
+  if (PRUEBA) return new Promise(function (ok) { setTimeout(function () { listo(null); ok(); }, 300); });
+  return gh("/git/ref/heads/" + RAMA).then(function (ref) {
+    head = ref.object.sha;
+    if (head === S.head) return;
+    return leerArchivo("productos.js", head).then(function (actual) { if (actual !== S.textoOriginal) { var e = new Error("conflicto"); e.conflicto = true; throw e; } });
+  }).then(function () { return gh("/git/commits/" + head); })
+    .then(function (c) { return gh("/git/trees", { method: "POST", body: { base_tree: c.tree.sha, tree: [{ path: "productos.js", mode: "100644", type: "blob", content: texto }] } }); })
+    .then(function (t) {
+      var ahora = new Date().toISOString();
+      return gh("/git/commits", { method: "POST", body: { message: "Panel: alta de " + p.nombre + " (oculta, desde una compra)", tree: t.sha, parents: [head], author: Object.assign({ date: ahora }, AUTOR), committer: Object.assign({ date: ahora }, AUTOR) } });
+    })
+    .then(function (c) { return gh("/git/refs/heads/" + RAMA, { method: "PATCH", body: { sha: c.sha } }).then(function () { return c.sha; }); })
+    .then(listo);
+}
 function aBase64(blob) {
   return new Promise(function (ok, mal) { var r = new FileReader(); r.onload = function () { ok(String(r.result).split(",")[1]); }; r.onerror = mal; r.readAsDataURL(blob); });
 }
@@ -1129,7 +1184,7 @@ $("#entrar").addEventListener("click", function () {
 // Lo que comparte este archivo con la parte de encargos, ventas e inventario (segundo script)
 window.ONYXPANEL = {
   S: S, PRUEBA: PRUEBA, AUTOR: AUTOR, esc: esc, dinero: dinero, norm: norm, copia: copia, toast: toast, mensaje: mensaje,
-  rutaFoto: rutaFoto, errorGH: errorGH, llave: function () { return S.llave; }, TALLAS_STD: TALLAS_STD,
+  rutaFoto: rutaFoto, errorGH: errorGH, limpiar: limpiar, llave: function () { return S.llave; }, TALLAS_STD: TALLAS_STD,
   ORDEN_TALLAS: ORDEN_TALLAS, huboCambio: function () { huboCambio(); },
   CATEGORIAS: CATEGORIAS,
   // Alta de prenda desde una compra: abre el editor con los datos llenos
@@ -1137,7 +1192,7 @@ window.ONYXPANEL = {
   sinPublicar: function (id) { return !JSON.parse(S.original).some(function (p) { return p.id === id; }); },
   cambiosCatalogo: function () { return cambios().length; },
   publicar: function () { $("#publicar").click(); },
-  alCargar: null, mostrar: null
+  alCargar: null, mostrar: null, enUso: null, repintar: null
 };
 // Sin llave guardada, /admin se ve como una página que no existe. Para entrar se abre
 // /admin/#<palabra secreta>; aquí solo está su huella (SHA-256), no la palabra.
@@ -1185,7 +1240,9 @@ function money(n) { return fmt.format(Math.round(Number(n) || 0)); }
 function num(v) { var n = Number(String(v == null ? "" : v).replace(/[^\d.]/g, "")); return isFinite(n) ? n : 0; }
 function hoy() { var d = new Date(); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); }
 var MESES = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"];
-function fdate(iso) { if (!iso) return ""; var p = String(iso).slice(0, 10).split("-"); return Number(p[2]) + " " + MESES[Number(p[1]) - 1] + (p[0] !== String(new Date().getFullYear()) ? " " + p[0] : ""); }
+// Con hora («2026-12-08T03:41:00Z») se muestra el día de México, no el de la hora universal
+function diaLocal(iso) { var s = String(iso || ""); if (s.indexOf("T") < 0) return s.slice(0, 10); var d = new Date(s); return isNaN(d) ? s.slice(0, 10) : d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); }
+function fdate(iso) { if (!iso) return ""; var p = diaLocal(iso).split("-"); return Number(p[2]) + " " + MESES[Number(p[1]) - 1] + (p[0] !== String(new Date().getFullYear()) ? " " + p[0] : ""); }
 function hace(iso) { if (!iso) return ""; var d = Math.floor((Date.now() - new Date(iso).getTime()) / 864e5); return d <= 0 ? "hoy" : d === 1 ? "ayer" : "hace " + d + " días"; }
 function digitos(t) { return String(t || "").replace(/\D/g, ""); }
 function waLink(t) { var d = digitos(t); if (d.length === 10) d = "52" + d; return d.length >= 11 ? "https://wa.me/" + d : ""; }
@@ -1264,7 +1321,7 @@ function cambiar(k, fn, mensaje) {
       var datos = clon(base);
       var r = fn(datos);
       if (r === false) return Promise.resolve(); // nada que cambiar
-      return escribir(k, datos, sha, mensaje).then(function (nuevo) { D[k] = datos; SHA[k] = nuevo; if (k === "inv") tallasDesdeInventario(); }, function (e) {
+      return escribir(k, datos, sha, mensaje).then(function (nuevo) { D[k] = datos; SHA[k] = nuevo; }, function (e) {
         if ((e.status === 409 || e.status === 422) && ++intento < 4) return leer(k).then(function (x) { return prueba(x.datos, x.sha); });
         throw e;
       });
@@ -1289,7 +1346,6 @@ function cargarDatos() {
     if (!Array.isArray(D.enc)) D.enc = []; if (!Array.isArray(D.ven)) D.ven = []; if (!Array.isArray(D.mov)) D.mov = [];
     if (!D.inv || typeof D.inv.productos !== "object") D.inv = { productos: {} };
     OK = true; cargadoEn = Date.now(); avisoSinDatos(""); estado(); pintar();
-    tallasDesdeInventario();
   }).catch(function (e) {
     avisoSinDatos(SIN_ACCESO
       ? "<p><b>Tu llave no tiene acceso a tus datos privados (onyxfit-datos).</b> Toca «Salir», crea una llave nueva en GitHub y en «Repository access» selecciona los dos repositorios: <b>onyxfit</b> y <b>onyxfit-datos</b>.</p>"
@@ -1308,46 +1364,82 @@ document.addEventListener("visibilitychange", function () {
    Por cada color CONTADO en el inventario, las tallas con piezas quedan «en existencia» y las demás
    salen en la página con reloj de «sobre pedido». Los colores sin contar no se tocan.
    G5 y prendas agotadas se quedan como están (no se vuelven a pedir).
-   Solo cambia el catálogo en el panel: se ve en la página cuando tocas «Publicar». */
-var avisoTallas = 0;
-function tallasDesdeInventario() {
-  var S = P.S, inv = (D.inv && D.inv.productos) || {};
-  if (!S.productos || !S.productos.length) return;
+   Ya NO se aplica solo: el botón «Actualizar tallas en la página» de Inventario muestra antes qué
+   cambiaría y tú decides. Al aceptar, cambia el catálogo en el panel y se ve en la página al tocar «Publicar». */
+function tallasNuevas(p, reg) {
   var orden = function (ts) { return ts.slice().sort(function (a, b) { return P.ORDEN_TALLAS.indexOf(a) - P.ORDEN_TALLAS.indexOf(b); }); };
-  var tocadas = 0;
-  S.productos.forEach(function (p) {
+  p = JSON.parse(JSON.stringify(p)); // copia: el catálogo no se toca hasta que aceptas
+  var colores = p.colores || [];
+  var eraPedido = !!p.sobrePedido;
+  var base = p.enExistencia; // existencia vieja a nivel prenda: pasa a cada color
+  delete p.enExistencia;
+  colores.forEach(function (c) {
+    var st = reg.stock[c.nombre];
+    var ofrecidas = c.tallas && c.tallas.length ? c.tallas : p.tallas && p.tallas.length ? p.tallas : P.TALLAS_STD;
+    if (!st) {
+      // Sin contar: si la prenda ya era «sobre pedido» conserva lo que tenía; si no, sigue viéndose disponible
+      if (!c.enExistencia) c.enExistencia = eraPedido ? (base || []).slice() : ofrecidas.slice();
+      return;
+    }
+    var hay = orden(Object.keys(st).filter(function (t) { return Number(st[t]) > 0; }));
+    // Una pieza de una talla que no se ofrece (p. ej. XXL) se agrega a las tallas de ese color
+    var extra = hay.filter(function (t) { return ofrecidas.indexOf(t) < 0; });
+    if (extra.length) c.tallas = orden(ofrecidas.concat(extra));
+    c.enExistencia = hay;
+  });
+  p.sobrePedido = true;
+  return p;
+}
+// Lista de prendas cuyas tallas en la página no coinciden con lo contado: [{ i, p (como quedaría), antes }]
+function cambiosTallas() {
+  var S = P.S, inv = (D.inv && D.inv.productos) || {}, l = [];
+  if (!OK || !S.productos || !S.productos.length) return l;
+  S.productos.forEach(function (p, i) {
     var reg = inv[p.id];
     if (p.g5 || p.agotado || !reg || !reg.stock) return;
-    var colores = p.colores || [];
-    if (!colores.some(function (c) { return reg.stock[c.nombre]; })) return;
-    var antes = JSON.stringify(p);
-    var eraPedido = !!p.sobrePedido;
-    var base = p.enExistencia; // existencia vieja a nivel prenda: pasa a cada color
-    delete p.enExistencia;
-    colores.forEach(function (c) {
-      var st = reg.stock[c.nombre];
-      var ofrecidas = c.tallas && c.tallas.length ? c.tallas : p.tallas && p.tallas.length ? p.tallas : P.TALLAS_STD;
-      if (!st) {
-        // Sin contar: si la prenda ya era «sobre pedido» conserva lo que tenía; si no, sigue viéndose disponible
-        if (!c.enExistencia) c.enExistencia = eraPedido ? (base || []).slice() : ofrecidas.slice();
-        return;
-      }
-      var hay = orden(Object.keys(st).filter(function (t) { return Number(st[t]) > 0; }));
-      // Una pieza de una talla que no se ofrece (p. ej. XXL) se agrega a las tallas de ese color
-      var extra = hay.filter(function (t) { return ofrecidas.indexOf(t) < 0; });
-      if (extra.length) c.tallas = orden(ofrecidas.concat(extra));
-      c.enExistencia = hay;
-    });
-    p.sobrePedido = true;
-    if (JSON.stringify(p) !== antes) tocadas++;
+    if (!(p.colores || []).some(function (c) { return reg.stock[c.nombre]; })) return;
+    var nuevo = tallasNuevas(p, reg);
+    if (JSON.stringify(P.limpiar(nuevo)) !== JSON.stringify(P.limpiar(p))) l.push({ i: i, p: nuevo, antes: p });
   });
-  if (!tocadas) return;
-  P.huboCambio();
-  // Un solo aviso por rato, aunque guardes muchas veces seguidas
-  if (Date.now() - avisoTallas > 20000) {
-    avisoTallas = Date.now();
-    toast("Tallas de " + tocadas + (tocadas === 1 ? " prenda" : " prendas") + " al día con tu inventario. Toca «Publicar» para verlas en la página.");
-  }
+  return l;
+}
+// Cómo se ve cada color en la página: «M, L» en existencia y el resto sobre pedido
+function resumenTallas(p) {
+  return (p.colores || []).map(function (c) {
+    var ofrecidas = c.tallas && c.tallas.length ? c.tallas : p.tallas && p.tallas.length ? p.tallas : P.TALLAS_STD;
+    var ex = !p.sobrePedido ? ofrecidas : c.enExistencia || p.enExistencia || [];
+    var ped = p.sobrePedido ? ofrecidas.filter(function (t) { return ex.indexOf(t) < 0; }) : [];
+    return { color: c.nombre, ex: ex.filter(function (t) { return ofrecidas.indexOf(t) >= 0; }), ped: ped };
+  });
+}
+function abrirTallas() {
+  var l = cambiosTallas();
+  if (!l.length) return toast("Las tallas de la página ya coinciden con tu inventario");
+  var linea = function (x) { return (x.ex.length ? '<span class="aviso-r aviso-r--verde">Tienes: ' + esc(x.ex.join(", ")) + "</span> " : '<span class="aviso-r aviso-r--rojo">Ninguna en existencia</span> ') + (x.ped.length ? '<span class="aviso-r aviso-r--amarillo">Sobre pedido: ' + esc(x.ped.join(", ")) + "</span>" : ""); };
+  var html = '<p style="margin:0 0 12px">Así cambiarían las tallas en la página según lo que contaste. Las que no tienes salen con reloj de «sobre pedido» (2 a 3 semanas). Revisa que esa prenda sí se pueda volver a pedir. Desmarca las que no quieras cambiar.</p>' +
+    l.map(function (x, k) {
+      var a = resumenTallas(x.antes), d = resumenTallas(x.p);
+      return '<label class="tarjeta" style="display:block;margin-bottom:10px;cursor:pointer"><span style="display:flex;gap:10px;align-items:center"><input type="checkbox" data-tal="' + k + '" checked style="width:22px;height:22px"><b>' + esc(x.p.marca + " " + x.p.nombre) + "</b></span>" +
+        d.map(function (c, j) {
+          var ant = a[j] || { ex: [], ped: [] }, igual = JSON.stringify(ant) === JSON.stringify(c);
+          return '<div style="margin-top:8px"><small style="color:var(--hueso-3)">' + esc(c.color) + (igual ? " · sin cambio" : "") + "</small>" +
+            (igual ? "" : '<div style="margin-top:4px"><small style="color:var(--hueso-3)">Antes:</small> ' + linea(ant) + '</div><div style="margin-top:4px"><small style="color:var(--hueso-3)">Después:</small> ' + linea(c) + "</div>") + "</div>";
+        }).join("") + "</label>";
+    }).join("");
+  abrirHoja("Actualizar tallas en la página", html,
+    '<button type="button" class="btn btn--linea" data-cerrar2>Cancelar</button><button type="button" class="btn btn--rojo" id="tal-ok">Cambiar tallas</button>');
+  $("#tal-ok").addEventListener("click", function () {
+    var n = 0;
+    $$("[data-tal]").forEach(function (cb) {
+      if (!cb.checked) return;
+      var x = l[Number(cb.dataset.tal)];
+      if (P.S.productos[x.i] === x.antes) { P.S.productos[x.i] = x.p; n++; }
+    });
+    cerrarHoja();
+    if (!n) return toast("No cambiaste ninguna prenda");
+    P.huboCambio(); pintar();
+    toast("Tallas de " + n + (n === 1 ? " prenda" : " prendas") + " cambiadas. Toca «Publicar» para verlas en la página.");
+  });
 }
 
 /* ---------- catálogo (de productos.js) ---------- */
@@ -1546,6 +1638,9 @@ function pintarInv() {
   $("#s-stockp").textContent = conPiezas + (conPiezas === 1 ? " prenda" : " prendas");
   $("#s-valor").textContent = OK ? money(valor) : "–";
   $("#s-sincontar").textContent = OK ? sinContar : "–";
+  var nTal = cambiosTallas().length;
+  $("#aviso-tallas").hidden = !nTal;
+  if (nTal) $("#aviso-tallas-t").innerHTML = "<b>Tu inventario no coincide con las tallas de la página en " + nTal + (nTal === 1 ? " prenda" : " prendas") + ".</b> La página no cambia hasta que lo revises.";
   $$("[data-invf]").forEach(function (x) { x.setAttribute("aria-pressed", String(UI.invF === x.dataset.invf)); });
   $("#f-inv").innerHTML = [["todos", "Todas"], ["existencia", "Con piezas"], ["sincontar", "Sin contar"], ["agotado", "Agotadas"], ["sobrepedido", "Sobre pedido"]]
     .map(function (c) { return '<button class="filtro" data-f="' + c[0] + '" aria-pressed="' + (UI.invF === c[0]) + '">' + c[1] + '<span class="n">' + cat.filter(FILTROS_INV[c[0]]).length + "</span></button>"; }).join("");
@@ -1638,6 +1733,7 @@ $("#list-inv").addEventListener("click", function (e) {
 $("#nuevo-enc").addEventListener("click", function () { if (listo()) abrirEncargo(null); });
 $("#nueva-ven").addEventListener("click", function () { if (listo()) abrirVenta(null); });
 $("#btn-lista").addEventListener("click", function () { if (listo()) abrirLista(); });
+$("#btn-tallas").addEventListener("click", function () { if (listo()) abrirTallas(); });
 
 /* ---------- hoja (diálogo) ---------- */
 var hoja = $("#hoja2");
@@ -1645,9 +1741,25 @@ function abrirHoja(titulo, cuerpo, pie) {
   $("#h2-t").textContent = titulo; $("#h2-c").innerHTML = cuerpo; $("#h2-p").innerHTML = pie;
   if (!hoja.open) hoja.showModal();
   $("#h2-c").scrollTop = 0;
+  // Foto de cómo quedó el formulario al abrirse, para saber si escribiste algo antes de cerrarlo
+  hoja._foto = null; var yo = hoja._n = (hoja._n || 0) + 1;
+  setTimeout(function () { if (hoja._n === yo) hoja._foto = fotoHoja(); }, 0);
+}
+function fotoHoja() {
+  var c = $("#h2-c");
+  return $$("input, select, textarea", c).map(function (el) { return el.type === "checkbox" || el.type === "radio" ? String(el.checked) : el.value; }).join("\u0001") +
+    "\u0002" + $$('[aria-pressed="true"]', c).map(function (b) { return b.dataset.v || ""; }).join("\u0001");
 }
 function cerrarHoja() { if (hoja.open) hoja.close(); }
-hoja.addEventListener("click", function (e) { if (e.target === hoja || e.target.closest("[data-cerrar2]")) cerrarHoja(); });
+// Cerrar con ×, «Cancelar», Esc, el gesto «atrás» o tocando afuera: si escribiste algo, pregunta antes
+function intentarCerrarHoja() {
+  if (!hoja.open) return;
+  if (hoja._foto == null || fotoHoja() === hoja._foto) return cerrarHoja();
+  P.mensaje("¿Salir sin guardar?", "<p style='margin:0'>Lo que escribiste en «" + esc($("#h2-t").textContent) + "» se va a perder.</p>",
+    [{ t: "Seguir editando" }, { t: "Salir sin guardar", peligro: true, fn: cerrarHoja }]);
+}
+hoja.addEventListener("click", function (e) { if (e.target === hoja || e.target.closest("[data-cerrar2]")) intentarCerrarHoja(); });
+hoja.addEventListener("cancel", function (e) { e.preventDefault(); intentarCerrarHoja(); });
 $("#h2-form").addEventListener("submit", function (e) { e.preventDefault(); });
 function segHTML(id, ops, val) { return '<div class="seg" id="' + id + '">' + ops.map(function (o) { return '<button type="button" data-v="' + esc(o) + '" aria-pressed="' + (o === val) + '">' + esc(o) + "</button>"; }).join("") + "</div>"; }
 function segVal(id) { var b = $("#" + id + ' [aria-pressed="true"]'); return b ? b.dataset.v : ""; }
@@ -1858,29 +1970,47 @@ function descontar(items, signo) {
 }
 function abrirEntrega(enc) {
   var tot = totalDe(enc.items), resta = Math.max(0, tot - num(enc.anticipo)), items = enc.items || [];
+  // Si un intento anterior ya registró la venta pero no alcanzó a marcar el encargo (se cayó el internet), se usa esa venta
+  var previa = !enc.ventaId && D.ven.find(function (v) { return v.encargoId === enc.id; });
+  var yaVenta = enc.ventaId || (previa ? previa.id : null);
+  // Las piezas de un encargo van directo al cliente: no entran al inventario al llegar, así que tampoco se descuentan.
+  // Solo si la sacaste de tu inventario (no la pediste) marca la casilla.
   var desc = elegibles(items).filter(function (i) { return i.descontado; }).length;
   abrirHoja("Entregar encargo",
     '<p style="margin:0">' + esc(enc.cliente || "Cliente") + " · " + items.length + (items.length === 1 ? " prenda" : " prendas") + "</p>" + renglonesHTML(items) +
     '<div class="total"><span>Te falta cobrar</span><b>' + money(resta) + "</b></div>" +
     '<div class="campo"><span class="lbl">¿Cómo te pagó?</span>' + segHTML("e-met", METODOS, "Efectivo") + "</div>" +
-    '<label class="check"><input type="checkbox" id="e-venta"' + (enc.ventaId ? " disabled" : " checked") + "> " + (enc.ventaId ? "Ya está registrado en ventas" : "Registrar en ventas (" + money(tot) + ")") + "</label>" +
-    '<label class="check"><input type="checkbox" id="e-inv"' + (desc && !enc.ventaId ? " checked" : " disabled") + "> " + (desc ? "Descontar " + desc + (desc === 1 ? " pieza" : " piezas") + " del inventario" : "Estas prendas no están contadas en el inventario") + "</label>",
+    '<label class="check"><input type="checkbox" id="e-venta"' + (yaVenta ? " disabled" : " checked") + "> " + (yaVenta ? "Ya está registrado en ventas" : "Registrar en ventas (" + money(tot) + ")") + "</label>" +
+    (yaVenta ? "" : desc
+      ? '<label class="check"><input type="checkbox" id="e-inv"> La saqué de mi inventario (no la pedí para este encargo): descontar ' + desc + (desc === 1 ? " pieza" : " piezas") + "</label>" +
+        '<p class="pista" style="margin:4px 0 0">Déjala sin marcar si la pediste para este cliente: esas piezas nunca entraron a tu inventario.</p>'
+      : ""),
     '<button type="button" class="btn btn--linea" data-cerrar2>Cancelar</button><button type="button" class="btn btn--rojo" id="e-ok">Marcar entregado</button>');
   $("#e-ok").addEventListener("click", function (ev) {
     ev.target.disabled = true;
-    var ahora = new Date().toISOString(), ventaId = enc.ventaId || null, regVenta = $("#e-venta").checked && !ventaId, bajar = $("#e-inv").checked, vitems = null;
-    var paso = Promise.resolve();
+    var ahora = new Date().toISOString(), ventaId = yaVenta, regVenta = !yaVenta && $("#e-venta").checked, bajar = !yaVenta && !!($("#e-inv") && $("#e-inv").checked);
+    var paso = Promise.resolve(), vitems = null, ventaLista = !!yaVenta;
     if (regVenta) {
       ventaId = nuevoId();
       vitems = bajar ? elegibles(items) : items.map(function (i) { return Object.assign({}, i, { descontado: false }); });
       var venta = { id: ventaId, fecha: hoy(), cliente: enc.cliente || "", tel: enc.tel || "", items: vitems, total: tot, metodo: segVal("e-met"), notas: "", encargoId: enc.id, creado: ahora };
-      paso = cambiar("ven", function (l) { l.push(venta); }, "Venta (encargo entregado)");
+      paso = cambiar("ven", function (l) {
+        // Nunca dos ventas del mismo encargo (por ejemplo, si otro dispositivo ya la registró)
+        var otra = l.find(function (v) { return v.encargoId === enc.id; });
+        if (otra) { ventaId = otra.id; vitems = null; return false; }
+        l.push(venta);
+      }, "Venta (encargo entregado)");
     }
     paso.then(function () {
+      if (regVenta) ventaLista = true;
       if (vitems) descontar(vitems, -1);
       else if (bajar && !regVenta) descontar(elegibles(items), -1);
       return cambiar("enc", function (l) { var x = l.find(function (y) { return y.id === enc.id; }); if (!x) return false; x.estado = "entregado"; x.ventaId = ventaId; x.entregado = ahora; x.actualizado = ahora; }, "Encargo entregado");
-    }).then(function () { cerrarHoja(); toast(regVenta ? "Entregado y registrado en ventas" : "Entregado"); }, function (er) { ev.target.disabled = false; fallo(er); });
+    }).then(function () { cerrarHoja(); toast(regVenta || yaVenta ? "Entregado y registrado en ventas" : "Entregado"); }, function (er) {
+      // Si la venta ya quedó guardada, el siguiente intento la reutiliza (no se duplica)
+      ev.target.disabled = false; fallo(er);
+      if (ventaLista && ventaId) { yaVenta = ventaId; var cv = $("#e-venta"); if (cv) { cv.checked = true; cv.disabled = true; } var ci = $("#e-inv"); if (ci) ci.disabled = true; }
+    });
   });
 }
 
@@ -2251,7 +2381,7 @@ function avisoAltas(ids) {
     (vis ? (vis === 1 ? "La que marcaste «Sí» sale" : "Las que marcaste «Sí» salen") + " en la página. " : "") +
     (ocu ? (ocu === 1 ? "La oculta no se ve en la página: solo queda registrada" : "Las ocultas no se ven en la página: solo quedan registradas") + " para tu inventario." : "") + "</p>" +
     (P.cambiosCatalogo() > nuevas.length ? "<p class='pista' style='margin:10px 0 0'>Ojo: también se publicarán otros cambios del catálogo que tenías pendientes.</p>" : ""),
-    [{ t: "Después" }, { t: "Publicar ahora", rojo: true, fn: P.publicar }]);
+    [{ t: "Publicar después" }, { t: "Publicar ahora", rojo: true, fn: P.publicar }]);
 }
 // Adivina marca y categoría para la prenda nueva (se pueden cambiar en el editor)
 function marcas() { var l = []; (P.S.productos || []).forEach(function (p) { if (p.marca && l.indexOf(p.marca) < 0) l.push(p.marca); }); return l; }
@@ -2547,6 +2677,14 @@ function abrirCliente(k) {
 /* ---------- conexión con el panel ---------- */
 P.mostrar = function (v) { vistaActual = v; pintar(); if (OK && Date.now() - cargadoEn > 60000 && !enCola && !pendientesInv()) cargarDatos(); };
 P.alCargar = function () { cargarDatos(); };
+P.repintar = function () { pintar(); };
+// Prendas (por id) que ya usan tus compras, encargos, ventas o inventario: «Descartar» avisa antes de borrarlas
+P.enUso = function (ids) {
+  var u = {};
+  [D.mov, D.enc, D.ven].forEach(function (l) { (l || []).forEach(function (r) { (r.items || []).forEach(function (i) { if (i.invId) u[i.invId] = 1; }); }); });
+  Object.keys((D.inv && D.inv.productos) || {}).forEach(function (id) { u[id] = 1; });
+  return ids.filter(function (id) { return u[id]; });
+};
 if (P.S.productos && P.S.productos.length) cargarDatos();
 // Cuando vuelves a Tienda o G5, la vista de datos se queda quieta
 $$(".tab").forEach(function (t) { t.addEventListener("click", function () { if (t.dataset.vista === "tienda" || t.dataset.vista === "g5" || t.dataset.vista === "ocultas") vistaActual = null; }); });
