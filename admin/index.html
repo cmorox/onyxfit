@@ -399,6 +399,19 @@ body { padding-bottom: calc(160px + env(safe-area-inset-bottom, 0px)); }
 .bit__d--mas { color: #7be3b0; } .bit__d--menos { color: var(--rojo-texto); }
 .bit li span { min-width: 0; overflow-wrap: anywhere; } .bit li span small { display: block; color: var(--hueso-2); font-size: 13px; }
 .bit li > small { color: var(--hueso-2); font-size: 13px; white-space: nowrap; }
+/* Renglones de encargo y venta con etiquetas y piezas (como en compra) */
+.renglon__r { grid-template-columns: minmax(0, 1.2fr) minmax(0, .8fr) minmax(0, .55fr) minmax(0, 1fr); }
+@media (max-width: 420px) { .renglon__r { grid-template-columns: 1fr 1fr; } .renglon__r .r-precio { grid-column: auto; } }
+/* Mes de Ventas con flechas */
+.mesnav { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 0 0 4px; }
+.mesnav b { font-size: 17px; text-align: center; flex: 1; }
+.mesnav .btn { min-width: 52px; min-height: 44px; font-size: 22px; padding: 4px 10px; }
+/* Números de arriba que se pueden tocar: llevan flechita */
+button.stat { position: relative; cursor: pointer; padding-right: 26px; }
+button.stat::after { content: "›"; position: absolute; right: 10px; top: 50%; transform: translateY(-50%); font-size: 22px; line-height: 1; color: var(--hueso-2); }
+button.stat:hover { border-color: var(--hueso-3); }
+/* Aviso con «Deshacer» */
+.toast__acc { background: none; border: 1.5px solid currentColor; color: inherit; border-radius: 8px; padding: 6px 12px; min-height: 36px; font-weight: 800; font-size: 14px; }
 .toast__x { background: none; border: 0; color: inherit; font-size: 24px; line-height: 1; min-width: 36px; min-height: 36px; padding: 0; }
 .estado--error { color: #fff !important; background: var(--rojo-fuerte); padding: 3px 9px; border-radius: 7px; font-weight: 800; cursor: pointer; }
 </style>
@@ -495,8 +508,8 @@ body { padding-bottom: calc(160px + env(safe-area-inset-bottom, 0px)); }
       <div class="aviso aviso--rojo" data-sin-datos hidden></div>
       <div class="barra">
         <input class="buscar" id="q-ven" type="search" placeholder="Buscar cliente o prenda" autocomplete="off">
-        <input class="buscar" id="mes" type="month" style="flex:0 1 160px">
       </div>
+      <div class="mesnav"><button type="button" class="btn btn--chico" id="mes-ant" aria-label="Mes anterior">‹</button><b id="mes-txt"></b><button type="button" class="btn btn--chico" id="mes-sig" aria-label="Mes siguiente">›</button><input type="hidden" id="mes"></div>
       <div class="stats">
         <div class="stat"><small>Vendido</small><strong id="s-vendido">–</strong><em id="s-ventasn">–</em></div>
         <div class="stat"><small>Piezas</small><strong id="s-piezas">–</strong><em id="s-metodos">–</em></div>
@@ -637,14 +650,16 @@ var S = {
 /* ---------- avisos ---------- */
 var toastT;
 // toast(texto) se va solo en 3 s; toast(texto, true) es un error: sale en rojo y se queda hasta que lo cierras
-function toast(t, error) {
+// toast(texto, false, { t: "Deshacer", fn }) muestra un botón en el aviso y dura 7 s
+function toast(t, error, accion) {
   var el = $("#toast"); el.hidden = false;
   el.classList.toggle("toast--error", !!error);
   if (error) { el.innerHTML = "<span>" + esc(t) + '</span><button type="button" class="toast__x" aria-label="Cerrar aviso">×</button>'; el.querySelector(".toast__x").onclick = cerrarToast; }
+  else if (accion) { el.innerHTML = "<span>" + esc(t) + '</span><button type="button" class="toast__acc">' + esc(accion.t) + "</button>"; el.querySelector(".toast__acc").onclick = function () { cerrarToast(); accion.fn(); }; }
   else el.textContent = t;
   // Como «popover» queda encima de las ventanas abiertas (si no, se escondía detrás)
   if (el.showPopover) { try { if (el.matches(":popover-open")) el.hidePopover(); el.showPopover(); } catch (e) {} }
-  clearTimeout(toastT); if (!error) toastT = setTimeout(cerrarToast, 3200);
+  clearTimeout(toastT); if (!error) toastT = setTimeout(cerrarToast, accion ? 7000 : 3200);
 }
 function cerrarToast() { var el = $("#toast"); el.hidden = true; if (el.hidePopover) { try { el.hidePopover(); } catch (e) {} } }
 function mensaje(titulo, html, botones) {
@@ -1865,9 +1880,9 @@ $("#v-hoy").addEventListener("click", function (e) {
 function vacioHTML(t, d) { return '<div class="vacio"><b>' + t + "</b>" + (d || "") + "</div>"; }
 
 function renglonesHTML(items) {
-  return '<ul class="renglones">' + (items || []).map(function (i) {
-    var p = i.invId ? porId(i.invId) : porNombre(i.prod);
-    return "<li>" + mini(fotoDe(p, i.color)) + '<span class="rn">' + esc(i.prod || "Prenda") + " <small>" + esc([i.color, i.talla].filter(Boolean).join(" · ")) + '</small></span><span class="rp">' + (i.precio ? money(i.precio) : "") + "</span></li>";
+  return '<ul class="renglones">' + agrupar(items).map(function (i) {
+    var p = i.invId ? porId(i.invId) : porNombre(i.prod), n = i.cant;
+    return "<li>" + mini(fotoDe(p, i.color)) + '<span class="rn">' + (n > 1 ? "<b>" + n + "×</b> " : "") + esc(i.prod || "Prenda") + " <small>" + esc([i.color, i.talla].filter(Boolean).join(" · ")) + '</small></span><span class="rp">' + (i.precio ? money(i.precio) + (n > 1 ? " c/u" : "") : "") + "</span></li>";
   }).join("") + "</ul>";
 }
 
@@ -1910,8 +1925,12 @@ function pintarEnc() {
 
 function pintarVen() {
   if (!$("#mes").value) $("#mes").value = UI.mes;
-  var mes = $("#mes").value || UI.mes;
-  var delMes = D.ven.filter(function (v) { return String(v.fecha || "").indexOf(mes) === 0; });
+  var mes = $("#mes").value || UI.mes, q = norm($("#q-ven").value);
+  // Al buscar se ven las ventas de todos los meses, y los números de arriba son solo de lo encontrado
+  var delMes = q ? D.ven.filter(function (v) { return norm([v.cliente, v.tel, v.notas, v.metodo, v.canal, v.ciudad].concat((v.items || []).map(function (i) { return i.prod + " " + i.color + " " + i.talla; })).join(" ")).indexOf(q) >= 0; })
+    : D.ven.filter(function (v) { return String(v.fecha || "").indexOf(mes) === 0; });
+  var mt = fmes(mes); $("#mes-txt").textContent = q ? "Todos los meses (buscando)" : mt.charAt(0).toUpperCase() + mt.slice(1);
+  $("#mes-ant").disabled = !!q; $("#mes-sig").disabled = !!q || mes >= hoy().slice(0, 7);
   var tot = delMes.reduce(function (s, v) { return s + num(v.total); }, 0), piezas = 0, gan = 0, nCosto = 0, porM = {}, porC = {}, porL = {};
   delMes.forEach(function (v) {
     // Si la venta trae pagos separados (anticipo + resto), cada uno cuenta en su método
@@ -1921,7 +1940,7 @@ function pintarVen() {
     (v.items || []).forEach(function (i) { piezas++; var c = costoVendido(i); if (c != null) { gan += num(i.precio) - c; nCosto++; } });
   });
   $("#s-vendido").textContent = OK ? money(tot) : "–";
-  $("#s-ventasn").textContent = delMes.length + (delMes.length === 1 ? " venta" : " ventas");
+  $("#s-ventasn").textContent = delMes.length + (delMes.length === 1 ? " venta" : " ventas") + (q ? (delMes.length === 1 ? " encontrada" : " encontradas") : "");
   $("#s-piezas").textContent = OK ? piezas : "–";
   $("#s-metodos").textContent = Object.keys(porM).length ? Object.keys(porM).map(function (k) { return k.slice(0, 5) + ". " + money(porM[k]); }).join(" · ") : "este mes";
   $("#s-ganancia").textContent = nCosto ? money(gan) : "–";
@@ -1934,11 +1953,10 @@ function pintarVen() {
   };
   $("#s-canales").innerHTML = OK && delMes.length ? '<div><b>Por dónde llegó:</b> ' + reparto(porC, CANALES) + '</div><div style="margin-top:6px"><b>Entrega:</b> ' + reparto(porL, CIUDADES) + "</div>" : "";
   if (!OK) return;
-  var q = norm($("#q-ven").value);
-  var l = q ? D.ven.filter(function (v) { return norm([v.cliente, v.tel, v.notas, v.metodo, v.canal, v.ciudad].concat((v.items || []).map(function (i) { return i.prod + " " + i.color + " " + i.talla; })).join(" ")).indexOf(q) >= 0; }) : delMes;
+  var l = delMes;
   l = l.slice().sort(function (a, b) { return String(b.fecha).localeCompare(String(a.fecha)) || String(b.creado).localeCompare(String(a.creado)); });
   if (!l.length) {
-    $("#list-ven").innerHTML = D.ven.length ? vacioHTML("Sin ventas en este mes", "Cambia el mes arriba o busca por nombre.")
+    $("#list-ven").innerHTML = D.ven.length ? (q ? vacioHTML("No encontré ventas con eso", "Prueba con otra parte del nombre o de la prenda.") : vacioHTML("Sin ventas en este mes", "Cambia de mes con las flechas o busca por nombre."))
       : vacioHTML("Aún no hay ventas", "Toca «+ Venta» cada vez que vendas algo. Si la prenda está contada en tu inventario, se descuenta sola. Al entregar un encargo también se registra aquí.");
     return;
   }
@@ -2028,7 +2046,12 @@ $$("[data-invf]").forEach(function (b) { b.addEventListener("click", function ()
 $("#q-enc").addEventListener("input", pintarEnc);
 $("#q-ven").addEventListener("input", pintarVen);
 $("#q-inv").addEventListener("input", pintarInv);
-$("#mes").addEventListener("change", function () { UI.mes = $("#mes").value || hoy().slice(0, 7); pintarVen(); });
+function moverMes(d) {
+  var p = ($("#mes").value || UI.mes).split("-").map(Number), f = new Date(p[0], p[1] - 1 + d, 1);
+  UI.mes = f.getFullYear() + "-" + String(f.getMonth() + 1).padStart(2, "0"); $("#mes").value = UI.mes; pintarVen();
+}
+$("#mes-ant").addEventListener("click", function () { moverMes(-1); });
+$("#mes-sig").addEventListener("click", function () { moverMes(1); });
 $$("[data-estado]").forEach(function (el) { el.addEventListener("click", function () { if (Object.keys(PEND).length) guardarInv(); }); });
 
 function listo() { if (OK) return true; toast(SIN_ACCESO ? "Tu llave no tiene acceso a onyxfit-datos" : "Todavía cargando tus datos…"); return false; }
@@ -2048,9 +2071,15 @@ $("#list-enc").addEventListener("click", function (e) {
   if (act === "sig") {
     var sig = ESTADOS[enc.estado].sig;
     if (sig === "entregado") return abrirVenta(null, { encargoId: enc.id });
+    var antes = enc.estado;
     b.disabled = true;
-    cambiar("enc", function (l) { var x = l.find(function (y) { return y.id === enc.id; }); if (!x) return false; x.estado = sig; x.actualizado = new Date().toISOString(); }, "Encargo: " + ESTADOS[sig].t)
-      .then(function () { toast(ESTADOS[sig].t); }, function (er) { b.disabled = false; fallo(er); });
+    cambiar("enc", function (l) { var x = l.find(function (y) { return y.id === enc.id; }); if (!x || x.estado !== antes) return false; x.estado = sig; x.actualizado = new Date().toISOString(); }, "Encargo: " + ESTADOS[sig].t)
+      .then(function () {
+        toast((folioTxt(enc) ? folioTxt(enc) + " · " : "") + ESTADOS[sig].t, false, { t: "Deshacer", fn: function () {
+          cambiar("enc", function (l) { var x = l.find(function (y) { return y.id === enc.id; }); if (!x || x.estado !== sig) return false; x.estado = antes; x.actualizado = new Date().toISOString(); }, "Deshacer: " + ESTADOS[antes].t)
+            .then(function () { toast("Regresó a «" + ESTADOS[antes].t + "»"); }, fallo);
+        } });
+      }, function (er) { b.disabled = false; fallo(er); });
   }
 });
 $("#list-ven").addEventListener("click", function (e) {
@@ -2157,15 +2186,15 @@ var sec = 0;
 function renglonHTML(it, modo) {
   var k = ++sec;
   var compra = modo === "compra";
-  // En compras cada campo lleva su etiqueta (los números solos no se entienden)
-  function et(t) { return compra ? '<label class="r-campo"><span>' + t + "</span>" : ""; }
-  var fin = compra ? "</label>" : "";
+  // Cada campo lleva su etiqueta (los números solos no se entienden)
+  function et(t) { return '<label class="r-campo"><span>' + t + "</span>"; }
+  var fin = "</label>";
   return '<div class="renglon' + (compra ? " renglon--compra" : "") + '" data-k="' + k + '"><div class="renglon__top"><span class="r-foto">' + mini("") + '</span><input class="r-prod" placeholder="Prenda (escribe para buscar)" value="' + esc(it.prod || "") + '" autocomplete="off" role="combobox" aria-autocomplete="list"><button type="button" class="renglon__x" data-quitar aria-label="Quitar prenda">×</button></div>' +
     '<div class="sug" role="listbox" hidden></div>' +
     '<div class="renglon__r">' + et("Color") + '<input class="r-color" list="dl-c' + k + '" placeholder="Color" value="' + esc(it.color || "") + '" autocomplete="off"><datalist id="dl-c' + k + '"></datalist>' + fin +
     et("Talla") + '<select class="r-talla" aria-label="Talla"></select>' + fin +
-    (compra ? et("Piezas") + '<input class="r-cant" inputmode="numeric" placeholder="1" aria-label="Piezas" value="' + esc(it.cant || 1) + '">' + fin : "") +
-    et("Costo c/u") + '<input class="r-precio" inputmode="numeric" placeholder="' + (compra ? "$ opcional" : "Precio $") + '" aria-label="' + (compra ? "Lo que pagaste por cada pieza" : "Precio") + '" value="' + (it.precio ? esc(it.precio) : "") + '">' + fin + '</div>' +
+    et("Piezas") + '<input class="r-cant" inputmode="numeric" placeholder="1" aria-label="Piezas" value="' + esc(it.cant || 1) + '">' + fin +
+    et(compra ? "Costo c/u" : "Precio c/u") + '<input class="r-precio" inputmode="numeric" placeholder="' + (compra ? "$ opcional" : "$") + '" aria-label="' + (compra ? "Lo que pagaste por cada pieza" : "Precio de cada pieza") + '" value="' + (it.precio ? esc(it.precio) : "") + '">' + fin + '</div>' +
     (modo === "venta" || compra ? '<div class="pista r-pista"></div>' : "") + "</div>";
 }
 function hidratar(row, it, modo) {
@@ -2199,9 +2228,10 @@ function hidratar(row, it, modo) {
     var st = stockVisible(p.id)[cn.nombre];
     if (!st) { h.textContent = "Este color no está contado en el inventario: no se descontará."; return; }
     var hay = Object.keys(st).filter(function (t) { return st[t] > 0; }).map(function (t) { return t + "×" + st[t]; }).join(", ");
-    var tl = $(".r-talla", row).value, k = tl ? Number(st[tl]) || 0 : null;
-    // Con la talla elegida: verde si la tienes (se descuenta), amarillo si no (no se descuenta)
-    h.innerHTML = (tl ? (k > 0 ? '<span class="aviso-r aviso-r--verde">✓ Tienes ' + esc(tl) + "×" + k + ": se descuenta 1</span> "
+    var tl = $(".r-talla", row).value, k = tl ? Number(st[tl]) || 0 : null, pz = Math.max(1, Math.round(num(($(".r-cant", row) || {}).value)) || 1);
+    // Con la talla elegida: verde si la tienes (se descuenta), amarillo si no te alcanza (no se descuenta lo que falta)
+    h.innerHTML = (tl ? (k >= pz ? '<span class="aviso-r aviso-r--verde">✓ Tienes ' + esc(tl) + "×" + k + ": " + (pz === 1 ? "se descuenta 1" : "se descuentan " + pz) + "</span> "
+        : k > 0 ? '<span class="aviso-r aviso-r--amarillo">Solo tienes ' + esc(tl) + "×" + k + ": se descuentan " + k + " de " + pz + "</span> "
         : '<span class="aviso-r aviso-r--amarillo">No tienes ' + esc(tl) + " en inventario: no se descontará. ¿La vendiste de un encargo o falta contarla?</span> ") : "") +
       (hay ? "En inventario: <b>" + esc(hay) + "</b>" : "No hay piezas de este color en el inventario.");
   }
@@ -2242,14 +2272,29 @@ function agregarRenglon(caja, it, modo) {
   caja.insertAdjacentHTML("beforeend", renglonHTML(it || {}, modo));
   var row = caja.lastElementChild; hidratar(row, it || {}, modo); return row;
 }
+// En compras el renglón guarda «cant». En encargos y ventas cada pieza es un renglón propio (así se descuenta y se cobra pieza por pieza):
+// «Piezas: 3» se guarda como 3 renglones iguales, y al abrirlo otra vez se ven juntos (agrupar).
 function leerRenglones(caja) {
-  return $$(".renglon", caja).map(function (row) {
+  var r = [];
+  $$(".renglon", caja).forEach(function (row) {
     var prod = $(".r-prod", row).value.trim(), p = porNombre(prod), color = $(".r-color", row).value.trim();
+    if (!prod) return;
     if (p) { var c = (p.colores || []).find(function (x) { return norm(x.nombre) === norm(color); }); if (c) color = c.nombre; }
     var o = { prod: p ? nombreDe(p) : prod, invId: p ? p.id : null, color: color, talla: tallaStd($(".r-talla", row).value), precio: num($(".r-precio", row).value) };
-    var ci = $(".r-cant", row); if (ci) o.cant = Math.max(1, Math.round(num(ci.value)) || 1);
-    return o;
-  }).filter(function (i) { return i.prod; });
+    var ci = $(".r-cant", row), n = ci ? Math.min(50, Math.max(1, Math.round(num(ci.value)) || 1)) : 1;
+    if (row.classList.contains("renglon--compra")) { o.cant = n; r.push(o); return; }
+    for (var k = 0; k < n; k++) r.push(Object.assign({}, o));
+  });
+  return r;
+}
+function agrupar(items) {
+  var r = [];
+  (items || []).forEach(function (i) {
+    var u = r[r.length - 1];
+    if (u && i.prod && u.prod === i.prod && (u.invId || null) === (i.invId || null) && (u.color || "") === (i.color || "") && (u.talla || "") === (i.talla || "") && num(u.precio) === num(i.precio)) u.cant++;
+    else r.push(Object.assign({}, i, { cant: 1 }));
+  });
+  return r;
 }
 
 /* ---------- encargo ---------- */
@@ -2278,7 +2323,7 @@ function abrirEncargo(enc, pre) {
   $("#f-ant").addEventListener("input", function () { $("#f-antm").hidden = !num($("#f-ant").value); });
   function upd() { $("#f-total").textContent = money(totalDe(leerRenglones(caja))); }
   conectarRenglones(caja, "encargo", upd);
-  (e.items && e.items.length ? e.items : [{}]).forEach(function (it) { agregarRenglon(caja, it, "encargo"); });
+  (e.items && e.items.length ? agrupar(e.items) : [{}]).forEach(function (it) { agregarRenglon(caja, it, "encargo"); });
   upd();
   $("#f-add").addEventListener("click", function () { $(".r-prod", agregarRenglon(caja, {}, "encargo")).focus(); });
   if (!enc && !(pre && (pre.cliente || pre.tel))) setTimeout(function () { $("#f-cli").focus(); }, 50);
@@ -2286,6 +2331,8 @@ function abrirEncargo(enc, pre) {
     var items = leerRenglones(caja), cliente = $("#f-cli").value.trim(), tel = $("#f-tel").value.trim();
     if (!cliente && !tel) { toast("Pon al menos el nombre o el número"); return; }
     if (!items.length) { toast("Anota qué prenda pidió"); return; }
+    var totF = totalDe(items), antF = num($("#f-ant").value);
+    if (totF && antF > totF) { toast("El anticipo (" + money(antF) + ") es mayor que el total del encargo (" + money(totF) + "). Revisa los precios o el anticipo.", true); $("#f-ant").focus(); return; }
     var ahora = new Date().toISOString();
     var dato = { id: enc ? enc.id : nuevoId(), cliente: cliente, tel: tel, items: items, anticipo: num($("#f-ant").value), estado: $("#f-est").disabled && enc ? enc.estado : $("#f-est").value, notas: $("#f-not").value.trim(),
       creado: enc ? enc.creado : ahora, actualizado: ahora, ventaId: enc ? (enc.ventaId || null) : null, folio: enc ? (enc.folio || null) : null,
@@ -2466,13 +2513,13 @@ function abrirVenta(v, pre) {
       (num(encSel.anticipo) ? "<br><b>Anticipo de " + esc(folioTxt(encSel) || "este encargo") + ": " + money(encSel.anticipo) + " (" + esc(encSel.anticipoMetodo || "sin método") + ") · te falta cobrar " + money(Math.max(0, tot - num(encSel.anticipo))) + "</b>" : "") : "";
   }
   conectarRenglones(caja, "venta", upd);
-  if (!v) (e.items && e.items.length ? e.items : [{}]).forEach(function (it) { agregarRenglon(caja, it, "venta"); });
+  if (!v) (e.items && e.items.length ? agrupar(e.items) : [{}]).forEach(function (it) { agregarRenglon(caja, it, "venta"); });
   // Al elegir un encargo se llenan sus prendas y el cliente; después ajustas lo que al final se llevó
   function usarEncargo(id) {
     encSel = opEnc.find(function (x) { return x.id === id; }) || null;
     caja.innerHTML = "";
     var its = encSel ? (encSel.items || []).map(function (i) { return { prod: i.prod, invId: i.invId, color: i.color, talla: i.talla, precio: i.precio }; }) : [{}];
-    (its.length ? its : [{}]).forEach(function (it) { agregarRenglon(caja, it, "venta"); });
+    (its.length ? agrupar(its) : [{}]).forEach(function (it) { agregarRenglon(caja, it, "venta"); });
     $("#v-metl").textContent = encSel && num(encSel.anticipo) ? "¿Cómo te pagó el resto?" : "Pago";
     if (encSel) {
       segPoner("v-canal", encSel.canal); segPoner("v-ciudad", encSel.ciudad);
