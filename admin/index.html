@@ -1432,7 +1432,21 @@ document.addEventListener("visibilitychange", function () {
    G5 y prendas agotadas se quedan como están (no se vuelven a pedir).
    Ya NO se aplica solo: el botón «Actualizar tallas en la página» de Inventario muestra antes qué
    cambiaría y tú decides. Al aceptar, cambia el catálogo en el panel y se ve en la página al tocar «Publicar». */
-function tallasNuevas(p, reg) {
+// Piezas de compras que todavía no llegan: { prenda: { color: { talla: piezas } } }
+function enCamino() {
+  var r = {};
+  (D.mov || []).forEach(function (m) {
+    if (m.tipo !== "compra" || m.llego || m.inicial) return;
+    (m.items || []).forEach(function (i) {
+      if (!i.invId || !i.color || !i.talla) return;
+      var a = r[i.invId] = r[i.invId] || {}, b = a[i.color] = a[i.color] || {};
+      b[i.talla] = (b[i.talla] || 0) + cantDe(i);
+    });
+  });
+  return r;
+}
+function tallasNuevas(p, reg, camino) {
+  camino = camino || {};
   var orden = function (ts) { return ts.slice().sort(function (a, b) { return P.ORDEN_TALLAS.indexOf(a) - P.ORDEN_TALLAS.indexOf(b); }); };
   p = JSON.parse(JSON.stringify(p)); // copia: el catálogo no se toca hasta que aceptas
   var colores = p.colores || [];
@@ -1447,7 +1461,9 @@ function tallasNuevas(p, reg) {
       if (!c.enExistencia) c.enExistencia = eraPedido ? (base || []).slice() : ofrecidas.slice();
       return;
     }
-    var hay = orden(Object.keys(st).filter(function (t) { return Number(st[t]) > 0; }));
+    // Lo que ya compraste y viene en camino cuenta como «la tienes»: no se manda a sobre pedido
+    var cam = camino[c.nombre] || {};
+    var hay = orden(Object.keys(st).concat(Object.keys(cam)).filter(function (t, k, l) { return l.indexOf(t) === k && (Number(st[t]) > 0 || cam[t] > 0); }));
     // Una pieza de una talla que no se ofrece (p. ej. XXL) se agrega a las tallas de ese color
     var extra = hay.filter(function (t) { return ofrecidas.indexOf(t) < 0; });
     if (extra.length) c.tallas = orden(ofrecidas.concat(extra));
@@ -1460,12 +1476,13 @@ function tallasNuevas(p, reg) {
 function cambiosTallas() {
   var S = P.S, inv = (D.inv && D.inv.productos) || {}, l = [];
   if (!OK || !S.productos || !S.productos.length) return l;
+  var cam = enCamino();
   S.productos.forEach(function (p, i) {
     var reg = inv[p.id];
     if (p.g5 || p.agotado || !reg || !reg.stock) return;
     if (!(p.colores || []).some(function (c) { return reg.stock[c.nombre]; })) return;
-    var nuevo = tallasNuevas(p, reg);
-    if (JSON.stringify(P.limpiar(nuevo)) !== JSON.stringify(P.limpiar(p))) l.push({ i: i, p: nuevo, antes: p });
+    var nuevo = tallasNuevas(p, reg, cam[p.id]);
+    if (JSON.stringify(P.limpiar(nuevo)) !== JSON.stringify(P.limpiar(p))) l.push({ i: i, p: nuevo, antes: p, camino: cam[p.id] || {} });
   });
   return l;
 }
@@ -1481,15 +1498,15 @@ function resumenTallas(p) {
 function abrirTallas() {
   var l = cambiosTallas();
   if (!l.length) return toast("Las tallas de la página ya coinciden con tu inventario");
-  var linea = function (x) { return (x.ex.length ? '<span class="aviso-r aviso-r--verde">Tienes: ' + esc(x.ex.join(", ")) + "</span> " : '<span class="aviso-r aviso-r--rojo">Ninguna en existencia</span> ') + (x.ped.length ? '<span class="aviso-r aviso-r--amarillo">Sobre pedido: ' + esc(x.ped.join(", ")) + "</span>" : ""); };
-  var html = '<p style="margin:0 0 12px">Así cambiarían las tallas en la página según lo que contaste. Las que no tienes salen con reloj de «sobre pedido» (2 a 3 semanas). Revisa que esa prenda sí se pueda volver a pedir. Desmarca las que no quieras cambiar.</p>' +
+  var linea = function (x, cam) { cam = cam || {}; return (x.ex.length ? '<span class="aviso-r aviso-r--verde">Tienes: ' + esc(x.ex.map(function (t) { return cam[t] ? t + " (en camino)" : t; }).join(", ")) + "</span> " : '<span class="aviso-r aviso-r--rojo">Ninguna en existencia</span> ') + (x.ped.length ? '<span class="aviso-r aviso-r--amarillo">Sobre pedido: ' + esc(x.ped.join(", ")) + "</span>" : ""); };
+  var html = '<p style="margin:0 0 12px">Así cambiarían las tallas en la página según lo que contaste. Las que no tienes salen con reloj de «sobre pedido» (2 a 3 semanas). Lo que ya compraste y viene en camino cuenta como que lo tienes. Revisa que esa prenda sí se pueda volver a pedir. Desmarca las que no quieras cambiar.</p>' +
     l.map(function (x, k) {
       var a = resumenTallas(x.antes), d = resumenTallas(x.p);
       return '<label class="tarjeta" style="display:block;margin-bottom:10px;cursor:pointer"><span style="display:flex;gap:10px;align-items:center"><input type="checkbox" data-tal="' + k + '" checked style="width:22px;height:22px"><b>' + esc(x.p.marca + " " + x.p.nombre) + "</b></span>" +
         d.map(function (c, j) {
           var ant = a[j] || { ex: [], ped: [] }, igual = JSON.stringify(ant) === JSON.stringify(c);
           return '<div style="margin-top:8px"><small style="color:var(--hueso-3)">' + esc(c.color) + (igual ? " · sin cambio" : "") + "</small>" +
-            (igual ? "" : '<div style="margin-top:4px"><small style="color:var(--hueso-3)">Antes:</small> ' + linea(ant) + '</div><div style="margin-top:4px"><small style="color:var(--hueso-3)">Después:</small> ' + linea(c) + "</div>") + "</div>";
+            (igual ? "" : '<div style="margin-top:4px"><small style="color:var(--hueso-3)">Antes:</small> ' + linea(ant) + '</div><div style="margin-top:4px"><small style="color:var(--hueso-3)">Después:</small> ' + linea(c, x.camino[c.color]) + "</div>") + "</div>";
         }).join("") + "</label>";
     }).join("");
   abrirHoja("Actualizar tallas en la página", html,
@@ -1715,6 +1732,7 @@ function pintarInv() {
   var l = cat.filter(FILTROS_INV[UI.invF] || FILTROS_INV.todos);
   if (q) l = l.filter(function (p) { return norm(p.marca + " " + p.nombre + " " + (p.colores || []).map(function (c) { return c.nombre; }).join(" ")).indexOf(q) >= 0; });
   if (!l.length) { $("#list-inv").innerHTML = cat.length ? vacioHTML("Nada por aquí", "Prueba otro filtro o búsqueda.") : vacioHTML("Tu catálogo está vacío", "Agrega prendas en Tienda o G5."); return; }
+  var camP = enCamino();
   $("#list-inv").innerHTML = l.map(function (p) {
     var n = piezasDe(p.id), st = stockVisible(p.id), chips = [];
     if (p.g5) chips.push('<span class="chip chip--g5">G5</span>');
@@ -1728,7 +1746,9 @@ function pintarInv() {
     var varios = colores.length > 1;
     var cols = colores.map(function (cn) {
       var enCat = (p.colores || []).some(function (c) { return c.nombre === cn; });
-      var tit = "<span>" + (varios ? mini(fotoDe(p, cn), "mini-foto--xs") : "") + esc(cn) + (enCat ? "" : ' <small style="color:var(--hueso-3)">(ya no está en el catálogo)</small>') + "</span>";
+      var cm = (camP[p.id] || {})[cn] || {}, cmT = Object.keys(cm).filter(function (t) { return cm[t] > 0; });
+      var tit = "<span>" + (varios ? mini(fotoDe(p, cn), "mini-foto--xs") : "") + esc(cn) + (enCat ? "" : ' <small style="color:var(--hueso-3)">(ya no está en el catálogo)</small>') +
+        (cmT.length ? ' <span class="aviso-r aviso-r--amarillo" style="padding:2px 7px;font-size:12px">En camino: ' + esc(cmT.map(function (t) { return t + "×" + cm[t]; }).join(", ")) + "</span>" : "") + "</span>";
       var dc = ' data-color="' + esc(cn) + '"';
       if (!st[cn]) return '<div class="inv-color"><div class="inv-color__n">' + tit + '<button class="btn btn--chico" data-act="contar"' + dc + ">Contar piezas</button></div></div>";
       var tallas = tallasDe(p, cn);
@@ -2043,8 +2063,21 @@ function abrirLista() {
     pend.length ? '<p class="pista" style="margin:0">Todo lo de los encargos «Por pedir» (' + pend.length + (pend.length === 1 ? " encargo" : " encargos") + "), junto.</p>" + '<div class="copiable">' + esc(texto) + "</div>" +
       '<label class="check"><input type="checkbox" id="l-marcar"> Marcar estos encargos como «Pedido a tienda»</label>'
       : vacioHTML("No hay nada por pedir", "Los encargos nuevos entran como «Por pedir»."),
-    '<button type="button" class="btn btn--linea" data-cerrar2>Cerrar</button>' + (pend.length ? '<button type="button" class="btn btn--rojo" id="l-copiar">Copiar lista</button>' : ""));
+    '<button type="button" class="btn btn--linea" data-cerrar2>Cerrar</button>' + (pend.length ? '<button type="button" class="btn" id="l-compra">Crear compra con esto</button><button type="button" class="btn btn--rojo" id="l-copiar">Copiar lista</button>' : ""));
   if (!pend.length) return;
+  // La misma lista pasa a «Nueva compra»: una fila por prenda, color y talla, con cuántas piezas
+  $("#l-compra").addEventListener("click", function () {
+    var filas = [], idx = {};
+    pend.forEach(function (e) {
+      (e.items || []).forEach(function (i) {
+        var k = [i.invId || norm(i.prod || ""), i.color || "", i.talla || ""].join("|");
+        if (idx[k] != null) { filas[idx[k]].cant++; return; }
+        idx[k] = filas.length; filas.push({ prod: i.prod || "", invId: i.invId || null, color: i.color || "", talla: i.talla || "", cant: 1 });
+      });
+    });
+    var fol = pend.map(folioTxt).filter(Boolean);
+    abrirCompra(null, { items: filas.length ? filas : [{}], notas: fol.length ? "Para encargos " + fol.join(", ") : "Para encargos", encIds: pend.map(function (e) { return e.id; }) });
+  });
   $("#l-copiar").addEventListener("click", function () {
     copiar(texto, "Lista copiada").then(function () {
       if (!$("#l-marcar").checked) return;
@@ -2335,8 +2368,11 @@ function abrirLlegada(c) {
   });
 }
 
-function abrirCompra(c) {
-  var e = c || { fecha: hoy(), items: [{}], envio: 0, llego: false };
+function abrirCompra(c, pre) {
+  var e = c || Object.assign({ fecha: hoy(), items: [{}], envio: 0, llego: false }, pre || {});
+  // Compra armada desde «Lista para pedir»: al guardarla, esos encargos pasan a «Pedido a tienda»
+  var encIds = (!c && pre && pre.encIds) || [];
+  var encFol = encIds.map(function (id) { return folioTxt(D.enc.find(function (x) { return x.id === id; })); }).filter(Boolean);
   var provs = PROVEEDORES.slice();
   D.mov.forEach(function (m) { if (m.proveedor && provs.indexOf(m.proveedor) < 0) provs.push(m.proveedor); });
   var todasPrecio = (e.items || []).length && e.items.every(function (i) { return num(i.precio) > 0; });
@@ -2352,6 +2388,7 @@ function abrirCompra(c) {
     '<label class="check"><input type="checkbox" id="m-costo" checked> Poner estos costos en Inventario (para calcular tu ganancia en Ventas)</label>' +
     (c && c.llego ? '<p class="pista" style="margin:0">Esta compra ya llegó. Cambiar sus prendas aquí no mueve el inventario.</p>'
       : '<label class="check"><input type="checkbox" id="m-llego"> Ya llegó: sumar las piezas al inventario</label>') +
+    (encIds.length ? '<label class="check"><input type="checkbox" id="m-encs" checked> Marcar ' + (encIds.length === 1 ? "el encargo " : "los encargos ") + esc(encFol.join(", ")) + " como «Pedido a tienda»</label>" : "") +
     '<div class="campo"><label for="m-not">Notas</label><textarea id="m-not" rows="2" placeholder="Ej. código de atleta 15%, número de pedido">' + esc(e.notas || "") + "</textarea></div>",
     (c ? '<button type="button" class="btn btn--peligro" id="m-del" style="margin-right:auto">Borrar</button>' : "") +
     '<button type="button" class="btn btn--linea" data-cerrar2>Cancelar</button><button type="button" class="btn btn--rojo" id="m-save">Guardar compra</button>');
@@ -2416,6 +2453,8 @@ function abrirCompra(c) {
     var dato = { id: c ? c.id : nuevoId(), tipo: "compra", fecha: $("#m-fecha").value || hoy(), proveedor: $("#m-prov").value.trim(), items: items,
       ropa: Math.round(r.ropa), envio: Math.round(env), total: Math.round(r.ropa + env), llego: llego, notas: $("#m-not").value.trim(), creado: c ? c.creado : ahora };
     if (llego) dato.llegoEn = c && c.llegoEn ? c.llegoEn : ahora;
+    if (c && c.encargos) dato.encargos = c.encargos; else if (encIds.length) dato.encargos = encIds;
+    var marcarEnc = encIds.length && $("#m-encs") && $("#m-encs").checked;
     var costos = $("#m-costo").checked;
     ev.target.disabled = true;
     cambiar("mov", function (l) { var i = l.findIndex(function (x) { return x.id === dato.id; }); if (i >= 0) l[i] = dato; else l.push(dato); }, c ? "Actualiza compra" : "Compra nueva")
@@ -2424,6 +2463,7 @@ function abrirCompra(c) {
         cerrarHoja();
         toast((c ? "Compra guardada" : "Compra registrada") + (n ? " · " + n + (n === 1 ? " pieza sumada" : " piezas sumadas") + " al inventario" : ""));
         if (costos) ponerCostos(items).catch(fallo);
+        if (marcarEnc) cambiar("enc", function (l) { var t = new Date().toISOString(), k = 0; l.forEach(function (x) { if (encIds.indexOf(x.id) >= 0 && x.estado === "pendiente") { x.estado = "pedido"; x.actualizado = t; k++; } }); if (!k) return false; }, "Encargos pedidos a tienda (compra)").catch(fallo);
         avisoAltas(altas);
       }, function (er) { ev.target.disabled = false; fallo(er); });
   });
