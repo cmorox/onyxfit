@@ -148,7 +148,8 @@ window.ONYX_PRODUCTOS = [
           "yla-batman-compression-burgundy-2"
         ],
         "enExistencia": [
-          "S"
+          "S",
+          "M"
         ]
       },
       {
@@ -159,7 +160,9 @@ window.ONYX_PRODUCTOS = [
           "batman-compression-color-mxdtp5fd",
           "batman-compression-color-mxdtp5qz"
         ],
-        "enExistencia": []
+        "enExistencia": [
+          "M"
+        ]
       }
     ]
   },
