@@ -1254,11 +1254,14 @@ function clon(o) { return JSON.parse(JSON.stringify(o)); }
 var ESTADOS = {
   pendiente: { t: "Por pedir", sig: "pedido", btn: "Ya lo pedí" },
   pedido: { t: "Pedido a tienda", sig: "llego", btn: "Ya llegó" },
-  llego: { t: "Llegó · por entregar", sig: "entregado", btn: "Entregar" },
+  llego: { t: "Llegó · por entregar", sig: "entregado", btn: "Registrar venta" },
   entregado: { t: "Entregado" },
   cancelado: { t: "Cancelado" }
 };
 var ACTIVOS = ["pendiente", "pedido", "llego"];
+// Cada encargo tiene un folio consecutivo (#1, #2…) para reconocerlo al registrar su venta
+function folioNuevo(l) { return l.reduce(function (m, x) { return Math.max(m, Number(x.folio) || 0); }, 0) + 1; }
+function folioTxt(e) { return e && e.folio ? "#" + e.folio : ""; }
 var METODOS = ["Efectivo", "Transferencia", "Tarjeta"];
 
 var D = { enc: [], ven: [], inv: { productos: {} }, mov: [] }, SHA = {}, OK = false, SIN_ACCESO = false, cargadoEn = 0;
@@ -1346,6 +1349,13 @@ function cargarDatos() {
     if (!Array.isArray(D.enc)) D.enc = []; if (!Array.isArray(D.ven)) D.ven = []; if (!Array.isArray(D.mov)) D.mov = [];
     if (!D.inv || typeof D.inv.productos !== "object") D.inv = { productos: {} };
     OK = true; cargadoEn = Date.now(); avisoSinDatos(""); estado(); pintar();
+    // Encargos de antes de los folios: se numeran una sola vez, del más viejo al más nuevo
+    if (D.enc.some(function (e) { return !e.folio; }))
+      cambiar("enc", function (l) {
+        var sin = l.filter(function (e) { return !e.folio; }); if (!sin.length) return false;
+        sin.sort(function (a, b) { return String(a.creado).localeCompare(String(b.creado)); });
+        var n = folioNuevo(l); sin.forEach(function (e) { e.folio = n++; });
+      }, "Folios de encargos").catch(function () {});
   }).catch(function (e) {
     avisoSinDatos(SIN_ACCESO
       ? "<p><b>Tu llave no tiene acceso a tus datos privados (onyxfit-datos).</b> Toca «Salir», crea una llave nueva en GitHub y en «Repository access» selecciona los dos repositorios: <b>onyxfit</b> y <b>onyxfit-datos</b>.</p>"
@@ -1560,7 +1570,7 @@ function pintarEnc() {
   if (!OK) return;
   var q = norm($("#q-enc").value);
   var l = D.enc.filter(function (e) { return UI.encF === "todos" || (UI.encF === "activos" ? ACTIVOS.indexOf(e.estado) >= 0 : e.estado === UI.encF); });
-  if (q) l = l.filter(function (e) { return norm([e.cliente, e.tel, digitos(e.tel), e.notas].concat((e.items || []).map(function (i) { return i.prod + " " + i.color + " " + i.talla; })).join(" ")).indexOf(q) >= 0; });
+  if (q) l = l.filter(function (e) { return norm([folioTxt(e), e.cliente, e.tel, digitos(e.tel), e.notas].concat((e.items || []).map(function (i) { return i.prod + " " + i.color + " " + i.talla; })).join(" ")).indexOf(q) >= 0; });
   var orden = { llego: 0, pendiente: 1, pedido: 2, entregado: 3, cancelado: 4 };
   l.sort(function (a, b) { return (orden[a.estado] - orden[b.estado]) || String(b.creado).localeCompare(String(a.creado)); });
   if (!l.length) {
@@ -1570,7 +1580,7 @@ function pintarEnc() {
   }
   $("#list-enc").innerHTML = l.map(function (e) {
     var st = ESTADOS[e.estado] || ESTADOS.pendiente, tot = totalDe(e.items), ant = num(e.anticipo), resta = Math.max(0, tot - ant), wa = waLink(e.tel);
-    return '<article class="tarjeta" data-id="' + esc(e.id) + '"><div class="tarjeta__cab"><div class="tarjeta__quien"><h3>' + esc(e.cliente || "Sin nombre") + "</h3><p>" +
+    return '<article class="tarjeta" data-id="' + esc(e.id) + '"><div class="tarjeta__cab"><div class="tarjeta__quien"><h3>' + (e.folio ? '<span style="color:var(--hueso-3);font-weight:600">' + folioTxt(e) + "</span> " : "") + esc(e.cliente || "Sin nombre") + "</h3><p>" +
       (e.tel ? esc(fmtTel(e.tel)) + " · " : "") + esc(fdate(e.creado)) + " (" + hace(e.creado) + ")</p></div>" +
       '<span class="pildora st-' + esc(e.estado) + '">' + st.t + "</span></div>" + renglonesHTML(e.items) +
       '<div class="cuentas"><span>Total <b>' + money(tot) + "</b></span><span>Anticipo <b>" + money(ant) + '</b></span><span class="' + (resta && ACTIVOS.indexOf(e.estado) >= 0 ? "debe" : "") + '">Resta <b>' + money(resta) + "</b></span></div>" +
@@ -1708,7 +1718,7 @@ $("#list-enc").addEventListener("click", function (e) {
   if (act === "tel") return copiar(digitos(enc.tel), "Número copiado");
   if (act === "sig") {
     var sig = ESTADOS[enc.estado].sig;
-    if (sig === "entregado") return abrirEntrega(enc);
+    if (sig === "entregado") return abrirVenta(null, { encargoId: enc.id });
     b.disabled = true;
     cambiar("enc", function (l) { var x = l.find(function (y) { return y.id === enc.id; }); if (!x) return false; x.estado = sig; x.actualizado = new Date().toISOString(); }, "Encargo: " + ESTADOS[sig].t)
       .then(function () { toast(ESTADOS[sig].t); }, function (er) { b.disabled = false; fallo(er); });
@@ -1935,11 +1945,11 @@ function abrirEncargo(enc, pre) {
     if (!items.length) { toast("Anota qué prenda pidió"); return; }
     var ahora = new Date().toISOString();
     var dato = { id: enc ? enc.id : nuevoId(), cliente: cliente, tel: tel, items: items, anticipo: num($("#f-ant").value), estado: $("#f-est").value, notas: $("#f-not").value.trim(),
-      creado: enc ? enc.creado : ahora, actualizado: ahora, ventaId: enc ? (enc.ventaId || null) : null };
+      creado: enc ? enc.creado : ahora, actualizado: ahora, ventaId: enc ? (enc.ventaId || null) : null, folio: enc ? (enc.folio || null) : null };
     if (enc && enc.entregado) dato.entregado = enc.entregado;
     ev.target.disabled = true;
-    cambiar("enc", function (l) { var i = l.findIndex(function (x) { return x.id === dato.id; }); if (i >= 0) l[i] = dato; else l.push(dato); }, enc ? "Actualiza encargo" : "Encargo nuevo")
-      .then(function () { cerrarHoja(); toast(enc ? "Encargo guardado" : "Encargo anotado"); }, function (er) { ev.target.disabled = false; fallo(er); });
+    cambiar("enc", function (l) { var i = l.findIndex(function (x) { return x.id === dato.id; }); if (!dato.folio) dato.folio = i >= 0 && l[i].folio ? l[i].folio : folioNuevo(l); if (i >= 0) l[i] = dato; else l.push(dato); }, enc ? "Actualiza encargo" : "Encargo nuevo")
+      .then(function () { cerrarHoja(); toast(enc ? "Encargo guardado" : "Encargo " + folioTxt(dato) + " anotado"); }, function (er) { ev.target.disabled = false; fallo(er); });
   });
   if (enc) $("#f-del").addEventListener("click", function () {
     confirmar("¿Borrar encargo?", "Se borra el encargo de " + (enc.cliente || "este cliente") + ". No se puede deshacer.", "Borrar", function () {
@@ -1968,52 +1978,6 @@ function descontar(items, signo) {
   if (n) guardarInv();
   return n;
 }
-function abrirEntrega(enc) {
-  var tot = totalDe(enc.items), resta = Math.max(0, tot - num(enc.anticipo)), items = enc.items || [];
-  // Si un intento anterior ya registró la venta pero no alcanzó a marcar el encargo (se cayó el internet), se usa esa venta
-  var previa = !enc.ventaId && D.ven.find(function (v) { return v.encargoId === enc.id; });
-  var yaVenta = enc.ventaId || (previa ? previa.id : null);
-  // Las piezas de un encargo van directo al cliente: no entran al inventario al llegar, así que tampoco se descuentan.
-  // Solo si la sacaste de tu inventario (no la pediste) marca la casilla.
-  var desc = elegibles(items).filter(function (i) { return i.descontado; }).length;
-  abrirHoja("Entregar encargo",
-    '<p style="margin:0">' + esc(enc.cliente || "Cliente") + " · " + items.length + (items.length === 1 ? " prenda" : " prendas") + "</p>" + renglonesHTML(items) +
-    '<div class="total"><span>Te falta cobrar</span><b>' + money(resta) + "</b></div>" +
-    '<div class="campo"><span class="lbl">¿Cómo te pagó?</span>' + segHTML("e-met", METODOS, "Efectivo") + "</div>" +
-    '<label class="check"><input type="checkbox" id="e-venta"' + (yaVenta ? " disabled" : " checked") + "> " + (yaVenta ? "Ya está registrado en ventas" : "Registrar en ventas (" + money(tot) + ")") + "</label>" +
-    (yaVenta ? "" : desc
-      ? '<label class="check"><input type="checkbox" id="e-inv"> La saqué de mi inventario (no la pedí para este encargo): descontar ' + desc + (desc === 1 ? " pieza" : " piezas") + "</label>" +
-        '<p class="pista" style="margin:4px 0 0">Déjala sin marcar si la pediste para este cliente: esas piezas nunca entraron a tu inventario.</p>'
-      : ""),
-    '<button type="button" class="btn btn--linea" data-cerrar2>Cancelar</button><button type="button" class="btn btn--rojo" id="e-ok">Marcar entregado</button>');
-  $("#e-ok").addEventListener("click", function (ev) {
-    ev.target.disabled = true;
-    var ahora = new Date().toISOString(), ventaId = yaVenta, regVenta = !yaVenta && $("#e-venta").checked, bajar = !yaVenta && !!($("#e-inv") && $("#e-inv").checked);
-    var paso = Promise.resolve(), vitems = null, ventaLista = !!yaVenta;
-    if (regVenta) {
-      ventaId = nuevoId();
-      vitems = bajar ? elegibles(items) : items.map(function (i) { return Object.assign({}, i, { descontado: false }); });
-      var venta = { id: ventaId, fecha: hoy(), cliente: enc.cliente || "", tel: enc.tel || "", items: vitems, total: tot, metodo: segVal("e-met"), notas: "", encargoId: enc.id, creado: ahora };
-      paso = cambiar("ven", function (l) {
-        // Nunca dos ventas del mismo encargo (por ejemplo, si otro dispositivo ya la registró)
-        var otra = l.find(function (v) { return v.encargoId === enc.id; });
-        if (otra) { ventaId = otra.id; vitems = null; return false; }
-        l.push(venta);
-      }, "Venta (encargo entregado)");
-    }
-    paso.then(function () {
-      if (regVenta) ventaLista = true;
-      if (vitems) descontar(vitems, -1);
-      else if (bajar && !regVenta) descontar(elegibles(items), -1);
-      return cambiar("enc", function (l) { var x = l.find(function (y) { return y.id === enc.id; }); if (!x) return false; x.estado = "entregado"; x.ventaId = ventaId; x.entregado = ahora; x.actualizado = ahora; }, "Encargo entregado");
-    }).then(function () { cerrarHoja(); toast(regVenta || yaVenta ? "Entregado y registrado en ventas" : "Entregado"); }, function (er) {
-      // Si la venta ya quedó guardada, el siguiente intento la reutiliza (no se duplica)
-      ev.target.disabled = false; fallo(er);
-      if (ventaLista && ventaId) { yaVenta = ventaId; var cv = $("#e-venta"); if (cv) { cv.checked = true; cv.disabled = true; } var ci = $("#e-inv"); if (ci) ci.disabled = true; }
-    });
-  });
-}
-
 /* ---------- lista para pedir ---------- */
 function abrirLista() {
   var pend = D.enc.filter(function (e) { return e.estado === "pendiente"; }), junto = {};
@@ -2036,9 +2000,20 @@ function abrirLista() {
 }
 
 /* ---------- venta ---------- */
+// Encargos que se pueden usar de plantilla en una venta: activos y sin venta registrada
+function encargosParaVenta() {
+  var orden = { llego: 0, pedido: 1, pendiente: 2 };
+  return D.enc.filter(function (e) { return ACTIVOS.indexOf(e.estado) >= 0 && !e.ventaId && !D.ven.some(function (v) { return v.encargoId === e.id; }); })
+    .sort(function (a, b) { return (orden[a.estado] - orden[b.estado]) || (Number(b.folio) || 0) - (Number(a.folio) || 0); });
+}
 function abrirVenta(v, pre) {
   var e = v || Object.assign({ fecha: hoy(), metodo: "Efectivo", items: [{}] }, pre || {});
+  var opEnc = v ? [] : encargosParaVenta(), encSel = null;
   abrirHoja(v ? "Editar venta" : "Nueva venta",
+    (opEnc.length ? '<div class="campo"><label for="v-enc">Usar un encargo (opcional)</label><select id="v-enc"><option value="">— Ninguno: la anoto desde cero —</option>' +
+      opEnc.map(function (x) { var n = (x.items || []).length; return '<option value="' + esc(x.id) + '">' + esc([folioTxt(x), x.cliente || "Sin nombre", n + (n === 1 ? " prenda" : " prendas"), ESTADOS[x.estado].t].filter(Boolean).join(" · ")) + "</option>"; }).join("") +
+      '</select><small id="v-encinfo" style="color:var(--hueso-2)"></small></div>' : "") +
+    (v && v.encargoId ? '<p class="pista" style="margin:0">De un encargo' + (function () { var x = D.enc.find(function (y) { return y.id === v.encargoId; }); return x && x.folio ? " (" + folioTxt(x) + ")" : ""; })() + ".</p>" : "") +
     '<div class="campo"><span class="lbl">Qué vendiste</span><div id="v-items" style="display:flex;flex-direction:column;gap:8px"></div><button type="button" class="btn btn--chico" id="v-add" style="align-self:flex-start">+ Otra prenda</button></div>' +
     '<div class="total"><span>Total</span><b id="v-total">$0</b></div>' +
     '<div class="campo"><span class="lbl">Pago</span>' + segHTML("v-met", METODOS, e.metodo || "Efectivo") + "</div>" +
@@ -2052,9 +2027,31 @@ function abrirVenta(v, pre) {
     '<button type="button" class="btn btn--linea" data-cerrar2>Cancelar</button><button type="button" class="btn btn--rojo" id="v-save">Guardar venta</button>');
   var caja = $("#v-items");
   conectarCliente("v", v);
-  function upd() { $("#v-total").textContent = money(totalDe(leerRenglones(caja))); }
+  function upd() {
+    var tot = totalDe(leerRenglones(caja));
+    $("#v-total").textContent = money(tot);
+    var info = $("#v-encinfo"); if (!info) return;
+    info.innerHTML = encSel ? "Quita las prendas que no se llevó y agrega las que sí: solo se descuenta del inventario lo que quede aquí." +
+      (num(encSel.anticipo) ? "<br><b>Anticipo de " + esc(folioTxt(encSel) || "este encargo") + ": " + money(encSel.anticipo) + " · te falta cobrar " + money(Math.max(0, tot - num(encSel.anticipo))) + "</b>" : "") : "";
+  }
   conectarRenglones(caja, "venta", upd);
   (e.items && e.items.length ? e.items : [{}]).forEach(function (it) { agregarRenglon(caja, it, "venta"); });
+  // Al elegir un encargo se llenan sus prendas y el cliente; después ajustas lo que al final se llevó
+  function usarEncargo(id) {
+    encSel = opEnc.find(function (x) { return x.id === id; }) || null;
+    caja.innerHTML = "";
+    var its = encSel ? (encSel.items || []).map(function (i) { return { prod: i.prod, invId: i.invId, color: i.color, talla: i.talla, precio: i.precio }; }) : [{}];
+    (its.length ? its : [{}]).forEach(function (it) { agregarRenglon(caja, it, "venta"); });
+    if (encSel) {
+      $("#v-cli").value = encSel.cliente || ""; $("#v-tel").value = encSel.tel || "";
+      $("#v-cli").dispatchEvent(new Event("input", { bubbles: true })); $("#v-csug").hidden = true;
+    }
+    upd();
+  }
+  if (opEnc.length) {
+    $("#v-enc").addEventListener("change", function () { usarEncargo(this.value); });
+    if (pre && pre.encargoId && opEnc.some(function (x) { return x.id === pre.encargoId; })) { $("#v-enc").value = pre.encargoId; usarEncargo(pre.encargoId); }
+  }
   upd();
   $("#v-add").addEventListener("click", function () { $(".r-prod", agregarRenglon(caja, {}, "venta")).focus(); });
   $("#v-save").addEventListener("click", function (ev) {
@@ -2063,11 +2060,23 @@ function abrirVenta(v, pre) {
     if (v) items = items.map(function (it, i) { var o = v.items[i]; return Object.assign({}, it, { descontado: !!(o && o.descontado && o.invId === it.invId && o.color === it.color && o.talla === it.talla) }); });
     else items = elegibles(items);
     var dato = { id: v ? v.id : nuevoId(), fecha: $("#v-fecha").value || hoy(), cliente: $("#v-cli").value.trim(), tel: $("#v-tel").value.trim(), items: items, total: totalDe(items),
-      metodo: segVal("v-met"), notas: $("#v-not").value.trim(), encargoId: v ? (v.encargoId || null) : null, creado: v ? v.creado : new Date().toISOString() };
+      metodo: segVal("v-met"), notas: $("#v-not").value.trim(), encargoId: v ? (v.encargoId || null) : encSel ? encSel.id : null, creado: v ? v.creado : new Date().toISOString() };
+    var yaHabia = null;
     ev.target.disabled = true;
-    cambiar("ven", function (l) { var i = l.findIndex(function (x) { return x.id === dato.id; }); if (i >= 0) l[i] = dato; else l.push(dato); }, v ? "Actualiza venta" : "Venta nueva").then(function () {
-      var n = v ? 0 : descontar(items, -1);
-      cerrarHoja(); toast(v ? "Venta guardada" : "Venta registrada" + (n ? " · " + n + (n === 1 ? " pieza descontada" : " piezas descontadas") : ""));
+    cambiar("ven", function (l) {
+      // Un encargo tiene una sola venta: si un intento anterior ya la guardó (se cayó el internet), no se repite
+      if (!v && dato.encargoId) { yaHabia = l.find(function (x) { return x.encargoId === dato.encargoId; }) || null; if (yaHabia) return false; }
+      var i = l.findIndex(function (x) { return x.id === dato.id; }); if (i >= 0) l[i] = dato; else l.push(dato);
+    }, v ? "Actualiza venta" : "Venta nueva").then(function () {
+      var n = v || yaHabia ? 0 : descontar(items, -1);
+      if (v || !dato.encargoId) return n;
+      // El encargo queda cerrado con esta venta; lo que no se llevó se queda en tu inventario
+      var vid = yaHabia ? yaHabia.id : dato.id, ahora = new Date().toISOString();
+      return cambiar("enc", function (l) { var x = l.find(function (y) { return y.id === dato.encargoId; }); if (!x || (x.estado === "entregado" && x.ventaId === vid)) return false; x.estado = "entregado"; x.ventaId = vid; x.entregado = ahora; x.actualizado = ahora; }, "Encargo entregado (venta)")
+        .then(function () { return n; });
+    }).then(function (n) {
+      cerrarHoja();
+      toast(v ? "Venta guardada" : yaHabia && yaHabia.id !== dato.id ? "Ese encargo ya tenía su venta: quedó como entregado" : "Venta registrada" + (dato.encargoId ? " · encargo " + (folioTxt(encSel) || "") + " entregado" : "") + (n ? " · " + n + (n === 1 ? " pieza descontada" : " piezas descontadas") : ""));
     }, function (er) { ev.target.disabled = false; fallo(er); });
   });
   if (v) $("#v-del").addEventListener("click", function () {
@@ -2076,7 +2085,7 @@ function abrirVenta(v, pre) {
       cambiar("ven", function (l) { var i = l.findIndex(function (x) { return x.id === v.id; }); if (i < 0) return false; l.splice(i, 1); }, "Borra venta").then(function () {
         descontar(v.items || [], 1);
         if (v.encargoId && D.enc.some(function (x) { return x.id === v.encargoId; }))
-          cambiar("enc", function (l) { var x = l.find(function (y) { return y.id === v.encargoId; }); if (!x) return false; x.ventaId = null; }, "Encargo sin venta").catch(fallo);
+          cambiar("enc", function (l) { var x = l.find(function (y) { return y.id === v.encargoId; }); if (!x) return false; x.ventaId = null; if (x.estado === "entregado") { x.estado = "llego"; delete x.entregado; } x.actualizado = new Date().toISOString(); }, "Encargo sin venta").catch(fallo);
         cerrarHoja(); toast("Venta borrada");
       }, fallo);
     });
@@ -2259,7 +2268,7 @@ function abrirLlegada(c) {
     '<p style="margin:0">' + esc(c.proveedor || "Compra") + " · " + esc(fdate(c.fecha)) + " · " + total + (total === 1 ? " pieza" : " piezas") + "</p>" +
     '<label class="check"><input type="checkbox" id="ll-inv"' + (n ? " checked" : " disabled") + "> " + (n ? "Sumar " + n + (n === 1 ? " pieza" : " piezas") + " al inventario" : "Ninguna prenda tiene color y talla del catálogo: no se suma nada al inventario") + "</label>" +
     (n && n < total ? '<p class="pista" style="margin:0">Las demás no tienen prenda, color o talla del catálogo. Súmalas a mano en Inventario.</p>' : "") +
-    '<p class="pista" style="margin:0">Desmárcalo si la compra era para encargos (esas piezas van directo al cliente). Si un color no estaba contado, empieza a contarse desde estas piezas.</p>',
+    '<p class="pista" style="margin:0">Todo lo que llega se suma, también lo de encargos: sale del inventario cuando registras la venta. Si un color no estaba contado, empieza a contarse desde estas piezas.</p>',
     '<button type="button" class="btn btn--linea" data-cerrar2>Cancelar</button><button type="button" class="btn btn--rojo" id="ll-ok">Marcar como llegada</button>');
   $("#ll-ok").addEventListener("click", function (ev) {
     var sumar_ = $("#ll-inv").checked, ahora = new Date().toISOString();
