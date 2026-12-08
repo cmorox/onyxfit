@@ -345,6 +345,32 @@ button.stat[aria-pressed="true"] { border-color: var(--hueso); background: var(-
 .toast--error { background: var(--rojo-fuerte); color: #fff; width: min(480px, calc(100% - 32px)); box-shadow: 0 6px 24px rgba(0,0,0,.5); }
 .toast--error > span { flex: 1; }
 #s-canales b { color: var(--hueso-2); }
+/* ==== Secciones (dic 2026): barra fija abajo con Hoy · Pedidos · Mercancía · Página; arriba, las pestañas de la sección ==== */
+body { padding-bottom: calc(160px + env(safe-area-inset-bottom, 0px)); }
+.secciones { position: fixed; z-index: 6; left: 0; right: 0; bottom: 0; background: #0b0c0d; border-top: 1px solid var(--linea); padding: 0 max(8px, env(safe-area-inset-right, 0px)) env(safe-area-inset-bottom, 0px) max(8px, env(safe-area-inset-left, 0px)); }
+.secciones__in { max-width: 820px; margin: 0 auto; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.sec { position: relative; background: none; border: 0; color: var(--hueso-3); min-height: 62px; padding: 8px 2px 9px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; font-size: 12.5px; font-weight: 800; letter-spacing: .02em; }
+.sec svg { width: 25px; height: 25px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.sec[aria-current="page"] { color: var(--hueso); }
+.sec[aria-current="page"]::before { content: ""; position: absolute; top: 0; left: 22%; right: 22%; height: 3px; border-radius: 0 0 3px 3px; background: var(--hueso); }
+.sec__n { position: absolute; top: 4px; left: calc(50% + 7px); min-width: 19px; padding: 0 5px; border-radius: 99px; background: var(--rojo-fuerte); color: #fff; font-size: 11.5px; line-height: 19px; font-weight: 800; }
+.sec__n--amarillo { background: var(--amarillo); color: var(--carbon); }
+.pie { bottom: calc(62px + env(safe-area-inset-bottom, 0px)); padding-bottom: 12px; border-bottom: 1px solid var(--linea); }
+.toast { bottom: calc(150px + env(safe-area-inset-bottom, 0px)); }
+.tab { flex: 1 1 0; }
+/* Hoy */
+.hoy__t { margin: 16px 0 2px; font-family: var(--display); font-weight: 800; font-size: 24px; font-stretch: 112%; font-variation-settings: "wdth" 112; }
+.hoy__f { margin: 0 0 14px; color: var(--hueso-2); font-size: 14px; }
+.hoy__acc { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.hoy__acc .btn { min-height: 52px; padding: 8px 6px; font-size: 15px; }
+@media (max-width: 480px) { .hoy__acc { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.hoy__sec { margin: 22px 0 8px; display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
+.hoy__sec h3 { margin: 0; font-size: 13px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: var(--hueso-2); }
+.hoy__sec .mini { font-size: 13.5px; color: var(--hueso-2); }
+.hoy__listo { margin: 18px 0 0; padding: 14px; border-radius: 12px; background: rgba(60,207,138,.12); border: 1px solid rgba(60,207,138,.4); color: var(--hueso); font-size: 14.5px; }
+.hoy__listo b { color: #7be3b0; }
+#v-hoy .tarjeta h3 { font-size: 16px; }
+#v-hoy .stats { margin-top: 14px; }
 .toast__x { background: none; border: 0; color: inherit; font-size: 24px; line-height: 1; min-width: 36px; min-height: 36px; padding: 0; }
 .estado--error { color: #fff !important; background: var(--rojo-fuerte); padding: 3px 9px; border-radius: 7px; font-weight: 800; cursor: pointer; }
 </style>
@@ -352,7 +378,7 @@ button.stat[aria-pressed="true"] { border-color: var(--hueso); background: var(-
 <body>
 <div class="wrap">
   <header class="top" hidden>
-    <div class="marca"><b>Onyx <i>Fit</i></b><span>Panel del catálogo</span> <span class="prueba" id="prueba" hidden>Modo prueba</span></div>
+    <div class="marca"><b>Onyx <i>Fit</i></b><span>Panel</span> <span class="prueba" id="prueba" hidden>Modo prueba</span></div>
     <div class="top__acc">
       <a class="btn btn--chico btn--linea" href="../" target="_blank" rel="noopener">Ver página ↗</a>
       <button class="btn btn--chico btn--linea" id="salir" hidden>Salir</button>
@@ -379,16 +405,36 @@ button.stat[aria-pressed="true"] { border-color: var(--hueso); background: var(-
   <!-- Catálogo -->
   <section id="app" hidden>
     <div id="avisos"></div>
-    <nav class="tabs" role="tablist">
-      <button class="tab" role="tab" data-vista="tienda">Tienda<small id="n-tienda"></small></button>
-      <button class="tab" role="tab" data-vista="g5">G5<small id="n-g5"></small></button>
-      <button class="tab" role="tab" data-vista="ocultas">No publicadas<small id="n-ocultas"></small></button>
-      <button class="tab" role="tab" data-vista="encargos">Encargos<small class="tab__alerta" id="n-entregar" hidden></small></button>
-      <button class="tab" role="tab" data-vista="ventas">Ventas</button>
-      <button class="tab" role="tab" data-vista="clientes">Clientes<small id="n-clientes"></small></button>
-      <button class="tab" role="tab" data-vista="inventario">Inventario</button>
-      <button class="tab" role="tab" data-vista="inversion">Inversión</button>
+    <nav class="tabs" role="tablist" id="subtabs">
+      <button class="tab" role="tab" data-sec="pedidos" data-vista="encargos">Encargos<small class="tab__alerta" id="n-entregar" hidden></small></button>
+      <button class="tab" role="tab" data-sec="pedidos" data-vista="ventas">Ventas</button>
+      <button class="tab" role="tab" data-sec="pedidos" data-vista="clientes">Clientes<small id="n-clientes"></small></button>
+      <button class="tab" role="tab" data-sec="mercancia" data-vista="inventario">Inventario</button>
+      <button class="tab" role="tab" data-sec="mercancia" data-vista="inversion">Inversión</button>
+      <button class="tab" role="tab" data-sec="pagina" data-vista="tienda">Tienda<small id="n-tienda"></small></button>
+      <button class="tab" role="tab" data-sec="pagina" data-vista="g5">G5<small id="n-g5"></small></button>
+      <button class="tab" role="tab" data-sec="pagina" data-vista="ocultas">Ocultas<small id="n-ocultas"></small></button>
     </nav>
+
+    <!-- Hoy: lo que tienes pendiente al abrir el panel -->
+    <div id="v-hoy" hidden>
+      <div class="aviso aviso--rojo" data-sin-datos hidden></div>
+      <h2 class="hoy__t">Hoy</h2>
+      <p class="hoy__f" id="hoy-fecha"></p>
+      <div class="hoy__acc">
+        <button class="btn btn--rojo" data-hoy="venta">+ Venta</button>
+        <button class="btn" data-hoy="encargo">+ Encargo</button>
+        <button class="btn" data-hoy="compra">+ Compra</button>
+        <button class="btn" data-hoy="gasto">+ Gasto</button>
+      </div>
+      <div class="stats">
+        <button class="stat" data-hoy="ver-entregar"><small>Por entregar</small><strong id="h-entregar">–</strong><em>encargos</em></button>
+        <button class="stat" data-hoy="ver-cobrar"><small>Por cobrar</small><strong id="h-cobrar">–</strong><em>en encargos</em></button>
+        <button class="stat" data-hoy="ver-pedir"><small>Por pedir</small><strong id="h-pedir">–</strong><em>prendas</em></button>
+      </div>
+      <div id="hoy-cuerpo"></div>
+      <p class="pista" style="margin-top:14px"><span class="estado" data-estado></span></p>
+    </div>
     <div id="v-catalogo">
     <div class="barra">
       <input class="buscar" id="buscar" type="search" placeholder="Buscar prenda" autocomplete="off">
@@ -483,6 +529,13 @@ button.stat[aria-pressed="true"] { border-color: var(--hueso); background: var(-
       <div class="filtros" id="f-mov"></div>
       <div class="lista" id="list-mov"><div class="vacio"><b>Cargando inversión…</b></div></div>
     </div>
+
+    <nav class="secciones" aria-label="Secciones"><div class="secciones__in">
+      <button class="sec" data-ir="hoy"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9v11h5v-6h4v6h5V9"/></svg>Hoy</button>
+      <button class="sec" data-ir="pedidos"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 3h6v3H9zM9 11h6M9 15h6"/></svg>Pedidos<span class="sec__n" id="sec-n-pedidos" hidden></span></button>
+      <button class="sec" data-ir="mercancia"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7.5 12 3l9 4.5-9 4.5z"/><path d="M3 7.5V17l9 4.5 9-4.5V7.5M12 12v9.5"/></svg>Mercancía</button>
+      <button class="sec" data-ir="pagina"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8M12 17v4"/></svg>Página<span class="sec__n sec__n--amarillo" id="sec-n-pagina" hidden></span></button>
+    </div></nav>
   </section>
 </div>
 
@@ -550,7 +603,7 @@ function numero(v) { var s = String(v == null ? "" : v).replace(/[^\d.]/g, ""); 
 var S = {
   llave: null, productos: [], original: "[]", textoOriginal: "", cabecera: "", head: null,
   subidas: {}, // ref de la foto -> { path, blob, url }
-  vista: "tienda", ed: null
+  vista: "hoy", ed: null
 };
 
 /* ---------- avisos ---------- */
@@ -675,7 +728,7 @@ function guardarBorrador() {
 }
 
 /* ---------- pintar lista ---------- */
-// Cada prenda va en una sola sección: «No publicadas» (oculto), G5 o Tienda
+// Cada prenda va en una sola sección: «Ocultas» (oculto), G5 o Tienda
 function seccion(p) { return p.oculto ? "ocultas" : p.g5 ? "g5" : "tienda"; }
 function rutaFoto(f) {
   if (S.subidas[f]) return S.subidas[f].url;
@@ -722,20 +775,37 @@ function pintar() {
     }).join("");
   }
 
-  var n = lista.length;
-  $("#pie").hidden = !n;
-  $("#pie-txt").innerHTML = n ? "<b>" + n + (n === 1 ? " cambio" : " cambios") + "</b> sin publicar" : "";
+  pintarPie(lista.length);
 }
+// La barra «Publicar» vive solo en Página; en las demás secciones queda un número amarillo en «Página».
+// Si estás publicando desde otra sección (por ejemplo, una prenda dada de alta en una compra), la barra se ve para mostrar el avance.
+function pintarPie(n) {
+  if (n == null) n = cambios().length;
+  var b = $("#sec-n-pagina"); b.textContent = n; b.hidden = !n;
+  $("#pie").hidden = !(n && seccionDe(S.vista) === "pagina") && !$("#publicar").disabled;
+  if (!$("#publicar").disabled) $("#pie-txt").innerHTML = n ? "<b>" + n + (n === 1 ? " cambio" : " cambios") + "</b> sin publicar" : "";
+}
+var SECCIONES = { hoy: ["hoy"], pedidos: ["encargos", "ventas", "clientes"], mercancia: ["inventario", "inversion"], pagina: ["tienda", "g5", "ocultas"] };
+function seccionDe(v) { var r = "hoy"; Object.keys(SECCIONES).forEach(function (k) { if (SECCIONES[k].indexOf(v) >= 0) r = k; }); return r; }
+// Última pestaña que usaste dentro de cada sección: al volver a la sección, abre esa
+var ULTIMA = { pedidos: "encargos", mercancia: "inventario", pagina: "tienda" };
+try { var u_ = JSON.parse(localStorage.getItem("onyx-panel-sub") || "null"); if (u_) Object.keys(ULTIMA).forEach(function (k) { if (SECCIONES[k].indexOf(u_[k]) >= 0) ULTIMA[k] = u_[k]; }); } catch (e) {}
 
 function mostrarVista() {
-  var cat = S.vista === "tienda" || S.vista === "g5" || S.vista === "ocultas";
+  var cat = S.vista === "tienda" || S.vista === "g5" || S.vista === "ocultas", sec = seccionDe(S.vista);
+  if (ULTIMA[sec]) { ULTIMA[sec] = S.vista; try { localStorage.setItem("onyx-panel-sub", JSON.stringify(ULTIMA)); } catch (e) {} }
   $("#v-catalogo").hidden = !cat;
-  ["encargos", "ventas", "clientes", "inventario", "inversion"].forEach(function (v) { $("#v-" + v).hidden = S.vista !== v; });
-  $$(".tab").forEach(function (t) { t.setAttribute("aria-selected", String(t.dataset.vista === S.vista)); if (t.dataset.vista === S.vista && t.scrollIntoView) t.scrollIntoView({ block: "nearest", inline: "nearest" }); });
-  if (cat) pintar(); else if (window.ONYXPANEL.mostrar) window.ONYXPANEL.mostrar(S.vista);
-  try { localStorage.setItem("onyx-panel-vista", S.vista); } catch (e) {}
+  ["hoy", "encargos", "ventas", "clientes", "inventario", "inversion"].forEach(function (v) { $("#v-" + v).hidden = S.vista !== v; });
+  // Arriba solo se ven las pestañas de la sección; Hoy no tiene
+  $("#subtabs").hidden = sec === "hoy";
+  $$(".tab").forEach(function (t) { t.hidden = t.dataset.sec !== sec; t.setAttribute("aria-selected", String(t.dataset.vista === S.vista)); });
+  $$(".sec").forEach(function (b) { if (b.dataset.ir === sec) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current"); });
+  if (cat) { if (window.ONYXPANEL.soloCatalogo) window.ONYXPANEL.soloCatalogo(); pintar(); }
+  else { pintarPie(); if (window.ONYXPANEL.mostrar) window.ONYXPANEL.mostrar(S.vista); }
 }
-$$(".tab").forEach(function (t) { t.addEventListener("click", function () { S.vista = t.dataset.vista; mostrarVista(); }); });
+function ir(v) { S.vista = v; mostrarVista(); window.scrollTo(0, 0); }
+$$(".tab").forEach(function (t) { t.addEventListener("click", function () { ir(t.dataset.vista); }); });
+$$(".sec").forEach(function (b) { b.addEventListener("click", function () { var s = b.dataset.ir; ir(s === "hoy" ? "hoy" : ULTIMA[s]); }); });
 $("#buscar").addEventListener("input", pintar);
 $("#lista").addEventListener("click", function (e) {
   var b = e.target.closest("[data-act]"); if (!b) return;
@@ -750,7 +820,7 @@ $("#lista").addEventListener("click", function (e) {
   huboCambio();
 });
 $("#nueva").addEventListener("click", function () { abrirEditor(-1); });
-// Pasa una prenda de «No publicadas» a la página (necesita al menos una foto por color)
+// Pasa una prenda de «Ocultas» a la página (necesita al menos una foto por color)
 function mostrarEnPagina(i) {
   var p = S.productos[i], sin = (p.colores || []).filter(function (c) { return !(c.fotos || []).length; });
   if (sin.length) { abrirEditor(i); return toast("Primero agrega fotos al color «" + sin[0].nombre + "» y quita «Ocultar»"); }
@@ -922,7 +992,7 @@ $("#ed-listo").addEventListener("click", function () {
     S.productos.splice(j < 0 ? S.productos.length : j, 0, p);
   }
   var alta = S.ed.alta;
-  if (!alta && S.vista !== seccion(p)) { S.vista = seccion(p); }
+  if (!alta && S.vista !== seccion(p)) { S.vista = ULTIMA.pagina = seccion(p); }
   dlgEd.close();
   huboCambio();
   if (alta) {
@@ -1104,7 +1174,7 @@ function resumen(lista) {
   if (n.borrada) partes.push(n.borrada + (n.borrada === 1 ? " borrada" : " borradas"));
   return "Panel: " + (partes.join(", ") || "cambia el orden") + " (prendas)";
 }
-// Antes de publicar: si hay prendas nuevas que saldrían en la página, eliges cuáles. Las demás pasan a «No publicadas».
+// Antes de publicar: si hay prendas nuevas que saldrían en la página, eliges cuáles. Las demás pasan a «Ocultas».
 $("#publicar").addEventListener("click", function () {
   var lista = cambios(); if (!lista.length) return;
   var nuevas = {}; lista.forEach(function (c) { if (c.t === "nueva") nuevas[c.id] = 1; });
@@ -1112,18 +1182,18 @@ $("#publicar").addEventListener("click", function () {
   if (!visibles.length) return publicarAhora();
   var ocultas = S.productos.filter(function (p) { return nuevas[p.id] && p.oculto; }).length;
   mensaje(visibles.length === 1 ? "¿Sale en la página?" : "¿Cuáles salen en la página?",
-    "<p style='margin:0'>" + (visibles.length === 1 ? "Esta prenda nueva" : "Estas " + visibles.length + " prendas nuevas") + " se van a ver en la página. <b>Desmarca las que todavía no quieres mostrar</b> (por ejemplo, las que no han llegado): se guardan en «No publicadas».</p>" +
+    "<p style='margin:0'>" + (visibles.length === 1 ? "Esta prenda nueva" : "Estas " + visibles.length + " prendas nuevas") + " se van a ver en la página. <b>Desmarca las que todavía no quieres mostrar</b> (por ejemplo, las que no han llegado): se guardan en «Ocultas».</p>" +
     '<div class="elegir__acc"><button type="button" class="btn btn--chico" data-todas="1">Marcar todas</button><button type="button" class="btn btn--chico" data-todas="0">Desmarcar todas</button></div>' +
     '<ul class="elegir">' + visibles.map(function (p) {
       var f = p.colores && p.colores[0] && p.colores[0].fotos && p.colores[0].fotos[0];
       return '<li><label><input type="checkbox" data-pub="' + esc(p.id) + '" checked>' + (f ? '<img src="' + esc(rutaFoto(f)) + '" alt="">' : '<span class="sinfoto"></span>') +
         "<span>" + esc(p.nombre) + "<small>" + esc(p.marca + (p.g5 ? " · G5" : "") + (p.precio != null ? " · " + dinero(p.precio) : "")) + "</small></span></label></li>";
     }).join("") + "</ul>" +
-    (ocultas ? "<p class='pista' style='margin:10px 0 0'>Además " + (ocultas === 1 ? "se guarda 1 prenda" : "se guardan " + ocultas + " prendas") + " en «No publicadas».</p>" : ""),
+    (ocultas ? "<p class='pista' style='margin:10px 0 0'>Además " + (ocultas === 1 ? "se guarda 1 prenda" : "se guardan " + ocultas + " prendas") + " en «Ocultas».</p>" : ""),
     [{ t: "Cancelar" }, { t: "Publicar", rojo: true, fn: function () {
       var no = 0;
       visibles.forEach(function (p) { var ch = elegidas[p.id]; if (ch === false) { p.oculto = true; no++; } });
-      if (no) toast(no + (no === 1 ? " prenda pasó" : " prendas pasaron") + " a «No publicadas»");
+      if (no) toast(no + (no === 1 ? " prenda pasó" : " prendas pasaron") + " a «Ocultas»");
       publicarAhora();
     } }]);
   // Las casillas se leen al tocar «Publicar» (el cuadro se cierra antes de llamar a fn)
@@ -1139,6 +1209,7 @@ function publicarAhora() {
   var btn = $("#publicar"), lista = cambios(); if (!lista.length) return;
   var texto = serializar(S.productos), fotos = usadas(), refs = Object.keys(fotos);
   btn.disabled = true; $("#descartar").disabled = true;
+  $("#pie").hidden = false; // aunque publiques desde otra sección, se ve el avance
   var txt = $("#pie-txt");
   function listo(nuevoHead) {
     S.head = nuevoHead || S.head; S.textoOriginal = texto; S.original = listaActual(); S.subidas = {};
@@ -1201,7 +1272,7 @@ function cargar() {
     S.productos = interpretar(r.texto); S.original = listaActual();
     pintar();
     revisarBorrador();
-    try { var v = localStorage.getItem("onyx-panel-vista"); if (v && $('.tab[data-vista="' + v + '"]')) S.vista = v; } catch (e) {}
+    S.vista = "hoy";
     mostrarVista();
     if (window.ONYXPANEL.alCargar) window.ONYXPANEL.alCargar();
   }).catch(function (e) {
@@ -1259,7 +1330,9 @@ window.ONYXPANEL = {
   sinPublicar: function (id) { return !JSON.parse(S.original).some(function (p) { return p.id === id; }); },
   cambiosCatalogo: function () { return cambios().length; },
   publicar: function () { $("#publicar").click(); },
-  alCargar: null, mostrar: null, enUso: null, repintar: null, usoDe: null
+  ir: function (v) { ir(v); },
+  pintarPie: function () { pintarPie(); },
+  alCargar: null, mostrar: null, enUso: null, repintar: null, usoDe: null, soloCatalogo: null
 };
 // Sin llave guardada, /admin se ve como una página que no existe. Para entrar se abre
 // /admin/#<palabra secreta>; aquí solo está su huella (SHA-256), no la palabra.
@@ -1639,13 +1712,100 @@ var vistaActual = null;
 function pintar() {
   var n = D.enc.filter(function (e) { return e.estado === "llego"; }).length;
   var b = $("#n-entregar"); b.textContent = n; b.hidden = !n;
+  var b2 = $("#sec-n-pedidos"); b2.textContent = n; b2.hidden = !n;
   $("#n-clientes").textContent = OK ? clientes().length : "";
-  if (vistaActual === "encargos") pintarEnc();
+  if (vistaActual === "hoy") pintarHoy();
+  else if (vistaActual === "encargos") pintarEnc();
   else if (vistaActual === "ventas") pintarVen();
   else if (vistaActual === "clientes") pintarCli();
   else if (vistaActual === "inventario") pintarInv();
   else if (vistaActual === "inversion") pintarMov();
 }
+/* ---------- Hoy: lo pendiente al abrir el panel ---------- */
+function fechaLarga() {
+  var t = new Date().toLocaleDateString("es-MX", { weekday: "long", day: "numeric", month: "long" });
+  return t.charAt(0).toUpperCase() + t.slice(1);
+}
+function pintarHoy() {
+  $("#hoy-fecha").textContent = fechaLarga();
+  var act = D.enc.filter(function (e) { return ACTIVOS.indexOf(e.estado) >= 0; });
+  var entregar = D.enc.filter(function (e) { return e.estado === "llego"; });
+  var pedir = D.enc.filter(function (e) { return e.estado === "pendiente"; }), nPedir = pedir.reduce(function (s, e) { return s + (e.items || []).length; }, 0);
+  var cobrar = act.reduce(function (s, e) { return s + Math.max(0, totalDe(e.items) - num(e.anticipo)); }, 0);
+  $("#h-entregar").textContent = OK ? entregar.length : "–";
+  $("#h-cobrar").textContent = OK ? money(cobrar) : "–";
+  $("#h-pedir").textContent = OK ? nPedir : "–";
+  if (!OK) { $("#hoy-cuerpo").innerHTML = ""; return; }
+  var html = "", algo = false;
+  // Avisos: cambios de la página sin publicar y tallas que cambian por el inventario
+  var nCat = P.cambiosCatalogo(), nTallas = cambiosTallas().length;
+  if (nCat) html += '<div class="aviso aviso--amarillo"><p><b>' + nCat + (nCat === 1 ? " cambio" : " cambios") + "</b> de la página sin publicar.</p>" + '<button type="button" class="btn btn--chico" data-hoy="pagina">Ir a Página</button></div>';
+  if (nTallas) html += '<div class="aviso aviso--amarillo"><p>Las tallas de <b>' + nTallas + (nTallas === 1 ? " prenda" : " prendas") + "</b> en la página no coinciden con tu inventario.</p>" + '<button type="button" class="btn btn--chico" data-hoy="tallas">Ver qué cambia</button></div>';
+  // Por entregar: encargos que ya llegaron
+  if (entregar.length) {
+    algo = true;
+    html += '<div class="hoy__sec"><h3>Por entregar</h3><button type="button" class="mini" data-hoy="ver-entregar">Ver en Encargos</button></div>';
+    html += entregar.slice().sort(function (a, b) { return String(a.actualizado || a.creado).localeCompare(String(b.actualizado || b.creado)); }).map(function (e) {
+      var tot = totalDe(e.items), resta = Math.max(0, tot - num(e.anticipo)), wa = waLink(e.tel), n = (e.items || []).length;
+      return '<article class="tarjeta" data-enc="' + esc(e.id) + '"><div class="tarjeta__cab"><div class="tarjeta__quien"><h3>' + (e.folio ? '<span style="color:var(--hueso-3);font-weight:600">' + folioTxt(e) + "</span> " : "") + esc(e.cliente || "Sin nombre") + "</h3><p>" +
+        n + (n === 1 ? " prenda" : " prendas") + " · llegó " + esc(hace(e.actualizado || e.creado)) + "</p></div>" +
+        '<span class="prod__precio"><b class="' + (resta ? "debe" : "") + '">' + (resta ? "Resta " + money(resta) : "Pagado") + "</b></span></div>" +
+        renglonesHTML(e.items) +
+        '<div class="acciones"><button type="button" class="btn btn--chico btn--rojo" data-hoy="vender">Registrar venta</button>' +
+        (wa ? '<a class="btn btn--chico" href="' + wa + '" target="_blank" rel="noopener">WhatsApp</a>' : "") + "</div></article>";
+    }).join("");
+  }
+  // Por pedir: lo que te encargaron y todavía no pides a la tienda
+  if (nPedir) {
+    algo = true;
+    html += '<div class="hoy__sec"><h3>Por pedir</h3><button type="button" class="mini" data-hoy="ver-pedir">Ver en Encargos</button></div>' +
+      '<div class="aviso"><p><b>' + nPedir + (nPedir === 1 ? " prenda" : " prendas") + "</b> de " + pedir.length + (pedir.length === 1 ? " encargo" : " encargos") + " sin pedir a la tienda.</p>" +
+      '<button type="button" class="btn btn--chico btn--rojo" data-hoy="lista">Lista para pedir</button></div>';
+  }
+  // Compras por llegar
+  var porLlegar = D.mov.filter(function (m) { return m.tipo === "compra" && !m.llego; }).sort(function (a, b) { return String(a.fecha).localeCompare(String(b.fecha)); });
+  if (porLlegar.length) {
+    algo = true;
+    html += '<div class="hoy__sec"><h3>Compras por llegar</h3><button type="button" class="mini" data-hoy="ver-llegar">Ver en Inversión</button></div>';
+    html += porLlegar.map(function (c) {
+      var pz = piezasCompra(c);
+      return '<article class="tarjeta" data-mov="' + esc(c.id) + '"><div class="tarjeta__cab"><div class="tarjeta__quien"><h3>' + esc(c.proveedor || "Compra") + "</h3><p>" +
+        esc("pedida " + hace(c.fecha + "T12:00:00") + (pz ? " · " + pz + (pz === 1 ? " pieza" : " piezas") : "")) + '</p></div><span class="prod__precio"><b>' + money(c.total) + "</b></span></div>" +
+        '<div class="acciones"><button type="button" class="btn btn--chico btn--rojo" data-hoy="llego">Ya llegó</button></div></article>';
+    }).join("");
+  }
+  if (!algo) html += '<p class="hoy__listo"><b>Todo al día.</b> No tienes encargos por entregar, prendas por pedir ni compras por llegar.</p>';
+  // Dinero de este mes (el detalle está en Ventas e Inversión)
+  var mes = hoy().slice(0, 7), delMes = D.ven.filter(function (v) { return String(v.fecha || "").indexOf(mes) === 0; });
+  var vendido = 0, gan = 0, nCosto = 0, piezas = 0;
+  delMes.forEach(function (v) { vendido += num(v.total); (v.items || []).forEach(function (i) { piezas++; var c = costoVendido(i); if (c != null) { gan += num(i.precio) - c; nCosto++; } }); });
+  var invMes = sumaTotal(D.mov.filter(function (m) { return String(m.fecha || "").indexOf(mes) === 0; }));
+  html += '<div class="hoy__sec"><h3>Dinero de ' + esc(fmes(mes).split(" ")[0].toLowerCase()) + '</h3><button type="button" class="mini" data-hoy="ver-dinero">Ver todo</button></div>' +
+    '<div class="stats" style="margin-top:0">' +
+    '<button class="stat" data-hoy="ver-ventas"><small>Vendido</small><strong>' + money(vendido) + "</strong><em>" + delMes.length + (delMes.length === 1 ? " venta" : " ventas") + "</em></button>" +
+    '<button class="stat" data-hoy="ver-ventas"><small>Ganancia ropa</small><strong>' + (nCosto ? money(gan) : "–") + "</strong><em>" + (nCosto ? "precio menos costo" : "sin costos") + "</em></button>" +
+    '<button class="stat" data-hoy="ver-dinero"><small>Invertido</small><strong>' + money(invMes) + "</strong><em>este mes</em></button></div>";
+  $("#hoy-cuerpo").innerHTML = html;
+}
+$("#v-hoy").addEventListener("click", function (e) {
+  var b = e.target.closest("[data-hoy]"); if (!b) return;
+  var a = b.dataset.hoy;
+  if (a === "pagina") return $(".sec[data-ir=pagina]").click(); // abre la última pestaña que usaste en Página
+  if (!listo()) return;
+  if (a === "venta") return abrirVenta(null);
+  if (a === "encargo") return abrirEncargo(null);
+  if (a === "compra") return abrirCompra(null);
+  if (a === "gasto") return abrirGasto(null);
+  if (a === "lista") return abrirLista();
+  if (a === "tallas") return abrirTallas();
+  if (a === "ver-entregar" || a === "ver-cobrar" || a === "ver-pedir") { UI.encF = a === "ver-entregar" ? "llego" : a === "ver-pedir" ? "pendiente" : "activos"; return P.ir("encargos"); }
+  if (a === "ver-llegar") { UI.movF = "porllegar"; return P.ir("inversion"); }
+  if (a === "ver-dinero") { UI.movF = "todo"; return P.ir("inversion"); }
+  if (a === "ver-ventas") { UI.mes = hoy().slice(0, 7); $("#mes").value = UI.mes; return P.ir("ventas"); }
+  if (a === "vender") { var en = D.enc.find(function (x) { return x.id === b.closest("[data-enc]").dataset.enc; }); if (en) abrirVenta(null, { encargoId: en.id }); return; }
+  if (a === "llego") { var m = D.mov.find(function (x) { return x.id === b.closest("[data-mov]").dataset.mov; }); if (m) abrirLlegada(m); }
+});
+
 function vacioHTML(t, d) { return '<div class="vacio"><b>' + t + "</b>" + (d || "") + "</div>"; }
 
 function renglonesHTML(items) {
@@ -2920,6 +3080,7 @@ function abrirCliente(k) {
 P.mostrar = function (v) { vistaActual = v; pintar(); if (OK && Date.now() - cargadoEn > 60000 && !enCola && !pendientesInv()) cargarDatos(); };
 P.alCargar = function () { cargarDatos(); };
 P.repintar = function () { pintar(); };
+P.soloCatalogo = function () { vistaActual = null; };
 // Qué tiene una prenda antes de borrarla: piezas contadas, encargos activos y piezas en compras por llegar
 P.usoDe = function (id) {
   if (!OK) return null;
@@ -2936,8 +3097,6 @@ P.enUso = function (ids) {
   return ids.filter(function (id) { return u[id]; });
 };
 if (P.S.productos && P.S.productos.length) cargarDatos();
-// Cuando vuelves a Tienda o G5, la vista de datos se queda quieta
-$$(".tab").forEach(function (t) { t.addEventListener("click", function () { if (t.dataset.vista === "tienda" || t.dataset.vista === "g5" || t.dataset.vista === "ocultas") vistaActual = null; }); });
 })();
 </script>
 </body>
