@@ -295,6 +295,57 @@ button.stat[aria-pressed="true"] { border-color: var(--rojo); }
 .reparto li { display: flex; justify-content: space-between; gap: 10px; }
 .reparto li span { min-width: 0; overflow-wrap: anywhere; color: var(--hueso-2); }
 .reparto li b { flex: none; font-variant-numeric: tabular-nums; }
+
+/* ==== Legibilidad (dic 2026): el rojo solo avisa problemas, letra mínima de 12 px, botones fáciles de atinar ====
+   Botón principal: blanco hueso con texto negro. Rojo = falta algo o algo salió mal. Amarillo = pendiente tuyo.
+   Verde = todo bien. G5 = morado. Esto va al final para ganarle a los estilos de arriba. */
+:root { --rojo-texto: #ff7d7d; --rojo-fuerte: #d32f2f; --morado: #c4a3ff; }
+:focus-visible { outline: 2px solid var(--hueso); }
+.btn--rojo { background: var(--hueso); border-color: var(--hueso); color: var(--carbon); font-weight: 800; }
+.btn--rojo:hover { background: #fff; }
+.btn--peligro { background: none; color: var(--rojo-texto); border: 1.5px solid rgba(240,68,68,.6); }
+.btn--peligro:hover { background: var(--rojo-suave); }
+.btn--chico { padding: 9px 12px; font-size: 14px; min-height: 40px; }
+.btn-alta { background: var(--carbon-4); color: var(--hueso); border: 1.5px solid var(--hueso-2); }
+.tab[aria-selected="true"] { border-bottom-color: var(--hueso); }
+.tab__alerta { background: var(--amarillo); color: var(--carbon) !important; font-size: 12px; font-weight: 900; }
+button.stat[aria-pressed="true"] { border-color: var(--hueso); background: var(--carbon-3); }
+.seg button[aria-pressed="true"] { border-color: var(--hueso); background: rgba(244,244,239,.14); }
+.inter input, .check input { accent-color: var(--verde); }
+.check input { width: 22px; height: 22px; flex: none; }
+.renglon--compra input:focus, .renglon--compra select:focus { border-color: var(--hueso); }
+.chip--rojo { background: var(--rojo-fuerte); }
+.chip--g5 { background: rgba(196,163,255,.2); color: var(--morado); }
+.st-pendiente { background: transparent; color: var(--hueso); box-shadow: inset 0 0 0 1.5px var(--hueso-2); }
+.cuentas .debe b, .stat strong.rojo, .foto__acc button[data-act="foto-del"] { color: var(--rojo-texto); }
+/* Letra: nada menor a 12 px */
+.marca span, .prueba { font-size: 12px; }
+.fila__info small, .prod__nom small { font-size: 12px; letter-spacing: .08em; }
+.chip { font-size: 12px; letter-spacing: .03em; padding: 3px 8px; }
+.pildora { font-size: 12px; }
+.campo > label, .lbl, .dia { font-size: 12.5px; letter-spacing: .06em; }
+.stat small { font-size: 12.5px; letter-spacing: 0; text-transform: none; white-space: normal; font-weight: 700; }
+.stat em { font-size: 12.5px; }
+.ts span i, .foto i { font-size: 12px; }
+.r-campo > span, .renglon--compra .r-campo > span, .ini-fila .r-campo > span, .sug__tit { font-size: 12px; letter-spacing: .03em; }
+.pista { font-size: 13px; }
+.mini, .prod__precio button { font-size: 13.5px; }
+.filtro { padding: 9px 14px; font-size: 14px; }
+@media (max-width: 480px) { .tab { font-size: 12.5px; padding-left: 8px; padding-right: 8px; } .stat small { font-size: 12px; } }
+/* Botones que se tocan con el pulgar: al menos 44 px */
+.tallas-stock { grid-template-columns: repeat(auto-fill, minmax(136px, 1fr)); gap: 8px; }
+.ts { grid-template-columns: 46px 1fr 46px; }
+.ts button { height: 48px; font-size: 22px; }
+.ts span b { font-size: 17px; }
+.mover button { width: 44px; height: 40px; }
+.foto__acc button { height: 36px; }
+.renglon__x, .x { min-width: 44px; min-height: 44px; }
+/* Avisos de abajo: los errores en rojo y se quedan hasta que los cierres */
+.toast { display: flex; align-items: center; gap: 10px; }
+.toast--error { background: var(--rojo-fuerte); color: #fff; width: min(480px, calc(100% - 32px)); box-shadow: 0 6px 24px rgba(0,0,0,.5); }
+.toast--error > span { flex: 1; }
+.toast__x { background: none; border: 0; color: inherit; font-size: 24px; line-height: 1; min-width: 36px; min-height: 36px; padding: 0; }
+.estado--error { color: #fff !important; background: var(--rojo-fuerte); padding: 3px 9px; border-radius: 7px; font-weight: 800; cursor: pointer; }
 </style>
 </head>
 <body>
@@ -502,12 +553,17 @@ var S = {
 
 /* ---------- avisos ---------- */
 var toastT;
-function toast(t) {
-  var el = $("#toast"); el.textContent = t; el.hidden = false;
+// toast(texto) se va solo en 3 s; toast(texto, true) es un error: sale en rojo y se queda hasta que lo cierras
+function toast(t, error) {
+  var el = $("#toast"); el.hidden = false;
+  el.classList.toggle("toast--error", !!error);
+  if (error) { el.innerHTML = "<span>" + esc(t) + '</span><button type="button" class="toast__x" aria-label="Cerrar aviso">×</button>'; el.querySelector(".toast__x").onclick = cerrarToast; }
+  else el.textContent = t;
   // Como «popover» queda encima de las ventanas abiertas (si no, se escondía detrás)
   if (el.showPopover) { try { if (el.matches(":popover-open")) el.hidePopover(); el.showPopover(); } catch (e) {} }
-  clearTimeout(toastT); toastT = setTimeout(function () { el.hidden = true; if (el.hidePopover) { try { el.hidePopover(); } catch (e) {} } }, 2800);
+  clearTimeout(toastT); if (!error) toastT = setTimeout(cerrarToast, 3200);
 }
+function cerrarToast() { var el = $("#toast"); el.hidden = true; if (el.hidePopover) { try { el.hidePopover(); } catch (e) {} } }
 function mensaje(titulo, html, botones) {
   $("#msg-t").textContent = titulo; $("#msg-c").innerHTML = html;
   $("#msg-p").innerHTML = "";
@@ -613,7 +669,7 @@ function guardarBorrador() {
     if (!hay) { localStorage.removeItem(K_BORRADOR); return; }
     var subs = Object.keys(S.subidas).map(function (ref) { var s = S.subidas[ref]; return { ref: ref, path: s.path, data: s.data }; });
     localStorage.setItem(K_BORRADOR, JSON.stringify({ base: S.original, productos: S.productos, subidas: subs, fecha: Date.now() }));
-  } catch (e) { toast("No se pudo guardar el borrador en este dispositivo. Publica pronto."); }
+  } catch (e) { toast("No se pudo guardar el borrador en este dispositivo. Publica pronto.", true); }
 }
 
 /* ---------- pintar lista ---------- */
@@ -650,7 +706,7 @@ function pintar() {
     el.innerHTML = filas.map(function (f, k) {
       var p = f[0], i = f[1], c0 = (p.colores || [])[0], foto = c0 && c0.fotos && c0.fotos[0];
       var chips = [];
-      if (p.g5 && S.vista === "ocultas") chips.push('<span class="chip">G5</span>');
+      if (p.g5 && S.vista === "ocultas") chips.push('<span class="chip chip--g5">G5</span>');
       if (p.agotado) chips.push('<span class="chip chip--hueso">Agotado</span>');
       if (p.sobrePedido) chips.push('<span class="chip">Sobre pedido</span>');
       if ((p.colores || []).length > 1) chips.push('<span class="chip">' + p.colores.length + " colores</span>");
@@ -1337,7 +1393,7 @@ function cambiar(k, fn, mensaje) {
 }
 function estado() {
   var t = enCola || pendientesInv() ? "Guardando…" : ultimoError ? "No se guardó" : OK ? "Guardado ✓" : "";
-  $$("[data-estado]").forEach(function (el) { el.textContent = t; el.style.color = ultimoError && !enCola ? "var(--rojo)" : ""; });
+  $$("[data-estado]").forEach(function (el) { el.textContent = t; el.classList.toggle("estado--error", ultimoError && !enCola); });
 }
 window.addEventListener("beforeunload", function (e) { if (enCola || pendientesInv()) { e.preventDefault(); e.returnValue = ""; } });
 
@@ -1661,7 +1717,7 @@ function pintarInv() {
   if (!l.length) { $("#list-inv").innerHTML = cat.length ? vacioHTML("Nada por aquí", "Prueba otro filtro o búsqueda.") : vacioHTML("Tu catálogo está vacío", "Agrega prendas en Tienda o G5."); return; }
   $("#list-inv").innerHTML = l.map(function (p) {
     var n = piezasDe(p.id), st = stockVisible(p.id), chips = [];
-    if (p.g5) chips.push('<span class="chip chip--rojo">G5</span>');
+    if (p.g5) chips.push('<span class="chip chip--g5">G5</span>');
     if (p.oculto) chips.push('<span class="chip">Oculta</span>');
     if (p.sobrePedido) chips.push('<span class="chip">Sobre pedido</span>');
     if (n == null && !p.sobrePedido) chips.push('<span class="chip chip--amarillo">Sin contar</span>');
@@ -1707,7 +1763,7 @@ function copiar(t, msg) {
   if (navigator.clipboard && navigator.clipboard.writeText) return navigator.clipboard.writeText(t).then(function () { toast(msg || "Copiado"); }, function () { toast("Mantén presionado el texto para copiarlo"); });
   toast("Mantén presionado el texto para copiarlo"); return Promise.resolve();
 }
-function fallo(e) { toast(errDatos(e)); }
+function fallo(e) { toast(errDatos(e), true); }
 
 $("#list-enc").addEventListener("click", function (e) {
   var b = e.target.closest("[data-act]"); if (!b || !listo()) return;
