@@ -942,6 +942,15 @@ $("#ed-duplicar").addEventListener("click", function () {
 });
 $("#ed-borrar").addEventListener("click", function () {
   var i = S.ed.i, n = S.productos[i].nombre;
+  // Si todavía tiene piezas, encargos activos o compras por llegar, mejor ocultarla
+  var u = window.ONYXPANEL.usoDe ? window.ONYXPANEL.usoDe(S.productos[i].id) : null, partes = [];
+  if (u && u.piezas) partes.push(u.piezas + (u.piezas === 1 ? " pieza en tu inventario" : " piezas en tu inventario"));
+  if (u && u.encargos) partes.push(u.encargos + (u.encargos === 1 ? " encargo activo" : " encargos activos"));
+  if (u && u.porLlegar) partes.push(u.porLlegar + (u.porLlegar === 1 ? " pieza en una compra por llegar" : " piezas en compras por llegar"));
+  if (partes.length) return mensaje("¿Borrar prenda?", "<p style='margin:0'>Ojo: «" + esc(n) + "» todavía tiene <b>" + esc(partes.length > 1 ? partes.slice(0, -1).join(", ") + " y " + partes[partes.length - 1] : partes[0]) + "</b>. Si la borras, esas piezas desaparecen de tu inventario y los encargos se quedan sin prenda.</p>" +
+      "<p style='margin:10px 0 0'><b>Mejor ocúltala:</b> deja de verse en la página, pero sigue en tu inventario.</p>",
+    [{ t: "Cancelar" }, { t: "Ocultarla", rojo: true, fn: function () { S.productos[i].oculto = true; dlgEd.close(); huboCambio(); toast("Prenda oculta (falta publicar)"); } },
+     { t: "Borrar de todos modos", peligro: true, fn: function () { S.productos.splice(i, 1); dlgEd.close(); huboCambio(); toast("Prenda borrada (falta publicar)"); } }]);
   mensaje("¿Borrar prenda?", "<p style='margin:0'>Se quita «" + esc(n) + "» del catálogo. Si solo quieres que no se vea por un tiempo, mejor usa «Ocultar».</p>",
     [{ t: "Cancelar" }, { t: "Borrar", peligro: true, fn: function () { S.productos.splice(i, 1); dlgEd.close(); huboCambio(); toast("Prenda borrada (falta publicar)"); } }]);
 });
@@ -1248,7 +1257,7 @@ window.ONYXPANEL = {
   sinPublicar: function (id) { return !JSON.parse(S.original).some(function (p) { return p.id === id; }); },
   cambiosCatalogo: function () { return cambios().length; },
   publicar: function () { $("#publicar").click(); },
-  alCargar: null, mostrar: null, enUso: null, repintar: null
+  alCargar: null, mostrar: null, enUso: null, repintar: null, usoDe: null
 };
 // Sin llave guardada, /admin se ve como una página que no existe. Para entrar se abre
 // /admin/#<palabra secreta>; aquí solo está su huella (SHA-256), no la palabra.
@@ -1658,6 +1667,7 @@ function pintarEnc() {
       '<span class="pildora st-' + esc(e.estado) + '">' + st.t + "</span></div>" + renglonesHTML(e.items) +
       '<div class="cuentas"><span>Total <b>' + money(tot) + "</b></span><span>Anticipo <b>" + money(ant) + '</b></span><span class="' + (resta && ACTIVOS.indexOf(e.estado) >= 0 ? "debe" : "") + '">Resta <b>' + money(resta) + "</b></span></div>" +
       (e.notas ? '<p class="nota">' + esc(e.notas) + "</p>" : "") +
+      (e.cancelado && e.cancelado.anticipo ? '<p class="nota"><span class="aviso-r' + (e.cancelado.destino === "saldo" && !e.cancelado.usado ? " aviso-r--verde" : "") + '">' + esc(textoCancelado(e)) + "</span></p>" : "") +
       '<div class="acciones">' + (st.sig ? '<button class="btn btn--chico btn--rojo" data-act="sig">' + st.btn + "</button>" : "") +
       (wa ? '<a class="btn btn--chico" href="' + wa + '" target="_blank" rel="noopener">WhatsApp</a>' : "") +
       (e.tel ? '<button class="btn btn--chico btn--linea" data-act="tel">Copiar número</button>' : "") +
@@ -2003,8 +2013,12 @@ function abrirEncargo(enc, pre) {
     '<div class="campo"><span class="lbl">Qué pidió</span><div id="f-items" style="display:flex;flex-direction:column;gap:8px"></div><button type="button" class="btn btn--chico" id="f-add" style="align-self:flex-start">+ Otra prenda</button></div>' +
     '<div class="total"><span>Total</span><b id="f-total">$0</b></div>' +
     '<div class="dos"><div class="campo"><label for="f-ant">Anticipo</label><input id="f-ant" inputmode="numeric" value="' + (e.anticipo ? esc(e.anticipo) : "") + '" placeholder="$0"></div>' +
-    '<div class="campo"><label for="f-est">Estado</label><select id="f-est">' + Object.keys(ESTADOS).map(function (k) { return '<option value="' + k + '"' + (k === e.estado ? " selected" : "") + ">" + ESTADOS[k].t + "</option>"; }).join("") + "</select></div></div>" +
-    '<div class="campo"><label for="f-not">Notas</label><textarea id="f-not" rows="3" placeholder="Ej. lo quiere para el viernes, entrega en Pachuca">' + esc(e.notas || "") + "</textarea></div>",
+    '<div class="campo"><label for="f-est">Estado</label><select id="f-est"' + (ACTIVOS.indexOf(e.estado) < 0 ? " disabled" : "") + ">" +
+      (ACTIVOS.indexOf(e.estado) < 0 ? [e.estado] : ACTIVOS).map(function (k) { return '<option value="' + k + '"' + (k === e.estado ? " selected" : "") + ">" + ESTADOS[k].t + "</option>"; }).join("") + "</select>" +
+      (ACTIVOS.indexOf(e.estado) < 0 ? "" : "<small>Para entregarlo, registra su venta. Para cancelarlo, usa el botón de abajo.</small>") + "</div></div>" +
+    '<div class="campo"><label for="f-not">Notas</label><textarea id="f-not" rows="3" placeholder="Ej. lo quiere para el viernes, entrega en Pachuca">' + esc(e.notas || "") + "</textarea></div>" +
+    (enc && ACTIVOS.indexOf(enc.estado) >= 0 ? '<button type="button" class="btn btn--peligro" id="f-cancelar" style="align-self:flex-start">Cancelar este encargo (ya no lo quiere)</button>' : "") +
+    (enc && enc.cancelado ? '<p class="pista" style="margin:0">' + esc(textoCancelado(enc)) + "</p>" : ""),
     (enc ? '<button type="button" class="btn btn--peligro" id="f-del" style="margin-right:auto">Borrar</button>' : "") +
     '<button type="button" class="btn btn--linea" data-cerrar2>Cancelar</button><button type="button" class="btn btn--rojo" id="f-save">Guardar</button>');
   var caja = $("#f-items");
@@ -2020,13 +2034,15 @@ function abrirEncargo(enc, pre) {
     if (!cliente && !tel) { toast("Pon al menos el nombre o el número"); return; }
     if (!items.length) { toast("Anota qué prenda pidió"); return; }
     var ahora = new Date().toISOString();
-    var dato = { id: enc ? enc.id : nuevoId(), cliente: cliente, tel: tel, items: items, anticipo: num($("#f-ant").value), estado: $("#f-est").value, notas: $("#f-not").value.trim(),
+    var dato = { id: enc ? enc.id : nuevoId(), cliente: cliente, tel: tel, items: items, anticipo: num($("#f-ant").value), estado: $("#f-est").disabled && enc ? enc.estado : $("#f-est").value, notas: $("#f-not").value.trim(),
       creado: enc ? enc.creado : ahora, actualizado: ahora, ventaId: enc ? (enc.ventaId || null) : null, folio: enc ? (enc.folio || null) : null };
     if (enc && enc.entregado) dato.entregado = enc.entregado;
+    if (enc && enc.cancelado) dato.cancelado = enc.cancelado;
     ev.target.disabled = true;
     cambiar("enc", function (l) { var i = l.findIndex(function (x) { return x.id === dato.id; }); if (!dato.folio) dato.folio = i >= 0 && l[i].folio ? l[i].folio : folioNuevo(l); if (i >= 0) l[i] = dato; else l.push(dato); }, enc ? "Actualiza encargo" : "Encargo nuevo")
       .then(function () { cerrarHoja(); toast(enc ? "Encargo guardado" : "Encargo " + folioTxt(dato) + " anotado"); }, function (er) { ev.target.disabled = false; fallo(er); });
   });
+  if ($("#f-cancelar")) $("#f-cancelar").addEventListener("click", function () { cancelarEncargo(enc); });
   if (enc) $("#f-del").addEventListener("click", function () {
     confirmar("¿Borrar encargo?", "Se borra el encargo de " + (enc.cliente || "este cliente") + ". No se puede deshacer.", "Borrar", function () {
       cambiar("enc", function (l) { var i = l.findIndex(function (x) { return x.id === enc.id; }); if (i < 0) return false; l.splice(i, 1); }, "Borra encargo")
@@ -2054,6 +2070,39 @@ function descontar(items, signo) {
   if (n) guardarInv();
   return n;
 }
+/* ---------- cancelar encargo ----------
+   Si dejó anticipo, preguntas qué pasó con el dinero: «Se lo devolví» o «Saldo a favor».
+   El saldo a favor sale en su ficha de cliente y se puede usar en su siguiente venta.
+   Se guarda en el encargo: cancelado = { fecha, anticipo, destino: "devuelto" | "saldo", usado?: id de la venta } */
+function textoCancelado(e) {
+  var c = e.cancelado; if (!c) return "";
+  if (!c.anticipo) return "Cancelado sin anticipo.";
+  if (c.destino === "devuelto") return "Cancelado · le devolviste el anticipo de " + money(c.anticipo) + ".";
+  return "Cancelado · su anticipo de " + money(c.anticipo) + " quedó como saldo a favor" + (c.usado ? " (ya lo usó en una venta)." : " (sin usar).");
+}
+function cancelarEncargo(enc) {
+  var ant = num(enc.anticipo), quien = (folioTxt(enc) ? folioTxt(enc) + " · " : "") + (enc.cliente || "este cliente");
+  function hacer(destino) {
+    var ahora = new Date().toISOString();
+    cambiar("enc", function (l) {
+      var x = l.find(function (y) { return y.id === enc.id; }); if (!x || ACTIVOS.indexOf(x.estado) < 0) return false;
+      x.estado = "cancelado"; x.actualizado = ahora; x.cancelado = { fecha: ahora, anticipo: ant, destino: destino };
+    }, "Encargo cancelado").then(function () {
+      cerrarHoja();
+      toast(destino === "saldo" ? "Encargo cancelado · " + money(ant) + " quedan como saldo a favor" : destino === "devuelto" ? "Encargo cancelado · anticipo devuelto" : "Encargo cancelado");
+    }, fallo);
+  }
+  if (!ant) return confirmar("¿Cancelar encargo?", "Se cancela el encargo " + quien + ". Queda en «Cancelados».", "Cancelar encargo", function () { hacer("ninguno"); });
+  P.mensaje("¿Cancelar encargo?", "<p style='margin:0'>El encargo " + esc(quien) + " tiene un anticipo de <b>" + money(ant) + "</b>. ¿Qué pasó con ese dinero?</p>" +
+    "<p class='pista' style='margin:10px 0 0'>Si queda como saldo a favor, lo verás en su ficha de cliente y podrás usarlo en su siguiente venta.</p>",
+    [{ t: "No cancelar" }, { t: "Se lo devolví", fn: function () { hacer("devuelto"); } }, { t: "Saldo a favor", rojo: true, fn: function () { hacer("saldo"); } }]);
+}
+// Saldo a favor de un cliente: anticipos de encargos cancelados que no se han usado
+function saldoDe(c) {
+  var encs = (c ? c.enc : []).filter(function (e) { return e.estado === "cancelado" && e.cancelado && e.cancelado.destino === "saldo" && !e.cancelado.usado && num(e.cancelado.anticipo) > 0; });
+  return { total: encs.reduce(function (s, e) { return s + num(e.cancelado.anticipo); }, 0), encs: encs };
+}
+
 /* ---------- lista para pedir ---------- */
 function abrirLista() {
   var pend = D.enc.filter(function (e) { return e.estado === "pendiente"; }), junto = {};
@@ -2088,6 +2137,26 @@ function abrirLista() {
   });
 }
 
+/* ---------- G5 agotada ----------
+   Las G5 suelen ser piezas únicas: si una venta deja en 0 una G5 contada, pregunta si se marca «Agotado» en la página. */
+function revisarG5(items) {
+  var ids = [];
+  (items || []).forEach(function (i) {
+    if (!i.descontado || !i.invId || ids.indexOf(i.invId) >= 0) return;
+    var p = porId(i.invId); if (p && p.g5 && !p.agotado && piezasDe(p.id) === 0) ids.push(p.id);
+  });
+  if (!ids.length) return;
+  var ps = ids.map(porId);
+  P.mensaje(ps.length === 1 ? "Se acabó una G5" : "Se acabaron " + ps.length + " prendas G5",
+    "<p style='margin:0'>" + ps.map(function (p) { return "<b>" + esc(p.nombre) + "</b>"; }).join(", ") + (ps.length === 1 ? " ya no tiene" : " ya no tienen") + " piezas en tu inventario. ¿" + (ps.length === 1 ? "La marco agotada" : "Las marco agotadas") + " en la página?</p>" +
+    "<p class='pista' style='margin:10px 0 0'>Se sigue viendo con la etiqueta «Agotado». Para que salga en la página, toca «Publicar».</p>",
+    [{ t: "No, déjala" }, { t: ps.length === 1 ? "Sí, marcarla agotada" : "Sí, marcarlas agotadas", rojo: true, fn: function () {
+      ps.forEach(function (p) { p.agotado = true; });
+      P.huboCambio(); pintar();
+      toast((ps.length === 1 ? "Marcada" : "Marcadas") + " agotada" + (ps.length === 1 ? "" : "s") + ". Toca «Publicar» para verlo en la página.");
+    } }]);
+}
+
 /* ---------- venta ---------- */
 // Encargos que se pueden usar de plantilla en una venta: activos y sin venta registrada
 function encargosParaVenta() {
@@ -2108,7 +2177,7 @@ function abrirVenta(v, pre) {
     '<div class="campo"><span class="lbl">Pago</span>' + segHTML("v-met", METODOS, e.metodo || "Efectivo") + "</div>" +
     '<div class="dos"><div class="campo"><label for="v-cli">Cliente (opcional)</label><input id="v-cli" value="' + esc(e.cliente || "") + '" placeholder="Nombre" autocomplete="off"></div>' +
     '<div class="campo"><label for="v-tel">WhatsApp (opcional)</label><input id="v-tel" inputmode="tel" value="' + esc(e.tel || "") + '" placeholder="10 dígitos" autocomplete="off"></div></div>' +
-    '<div class="sug sug--cli" id="v-csug" hidden></div><div class="cli-pista" id="v-cpista"></div>' +
+    '<div class="sug sug--cli" id="v-csug" hidden></div><div class="cli-pista" id="v-cpista"></div><div id="v-saldo"></div>' +
     '<div class="dos"><div class="campo"><label for="v-fecha">Fecha</label><input id="v-fecha" type="date" value="' + esc(e.fecha || hoy()) + '"></div><div></div></div>' +
     '<div class="campo"><label for="v-not">Notas</label><textarea id="v-not" rows="2">' + esc(e.notas || "") + "</textarea></div>" +
     '<p class="pista" style="margin:0">' + (v ? "Cambiar las prendas de una venta ya guardada no mueve el inventario. Si te equivocaste de prenda, bórrala y regístrala de nuevo." : "Las prendas que estén contadas en tu inventario se descuentan al guardar.") + "</p>",
@@ -2116,6 +2185,19 @@ function abrirVenta(v, pre) {
     '<button type="button" class="btn btn--linea" data-cerrar2>Cancelar</button><button type="button" class="btn btn--rojo" id="v-save">Guardar venta</button>');
   var caja = $("#v-items");
   conectarCliente("v", v);
+  // Si el cliente tiene saldo a favor (anticipo de un encargo cancelado), se puede usar en esta venta
+  var saldoV = { total: 0, encs: [] };
+  function updSaldo() {
+    var box = $("#v-saldo"); if (!box) return;
+    if (v) { box.innerHTML = v.saldoUsado ? '<p class="pista" style="margin:0">Usó ' + money(v.saldoUsado) + " de saldo a favor.</p>" : ""; return; }
+    var antes = $("#v-usarsaldo") ? $("#v-usarsaldo").checked : true;
+    saldoV = saldoDe(clienteDe(claveCliente($("#v-cli").value, $("#v-tel").value)));
+    box.innerHTML = saldoV.total ? '<label class="check"><input type="checkbox" id="v-usarsaldo"' + (antes ? " checked" : "") + '> <span><b style="color:#7be3b0">Tiene ' + money(saldoV.total) + " de saldo a favor</b> (de " +
+      saldoV.encs.map(function (e) { return folioTxt(e) || "un encargo"; }).join(", ") + " cancelado). Usarlo en esta venta</span></label>" : "";
+  }
+  ["v-cli", "v-tel"].forEach(function (id) { $("#" + id).addEventListener("input", updSaldo); $("#" + id).addEventListener("change", updSaldo); });
+  $("#v-csug").addEventListener("click", function () { setTimeout(updSaldo, 0); });
+  updSaldo();
   function upd() {
     var tot = totalDe(leerRenglones(caja));
     $("#v-total").textContent = money(tot);
@@ -2133,7 +2215,7 @@ function abrirVenta(v, pre) {
     (its.length ? its : [{}]).forEach(function (it) { agregarRenglon(caja, it, "venta"); });
     if (encSel) {
       $("#v-cli").value = encSel.cliente || ""; $("#v-tel").value = encSel.tel || "";
-      $("#v-cli").dispatchEvent(new Event("input", { bubbles: true })); $("#v-csug").hidden = true;
+      $("#v-cli").dispatchEvent(new Event("input", { bubbles: true })); $("#v-csug").hidden = true; updSaldo();
     }
     upd();
   }
@@ -2150,7 +2232,8 @@ function abrirVenta(v, pre) {
     else items = elegibles(items);
     var dato = { id: v ? v.id : nuevoId(), fecha: $("#v-fecha").value || hoy(), cliente: $("#v-cli").value.trim(), tel: $("#v-tel").value.trim(), items: items, total: totalDe(items),
       metodo: segVal("v-met"), notas: $("#v-not").value.trim(), encargoId: v ? (v.encargoId || null) : encSel ? encSel.id : null, creado: v ? v.creado : new Date().toISOString() };
-    var yaHabia = null;
+    var yaHabia = null, usarSaldo = !v && saldoV.total && $("#v-usarsaldo") && $("#v-usarsaldo").checked, saldoIds = saldoV.encs.map(function (e) { return e.id; });
+    if (usarSaldo) dato.saldoUsado = saldoV.total; else if (v && v.saldoUsado) dato.saldoUsado = v.saldoUsado;
     ev.target.disabled = true;
     cambiar("ven", function (l) {
       // Un encargo tiene una sola venta: si un intento anterior ya la guardó (se cayó el internet), no se repite
@@ -2158,6 +2241,7 @@ function abrirVenta(v, pre) {
       var i = l.findIndex(function (x) { return x.id === dato.id; }); if (i >= 0) l[i] = dato; else l.push(dato);
     }, v ? "Actualiza venta" : "Venta nueva").then(function () {
       var n = v || yaHabia ? 0 : descontar(items, -1);
+      if (usarSaldo && !yaHabia) cambiar("enc", function (l) { var k = 0; l.forEach(function (x) { if (saldoIds.indexOf(x.id) >= 0 && x.cancelado && !x.cancelado.usado) { x.cancelado.usado = dato.id; k++; } }); if (!k) return false; }, "Saldo a favor usado").catch(fallo);
       if (v || !dato.encargoId) return n;
       // El encargo queda cerrado con esta venta; lo que no se llevó se queda en tu inventario
       var vid = yaHabia ? yaHabia.id : dato.id, ahora = new Date().toISOString();
@@ -2165,6 +2249,7 @@ function abrirVenta(v, pre) {
         .then(function () { return n; });
     }).then(function (n) {
       cerrarHoja();
+      if (n && !v) setTimeout(function () { revisarG5(items); }, 400);
       toast(v ? "Venta guardada" : yaHabia && yaHabia.id !== dato.id ? "Ese encargo ya tenía su venta: quedó como entregado" : "Venta registrada" + (dato.encargoId ? " · encargo " + (folioTxt(encSel) || "") + " entregado" : "") + (n ? " · " + n + (n === 1 ? " pieza descontada" : " piezas descontadas") : ""));
     }, function (er) { ev.target.disabled = false; fallo(er); });
   });
@@ -2173,6 +2258,8 @@ function abrirVenta(v, pre) {
     confirmar("¿Borrar venta?", "Se borra la venta de " + money(v.total) + "." + (vuelven ? " " + (vuelven === 1 ? "La pieza que se descontó regresa" : "Las " + vuelven + " piezas que se descontaron regresan") + " al inventario." : "") + " No se puede deshacer.", "Borrar", function () {
       cambiar("ven", function (l) { var i = l.findIndex(function (x) { return x.id === v.id; }); if (i < 0) return false; l.splice(i, 1); }, "Borra venta").then(function () {
         descontar(v.items || [], 1);
+        // El saldo a favor que usó esta venta vuelve a estar disponible
+        if (v.saldoUsado) cambiar("enc", function (l) { var k = 0; l.forEach(function (x) { if (x.cancelado && x.cancelado.usado === v.id) { delete x.cancelado.usado; k++; } }); if (!k) return false; }, "Saldo a favor de vuelta").catch(fallo);
         if (v.encargoId && D.enc.some(function (x) { return x.id === v.encargoId; }))
           cambiar("enc", function (l) { var x = l.find(function (y) { return y.id === v.encargoId; }); if (!x) return false; x.ventaId = null; if (x.estado === "entregado") { x.estado = "llego"; delete x.entregado; } x.actualizado = new Date().toISOString(); }, "Encargo sin venta").catch(fallo);
         cerrarHoja(); toast("Venta borrada");
@@ -2652,6 +2739,7 @@ function resumenCli(c) {
   t.push('<span class="aviso-r' + (c.ven.length ? " aviso-r--verde" : "") + '">' + (c.ven.length ? c.ven.length + (c.ven.length === 1 ? " compra" : " compras") + " · " + money(c.comprado) : "Aún no compra") + "</span>");
   if (c.activos.length) t.push('<span class="aviso-r aviso-r--amarillo">' + c.activos.length + (c.activos.length === 1 ? " encargo activo" : " encargos activos") + "</span>");
   if (c.debe) t.push('<span class="aviso-r aviso-r--rojo">Debe ' + money(c.debe) + "</span>");
+  var sf = saldoDe(c).total; if (sf) t.push('<span class="aviso-r aviso-r--verde">Saldo a favor ' + money(sf) + "</span>");
   return t.join("");
 }
 function coincide(c, q) {
@@ -2783,6 +2871,14 @@ function abrirCliente(k) {
 P.mostrar = function (v) { vistaActual = v; pintar(); if (OK && Date.now() - cargadoEn > 60000 && !enCola && !pendientesInv()) cargarDatos(); };
 P.alCargar = function () { cargarDatos(); };
 P.repintar = function () { pintar(); };
+// Qué tiene una prenda antes de borrarla: piezas contadas, encargos activos y piezas en compras por llegar
+P.usoDe = function (id) {
+  if (!OK) return null;
+  var cam = enCamino()[id] || {}, porLlegar = 0;
+  Object.keys(cam).forEach(function (c) { Object.keys(cam[c]).forEach(function (t) { porLlegar += cam[c][t]; }); });
+  return { piezas: piezasDe(id) || 0, porLlegar: porLlegar,
+    encargos: D.enc.filter(function (e) { return ACTIVOS.indexOf(e.estado) >= 0 && (e.items || []).some(function (i) { return i.invId === id; }); }).length };
+};
 // Prendas (por id) que ya usan tus compras, encargos, ventas o inventario: «Descartar» avisa antes de borrarlas
 P.enUso = function (ids) {
   var u = {};
