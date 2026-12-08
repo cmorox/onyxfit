@@ -1840,6 +1840,112 @@ window.ONYX_PRODUCTOS = [
     ]
   },
   {
+    "id": "youngla-x-one-piece-tank",
+    "marca": "YoungLA",
+    "nombre": "YoungLA x One Piece Tank",
+    "precio": 350,
+    "categoria": "tanks",
+    "g5": true,
+    "oculto": true,
+    "tallas": [
+      "S",
+      "M",
+      "L"
+    ],
+    "colores": [
+      {
+        "nombre": "Negro",
+        "tono": "#1c1c1c",
+        "fotos": [
+          "youngla-youngla-x-one-piece-tank-negro-mxeahp3k"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "dfyne-dfyne-baggy-2",
+    "marca": "DFYNE",
+    "nombre": "DFYNE Baggy",
+    "precio": 550,
+    "categoria": "baggy",
+    "g5": true,
+    "oculto": true,
+    "tallas": [
+      "S",
+      "M",
+      "L"
+    ],
+    "colores": [
+      {
+        "nombre": "Negro",
+        "tono": "#1c1c1c",
+        "fotos": [
+          "dfyne-dfyne-baggy-negro-mxeaeshg"
+        ]
+      },
+      {
+        "nombre": "Vino",
+        "tono": "#1c1c1c",
+        "fotos": [
+          "dfyne-dfyne-baggy-vino-mxeaf3dn"
+        ]
+      },
+      {
+        "nombre": "Azul",
+        "tono": "#1c1c1c",
+        "fotos": [
+          "dfyne-dfyne-baggy-color-mxeafc0j"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "breathedivinity-breathedivinity-red-baggy",
+    "marca": "Breathedivinity",
+    "nombre": "Breathedivinity Red Baggy",
+    "precio": 520,
+    "categoria": "baggy",
+    "g5": true,
+    "oculto": true,
+    "tallas": [
+      "S",
+      "M",
+      "L"
+    ],
+    "colores": [
+      {
+        "nombre": "Negro",
+        "tono": "#1c1c1c",
+        "fotos": [
+          "breathedivinity-breathedivinity-red-baggy-negro-mxeac0m3"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "youngla-x-one-piece-baggy",
+    "marca": "YoungLA",
+    "nombre": "YoungLA x One Piece Baggy",
+    "precio": 530,
+    "categoria": "baggy",
+    "g5": true,
+    "oculto": true,
+    "tallas": [
+      "S",
+      "M",
+      "L"
+    ],
+    "colores": [
+      {
+        "nombre": "Negro",
+        "tono": "#1c1c1c",
+        "fotos": [
+          "youngla-youngla-x-one-piece-baggy-negro-mxeaah8s"
+        ]
+      }
+    ]
+  },
+  {
     "id": "gymshark-player-hands-hoodie",
     "marca": "YoungLA",
     "nombre": "Gymshark Player Hands Hoodie",
