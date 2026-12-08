@@ -417,6 +417,13 @@ button.stat:hover { border-color: var(--hueso-3); }
 .orden button:disabled { opacity: .35; }
 .ayuda-orden { margin: 0 0 12px; padding: 12px 14px; border-radius: 10px; background: var(--carbon-3); border: 1px solid var(--hueso-3); font-size: 14px; }
 #ordenar[aria-pressed="true"] { background: var(--hueso); color: var(--carbon); border-color: var(--hueso); }
+/* Llave: pasos para sacar una nueva */
+.pasos { margin: 14px 0 0; padding: 12px 14px; border-radius: 10px; background: var(--carbon-2); border: 1px solid var(--linea); }
+.pasos summary { cursor: pointer; font-weight: 800; }
+.pasos ol, #msg-c ol { padding-left: 20px; color: var(--hueso-2); display: flex; flex-direction: column; gap: 6px; margin: 10px 0 0; }
+.pasos b, #msg-c ol b { color: var(--hueso); }
+.pasos a, #msg-c ol a { color: var(--hueso); text-decoration: underline; }
+.aviso input[type="date"] { background: var(--carbon); border: 1px solid var(--linea); border-radius: 9px; padding: 8px 10px; color: var(--hueso); }
 .toast__acc { background: none; border: 1.5px solid currentColor; color: inherit; border-radius: 8px; padding: 6px 12px; min-height: 36px; font-weight: 800; font-size: 14px; }
 .toast__x { background: none; border: 0; color: inherit; font-size: 24px; line-height: 1; min-width: 36px; min-height: 36px; padding: 0; }
 .estado--error { color: #fff !important; background: var(--rojo-fuerte); padding: 3px 9px; border-radius: 7px; font-weight: 800; cursor: pointer; }
@@ -445,8 +452,10 @@ button.stat:hover { border-color: var(--hueso-3); }
   <section class="login" id="login" hidden>
     <h1>Entrar</h1>
     <div class="campo" style="margin-top:14px"><label for="llave">Llave</label><input id="llave" type="password" autocomplete="off"></div>
+    <div class="campo" style="margin-top:10px"><label for="vence">¿Cuándo vence? (opcional)</label><input id="vence" type="date"><small>GitHub te dice la fecha al crearla. Te aviso 10 días antes para que no te quedes sin panel.</small></div>
     <p class="progreso" id="login-msg"></p>
     <button class="btn btn--rojo" id="entrar">Entrar</button>
+    <details class="pasos"><summary>¿Cómo saco una llave nueva?</summary><ol><li>Abre <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">github.com/settings/personal-access-tokens/new</a> con tu cuenta <b>cmorox</b>.</li><li>Token name: <b>Panel ONYX FIT</b>. Expiration: <b>1 año</b> (anota la fecha que te dice).</li><li>Repository access: <b>Only select repositories</b> y marca <b>onyxfit</b> y <b>onyxfit-datos</b>.</li><li>Repository permissions → Contents: <b>Read and write</b>.</li><li>Toca <b>Generate token</b>, cópialo y pégalo aquí. No se lo mandes a nadie.</li></ol></details>
   </section>
 
   <!-- Catálogo -->
@@ -635,7 +644,7 @@ var REPO = "cmorox/onyxfit", RAMA = "main";
 var AUTOR = { name: "cmorox", email: "119966112+cmorox@users.noreply.github.com" };
 var API = "https://api.github.com/repos/" + REPO;
 var PRUEBA = /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname) || location.protocol === "file:";
-var K_LLAVE = "onyx-panel-llave", K_BORRADOR = "onyx-panel-borrador";
+var K_LLAVE = "onyx-panel-llave", K_BORRADOR = "onyx-panel-borrador", K_VENCE = "onyx-panel-vence";
 var TALLAS_STD = ["S", "M", "L", "XL"];
 var ORDEN_TALLAS = ["XS", "S", "M", "L", "XL", "2XL", "3XL"]; // «XXL» se escribe 2XL (es la misma talla)
 var CATEGORIAS = [["compresion", "Compresión"], ["hoodies", "Hoodies y zip-ups"], ["baggy", "Baggy y sweats"], ["shorts", "Shorts"], ["playeras", "Playeras"], ["tanks", "Tanks"], ["accesorios", "Accesorios"]];
@@ -697,7 +706,7 @@ function leerArchivo(path, ref) { return gh("/contents/" + path + "?ref=" + enco
 function errorGH(e) {
   if (e && e.status === 401) return "La llave no sirve o ya expiró. Toca «Salir» y vuelve a entrar con una nueva.";
   if (e && (e.status === 403 || e.status === 404)) return "La llave no tiene permiso para cambiar la página. Revisa que tenga el repositorio onyxfit y «Contents: Read and write».";
-  if (e && e.conflicto) return "Alguien cambió el catálogo mientras editabas (por ejemplo, desde otro dispositivo). Tus cambios siguen aquí: descarta, recarga y vuelve a hacerlos.";
+  if (e && e.conflicto) return "El catálogo cambió mientras editabas (por ejemplo, desde otro dispositivo). Tus cambios siguen aquí: vuelve a intentarlo.";
   if (e && (e.status === 409 || e.status === 422)) return "La página cambió mientras publicabas. Inténtalo de nuevo.";
   return "No se pudo conectar con GitHub. Revisa tu internet e inténtalo otra vez.";
 }
@@ -1192,7 +1201,7 @@ $("#descartar").addEventListener("click", function () {
 });
 // Una prenda oculta dada de alta desde una compra se sube sola al catálogo, sin esperar a «Publicar».
 // Solo se sube ESA prenda: tus otros cambios pendientes siguen en borrador.
-function guardarPrendaYa(p) {
+function guardarPrendaYa(p, otraVez) {
   var base = JSON.parse(S.original);
   if (base.some(function (x) { return x.id === p.id; })) return Promise.resolve();
   var i = S.productos.indexOf(p), pos = 0;
@@ -1207,7 +1216,7 @@ function guardarPrendaYa(p) {
   return gh("/git/ref/heads/" + RAMA).then(function (ref) {
     head = ref.object.sha;
     if (head === S.head) return;
-    return leerArchivo("productos.js", head).then(function (actual) { if (actual !== S.textoOriginal) { var e = new Error("conflicto"); e.conflicto = true; throw e; } });
+    return leerArchivo("productos.js", head).then(function (actual) { if (actual !== S.textoOriginal) { var e = new Error("conflicto"); e.conflicto = true; e.texto = actual; e.head = head; throw e; } });
   }).then(function () { return gh("/git/commits/" + head); })
     .then(function (c) { return gh("/git/trees", { method: "POST", body: { base_tree: c.tree.sha, tree: [{ path: "productos.js", mode: "100644", type: "blob", content: texto }] } }); })
     .then(function (t) {
@@ -1215,7 +1224,10 @@ function guardarPrendaYa(p) {
       return gh("/git/commits", { method: "POST", body: { message: "Panel: alta de " + p.nombre + " (oculta, desde una compra)", tree: t.sha, parents: [head], author: Object.assign({ date: ahora }, AUTOR), committer: Object.assign({ date: ahora }, AUTOR) } });
     })
     .then(function (c) { return gh("/git/refs/heads/" + RAMA, { method: "PATCH", body: { sha: c.sha } }).then(function () { return c.sha; }); })
-    .then(listo);
+    .then(listo, function (e) {
+      if (e && e.conflicto && e.texto && !otraVez) { ponerseAlDia(e.texto, e.head); return guardarPrendaYa(p, true); }
+      throw e;
+    });
 }
 function aBase64(blob) {
   return new Promise(function (ok, mal) { var r = new FileReader(); r.onload = function () { ok(String(r.result).split(",")[1]); }; r.onerror = mal; r.readAsDataURL(blob); });
@@ -1283,7 +1295,12 @@ function publicarAhora() {
       : "<p style='margin:0'>En 1 a 2 minutos se ve en <a href='https://onyxfitmx.com/' target='_blank' rel='noopener'>onyxfitmx.com</a>. Si en tu celular sigue igual, recarga la página.</p>");
   }
   function fallo(e) {
-    btn.disabled = false; $("#descartar").disabled = false; pintar();
+    btn.disabled = false; $("#descartar").disabled = false;
+    if (e && e.conflicto && e.texto) {
+      var ch = ponerseAlDia(e.texto, e.head);
+      return mensaje("Se juntaron los cambios", "<p style='margin:0'>Mientras editabas se publicó otro cambio del catálogo (por ejemplo, desde otro dispositivo). Ya lo junté con lo tuyo: tus cambios se quedan y lo nuevo también. Revisa y vuelve a tocar «Publicar».</p>" + textoChoques(ch));
+    }
+    pintar();
     mensaje("No se publicó", "<p style='margin:0'>" + esc(errorGH(e)) + "</p>");
   }
   if (PRUEBA) {
@@ -1296,7 +1313,7 @@ function publicarAhora() {
   gh("/git/ref/heads/" + RAMA).then(function (ref) {
     head = ref.object.sha;
     if (head === S.head) return null;
-    return leerArchivo("productos.js", head).then(function (actual) { if (actual !== S.textoOriginal) { var e = new Error("conflicto"); e.conflicto = true; throw e; } });
+    return leerArchivo("productos.js", head).then(function (actual) { if (actual !== S.textoOriginal) { var e = new Error("conflicto"); e.conflicto = true; e.texto = actual; e.head = head; throw e; } });
   }).then(function () {
     var k = 0;
     return refs.reduce(function (cadena, r) {
@@ -1337,19 +1354,95 @@ function cargar() {
     revisarBorrador();
     S.vista = "hoy";
     mostrarVista();
+    avisoLlave();
     if (window.ONYXPANEL.alCargar) window.ONYXPANEL.alCargar();
   }).catch(function (e) {
     if (e && e.status === 401) { salir(); $("#login-msg").textContent = errorGH(e); return; }
     $("#lista").innerHTML = '<div class="vacio"><b>No se pudo cargar el catálogo</b>' + esc(errorGH(e)) + '<br><br><button class="btn" onclick="location.reload()">Reintentar</button></div>';
   });
 }
+// La llave de GitHub vence (GitHub no deja que la página lea la fecha, por eso la anotas tú).
+// Sin fecha: pregunta una vez. Con fecha: avisa desde 10 días antes.
+var PASOS_LLAVE = '<ol><li>Abre <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">github.com/settings/personal-access-tokens/new</a> con tu cuenta <b>cmorox</b>.</li><li>Token name: <b>Panel ONYX FIT</b>. Expiration: <b>1 año</b> (anota la fecha que te dice).</li><li>Repository access: <b>Only select repositories</b> y marca <b>onyxfit</b> y <b>onyxfit-datos</b>.</li><li>Repository permissions → Contents: <b>Read and write</b>.</li><li>Toca <b>Generate token</b>, cópialo y pégalo aquí. No se lo mandes a nadie.</li></ol>';
+function avisoLlave() {
+  var v = null; try { v = localStorage.getItem(K_VENCE); } catch (e) {}
+  var viejo = $("#aviso-llave"); if (viejo) viejo.remove();
+  if (v === "no") return;
+  var av = document.createElement("div"); av.id = "aviso-llave";
+  if (!v) {
+    av.className = "aviso";
+    av.innerHTML = "<p><b>¿Cuándo vence tu llave de GitHub?</b> Anótalo y te aviso antes de que el panel deje de funcionar. La fecha sale en github.com → Settings → Developer settings → Fine-grained tokens.</p>" +
+      '<input type="date" id="al-fecha" aria-label="Fecha en que vence tu llave"><button class="btn btn--chico btn--rojo" data-al="guardar">Guardar</button><button class="btn btn--chico btn--linea" data-al="no">No me preguntes</button>';
+  } else {
+    var dias = Math.round((new Date(v + "T12:00:00") - new Date(hoyLocal() + "T12:00:00")) / 864e5);
+    if (dias > 10) return;
+    av.className = "aviso " + (dias <= 2 ? "aviso--rojo" : "aviso--amarillo");
+    var f = new Date(v + "T12:00:00").toLocaleDateString("es-MX", { day: "numeric", month: "long" });
+    av.innerHTML = "<p><b>" + (dias < 0 ? "Tu llave venció el " + esc(f) : dias === 0 ? "Tu llave vence hoy" : "Tu llave vence en " + dias + (dias === 1 ? " día" : " días") + " (" + esc(f) + ")") + ".</b> " +
+      (dias < 0 ? "Si el panel falla, crea una nueva." : "Crea una nueva antes para no quedarte sin panel.") + "</p>" +
+      '<button class="btn btn--chico" data-al="como">Cómo</button><button class="btn btn--chico btn--rojo" data-al="nueva">Ya tengo la nueva</button>';
+  }
+  $("#avisos").prepend(av);
+  av.addEventListener("click", function (e) {
+    var b = e.target.closest("[data-al]"); if (!b) return;
+    var a = b.dataset.al;
+    if (a === "guardar") { var f2 = $("#al-fecha").value; if (!f2) return toast("Elige la fecha", true); try { localStorage.setItem(K_VENCE, f2); } catch (er) {} avisoLlave(); return toast("Listo: te aviso 10 días antes"); }
+    if (a === "no") { try { localStorage.setItem(K_VENCE, "no"); } catch (er) {} av.remove(); return; }
+    if (a === "como") return mensaje("Llave nueva", "<p style='margin:0'>Cuando la tengas, toca «Ya tengo la nueva» y entra con ella.</p>" + PASOS_LLAVE);
+    if (a === "nueva") $("#salir").click();
+  });
+}
+function hoyLocal() { var d = new Date(); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); }
+
+/* ---------- juntar cambios del catálogo de dos dispositivos ----------
+   base = cómo estaba la página cuando empezaste a editar, mine = tus cambios, theirs = la página hoy.
+   Lo que cambiaste tú gana; lo que cambió del otro lado y tú no tocaste, se queda.
+   Devuelve { lista, choques: [nombres de prendas cambiadas de los dos lados] }. */
+function combinar(base, mine, theirs) {
+  function mapa(l) { var m = {}; l.forEach(function (p) { m[p.id] = p; }); return m; }
+  function igual(a, b) { return JSON.stringify(limpiar(a)) === JSON.stringify(limpiar(b)); }
+  var B = mapa(base), M = mapa(mine), T = mapa(theirs), choques = [], fin = {};
+  // 1) Qué versión se queda de cada prenda
+  Object.keys(B).concat(Object.keys(M), Object.keys(T)).forEach(function (id) {
+    if (id in fin) return;
+    var b = B[id], m = M[id], t = T[id], v = null;
+    if (!b) v = m || t; // nueva (si salió de los dos lados, la tuya)
+    else if (!m && !t) v = null;
+    else if (!m) { if (!igual(t, b)) choques.push(t.nombre); } // la borraste tú
+    else if (!t) { if (!igual(m, b)) { v = m; choques.push(m.nombre); } } // la borraron del otro lado
+    else { var yo = !igual(m, b); if (yo && !igual(t, b) && !igual(m, t)) choques.push(m.nombre); v = yo ? m : t; }
+    fin[id] = v;
+  });
+  // 2) Orden: si cambiaste el orden manda el tuyo; si no, el de la página. Lo que falta va después de su vecina de arriba.
+  var ordenMio = mine.filter(function (p) { return B[p.id] && T[p.id]; }).map(function (p) { return p.id; }).join(),
+      ordenBase = base.filter(function (p) { return M[p.id] && T[p.id]; }).map(function (p) { return p.id; }).join();
+  var guia = ordenMio !== ordenBase ? mine : theirs, otra = guia === mine ? theirs : mine;
+  var r = guia.filter(function (p) { return fin[p.id]; }).map(function (p) { return fin[p.id]; });
+  function esta(id) { return r.some(function (x) { return x.id === id; }); }
+  otra.forEach(function (p, i) {
+    if (!fin[p.id] || esta(p.id)) return;
+    var j = -1; for (var k = i - 1; k >= 0; k--) { if (esta(otra[k].id)) { j = r.findIndex(function (x) { return x.id === otra[k].id; }); break; } }
+    r.splice(j + 1, 0, fin[p.id]);
+  });
+  return { lista: r, choques: choques };
+}
+// La página cambió mientras editabas: tus cambios se pasan encima de la versión nueva
+function ponerseAlDia(texto, head) {
+  var theirs = interpretar(texto), res = combinar(JSON.parse(S.original), S.productos, theirs);
+  S.productos = res.lista; S.textoOriginal = texto; S.head = head || S.head; S.original = JSON.stringify(theirs.map(limpiar));
+  guardarBorrador(); pintar();
+  return res.choques;
+}
+function textoChoques(ch) {
+  return ch.length ? "<p style='margin:10px 0 0'>En " + (ch.length === 1 ? "esta prenda" : "estas prendas") + " había cambios de los dos lados y <b>se quedó lo tuyo</b>: " + esc(ch.join(", ")) + ".</p>" : "";
+}
 function revisarBorrador() {
   var b; try { b = JSON.parse(localStorage.getItem(K_BORRADOR) || "null"); } catch (e) { b = null; }
   if (!b || !b.productos) return;
   var mismo = b.base === S.original;
   var av = document.createElement("div"); av.className = "aviso aviso--amarillo";
-  av.innerHTML = "<p>Tienes cambios sin publicar del " + esc(new Date(b.fecha).toLocaleString("es-MX", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })) + "." +
-    (mismo ? "" : " Ojo: la página cambió desde entonces; revisa antes de publicar.") + '</p><button class="btn btn--chico" data-b="no">Descartar</button><button class="btn btn--chico btn--rojo" data-b="si">Recuperar</button>';
+  av.innerHTML = "<p>Tienes cambios sin publicar (guardados el " + esc(new Date(b.fecha).toLocaleString("es-MX", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })) + ")." +
+    (mismo ? "" : " La página cambió desde entonces (por ejemplo, desde otro dispositivo): al recuperarlos se juntan con lo nuevo.") + '</p><button class="btn btn--chico" data-b="no">Descartar</button><button class="btn btn--chico btn--rojo" data-b="si">Recuperar</button>';
   $("#avisos").appendChild(av);
   av.addEventListener("click", function (e) {
     var x = e.target.closest("[data-b]"); if (!x) return;
@@ -1357,7 +1450,12 @@ function revisarBorrador() {
     if (x.dataset.b === "no") { try { localStorage.removeItem(K_BORRADOR); } catch (er) {} return; }
     Promise.all((b.subidas || []).map(function (s) {
       return fetch(s.data).then(function (r) { return r.blob(); }).then(function (blob) { S.subidas[s.ref] = { path: s.path, blob: blob, url: URL.createObjectURL(blob), data: s.data }; });
-    })).then(function () { S.productos = b.productos; pintar(); toast("Cambios recuperados"); });
+    })).then(function () {
+      if (mismo) { S.productos = b.productos; pintar(); return toast("Cambios recuperados"); }
+      var res = combinar(JSON.parse(b.base), b.productos, S.productos);
+      S.productos = res.lista; guardarBorrador(); pintar();
+      mensaje("Cambios recuperados", "<p style='margin:0'>Tus cambios quedaron encima de la página de hoy: lo que cambió en otro dispositivo y tú no tocaste se queda. Revísalos y toca «Publicar».</p>" + textoChoques(res.choques));
+    });
   });
 }
 function salir() {
@@ -1376,8 +1474,8 @@ $("#entrar").addEventListener("click", function () {
   S.llave = v; msg.textContent = "Revisando la llave…";
   gh("").then(function (repo) {
     if (repo.permissions && repo.permissions.push === false) { var e = new Error("sin permiso"); e.status = 403; throw e; }
-    try { localStorage.setItem(K_LLAVE, v); } catch (er) {}
-    $("#llave").value = ""; msg.textContent = "";
+    try { localStorage.setItem(K_LLAVE, v); if ($("#vence").value) localStorage.setItem(K_VENCE, $("#vence").value); else localStorage.removeItem(K_VENCE); } catch (er) {}
+    $("#llave").value = ""; $("#vence").value = ""; msg.textContent = "";
     cargar();
   }).catch(function (e) { S.llave = null; msg.textContent = errorGH(e); });
 });
