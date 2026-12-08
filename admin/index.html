@@ -254,6 +254,30 @@ button.stat[aria-pressed="true"] { border-color: var(--rojo); }
 .qsv-tallas { display: flex; flex-wrap: wrap; gap: 6px; }
 .qsv-h { margin: 18px 0 8px; font-size: 13px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: var(--hueso-2); }
 .qsv-h:first-of-type { margin-top: 4px; }
+/* Conteo rápido */
+.cr-lista { display: flex; flex-direction: column; gap: 10px; }
+.cr-prod { padding: 12px; border-radius: 12px; background: var(--carbon-3); border: 1px solid var(--linea); display: flex; flex-direction: column; gap: 12px; }
+.cr-cab { display: flex; gap: 10px; align-items: center; }
+.cr-cab b { font-size: 15px; display: block; }
+.cr-cab small { display: block; font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--hueso-3); }
+.cr-color > p { margin: 0 0 6px; font-size: 14px; font-weight: 700; display: flex; justify-content: space-between; gap: 8px; }
+.cr-color > p small { color: var(--hueso-3); font-weight: 600; font-size: 13px; }
+.cr-tallas { display: grid; grid-template-columns: repeat(auto-fill, minmax(62px, 1fr)); gap: 6px; }
+.cr-t { display: flex; flex-direction: column; align-items: center; gap: 3px; }
+.cr-t i { font-style: normal; font-size: 12px; font-weight: 800; color: var(--hueso-2); }
+.cr-t input { width: 100%; height: 50px; text-align: center; font-size: 21px; font-weight: 800; border-radius: 9px; border: 2px solid var(--linea); background: var(--carbon); color: var(--hueso); padding: 0; }
+.cr-t input::placeholder { color: rgba(244,244,239,.3); font-weight: 500; font-size: 17px; }
+.cr-t input.igual { border-color: var(--verde); }
+.cr-t input.dif { border-color: var(--amarillo); background: rgba(242,179,61,.1); }
+.cr-dif { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.cr-dif li { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 10px; align-items: center; padding: 10px 12px; border-radius: 10px; background: var(--carbon-3); font-size: 15px; }
+.cr-dif li span { min-width: 0; overflow-wrap: anywhere; }
+.cr-dif li small { display: block; font-size: 13px; color: var(--hueso-3); }
+.cr-dif .mas { color: #7be3b0; font-weight: 800; }
+.cr-dif .menos { color: #ff8a8a; font-weight: 800; }
+.total b.debe { color: #ff8a8a; }
+.aviso--verde { border-color: rgba(60,207,138,.5); background: rgba(60,207,138,.12); }
+.aviso--verde b { color: #7be3b0; }
 .aviso-r--verde { background: rgba(60,207,138,.18); color: #7be3b0; }
 .btn-alta { display: inline-flex; align-items: center; justify-content: center; background: var(--rojo); color: #fff; border: 0; border-radius: 9px; padding: 9px 14px; font-weight: 800; font-size: 14px; }
 .btn-alta:hover { filter: brightness(1.1); }
@@ -570,6 +594,7 @@ button.stat:hover { border-color: var(--hueso-3); }
       </div>
       <div class="barra">
         <input class="buscar" id="q-inv" type="search" placeholder="Buscar prenda" autocomplete="off">
+        <button class="btn" id="conteo">Conteo rápido</button>
       </div>
       <div class="filtros" id="f-inv"></div>
       <div class="aviso aviso--amarillo" id="aviso-tallas" hidden><p id="aviso-tallas-t"></p><button type="button" class="btn btn--chico" id="btn-tallas">Ver qué cambia</button></div>
@@ -1842,7 +1867,7 @@ function conCosto(items, viejos) {
 
 /* ---------- inventario: piezas con cambios pendientes ---------- */
 // Los toques en + y − se juntan y se guardan ~1 segundo después del último
-var PEND = {}, VUELO = {}, invTimer = null, MAN = {}; // MAN: lo que cambiaste a mano con + y − (va al historial de la prenda)
+var PEND = {}, VUELO = {}, invTimer = null, MAN = {}, CONTEO = {}; // CONTEO: ajustes que vienen del conteo rápido // MAN: lo que cambiaste a mano con + y − (va al historial de la prenda)
 function pendientesInv() { return Object.keys(PEND).length + Object.keys(VUELO).length; }
 function clave(id, color, talla) { return id + "\u0001" + color + "\u0001" + (talla == null ? "" : talla); }
 function aplicar(datos, cambios) {
@@ -1881,24 +1906,26 @@ function marcarContar(id, color, quitar) { PEND[clave(id, color)] = quitar ? "no
 function guardarInv() {
   clearTimeout(invTimer);
   if (!Object.keys(PEND).length) return;
-  var lote = PEND, man = MAN; PEND = {}; MAN = {};
+  var lote = PEND, man = MAN, cont = CONTEO; PEND = {}; MAN = {}; CONTEO = {};
   Object.keys(lote).forEach(function (k) { sumar(VUELO, k, lote[k]); });
-  cambiar("inv", function (datos) { aplicar(datos, lote); anotarAjustes(datos, man); }, "Inventario").then(function () {
+  cambiar("inv", function (datos) { aplicar(datos, lote); anotarAjustes(datos, man, cont); }, Object.keys(cont).length ? "Conteo de inventario" : "Inventario").then(function () {
     Object.keys(lote).forEach(function (k) { if (typeof lote[k] === "number") { sumar(VUELO, k, -lote[k]); } else if (VUELO[k] === lote[k]) delete VUELO[k]; });
     estado(); pintar();
   }, function (e) {
     Object.keys(lote).forEach(function (k) { if (typeof lote[k] === "number") sumar(VUELO, k, -lote[k]); else delete VUELO[k]; sumar(PEND, k, lote[k]); });
     Object.keys(man).forEach(function (k) { sumar(MAN, k, man[k]); });
+    Object.keys(cont).forEach(function (k) { CONTEO[k] = 1; });
     estado(); pintar();
     P.mensaje("No se guardó el inventario", "<p style='margin:0'>" + esc(errDatos(e)) + " Tus cambios siguen en pantalla.</p>", [{ t: "Después" }, { t: "Reintentar", rojo: true, fn: guardarInv }]);
   });
 }
-function anotarAjustes(datos, man) {
+function anotarAjustes(datos, man, cont) {
   var ahora = new Date().toISOString();
   Object.keys(man).forEach(function (k) {
     if (typeof man[k] !== "number" || !man[k]) return;
     var p = k.split("\u0001"), x = datos.productos[p[0]] || (datos.productos[p[0]] = {});
-    (x.log = x.log || []).push({ f: ahora, c: p[1], t: p[2], d: man[k] });
+    var r = { f: ahora, c: p[1], t: p[2], d: man[k] }; if (cont && cont[k]) r.k = "conteo";
+    (x.log = x.log || []).push(r);
     if (x.log.length > 40) x.log = x.log.slice(-40);
   });
 }
@@ -2353,6 +2380,113 @@ $("#list-inv").addEventListener("click", function (e) {
   }
   if (act === "contar") return marcarContar(id, b.dataset.color);
 });
+/* ---------- Conteo rápido ----------
+   Para cuando cuentas la ropa de verdad: escribes cuántas hay de cada talla (teclado de números) y antes de guardar
+   ves qué cambia. Cuenta las prendas que estás viendo en Inventario (búsqueda y filtro). Si escribes alguna talla
+   de un color, las vacías de ese color cuentan como 0; los colores que no tocas se quedan igual. */
+var CR = null;
+function prendasConteo() {
+  var q = norm($("#q-inv").value);
+  var l = catalogo().filter(FILTROS_INV[UI.invF] || FILTROS_INV.todos).filter(function (p) { return !p.sobrePedido || piezasDe(p.id) != null; });
+  if (q) l = l.filter(function (p) { return norm(p.marca + " " + p.nombre + " " + (p.colores || []).map(function (c) { return c.nombre; }).join(" ")).indexOf(q) >= 0; });
+  return l;
+}
+function filasConteo(p) {
+  var st = stockVisible(p.id), colores = (p.colores || []).map(function (c) { return c.nombre; });
+  Object.keys(st).forEach(function (c) { if (colores.indexOf(c) < 0) colores.push(c); });
+  return colores.map(function (cn) {
+    var tallas = tallasDe(p, cn), s = st[cn];
+    if (s) Object.keys(s).forEach(function (tl) { if (tallas.indexOf(tl) < 0 && s[tl] > 0) tallas.push(tl); });
+    return { color: cn, contado: !!s, tallas: tallas.map(function (tl) { return { t: tl, antes: s ? Number(s[tl]) || 0 : null }; }) };
+  });
+}
+function abrirConteo() {
+  var l = prendasConteo();
+  if (!l.length) return toast("No hay prendas en esta vista para contar", true);
+  CR = CR && CR.ids === l.map(function (p) { return p.id; }).join() ? CR : { ids: l.map(function (p) { return p.id; }).join(), vals: {} };
+  var html = '<p class="pista" style="margin:0">Escribe cuántas piezas hay de cada talla. <b>Si escribes alguna talla de un color, las vacías de ese color cuentan como 0.</b> Los colores que no toques se quedan igual. El número gris es lo que tienes anotado.</p>' +
+    '<p class="pista" style="margin:0">Vas a contar <b>' + l.length + (l.length === 1 ? " prenda" : " prendas") + "</b>" + (l.length > 1 ? " (las que ves en Inventario; para contar menos, busca o filtra antes)." : ".") + "</p>" +
+    '<div class="cr-lista">' + l.map(function (p) {
+      return '<div class="cr-prod"><div class="cr-cab">' + mini(fotoDe(p)) + "<span><small>" + esc(p.marca || "") + "</small><b>" + esc(p.nombre) + "</b></span></div>" +
+        filasConteo(p).map(function (f) {
+          var tot = f.contado ? f.tallas.reduce(function (s, x) { return s + x.antes; }, 0) : null;
+          return '<div class="cr-color"><p><span>' + esc(f.color) + "</span><small>" + (f.contado ? "tenías " + tot : "sin contar") + "</small></p>" +
+            '<div class="cr-tallas">' + f.tallas.map(function (x) {
+              var k = clave(p.id, f.color, x.t), v = CR.vals[k];
+              return '<label class="cr-t"><i>' + esc(x.t) + '</i><input type="text" inputmode="numeric" pattern="[0-9]*" enterkeyhint="next" maxlength="3" autocomplete="off" data-k="' + esc(k) + '" data-antes="' + (x.antes == null ? "" : x.antes) +
+                '" placeholder="' + (x.antes == null ? "–" : x.antes) + '" value="' + (v == null ? "" : v) + '" aria-label="' + esc(p.nombre + " " + f.color + " " + x.t) + '"></label>';
+            }).join("") + "</div></div>";
+        }).join("") + "</div>";
+    }).join("") + "</div>";
+  abrirHoja("Conteo rápido", html, '<button type="button" class="btn btn--linea" data-cerrar2>Cancelar</button><button type="button" class="btn btn--rojo" id="cr-rev">Revisar diferencias</button>');
+  $$("input[data-k]", $("#h2-c")).forEach(marcarConteo);
+  $("#cr-rev").addEventListener("click", function () { revisarConteo(l); });
+  if (Object.keys(CR.vals).length) setTimeout(function () { hoja._foto = "conteo"; }, 0); // al volver, ya hay números escritos
+}
+function marcarConteo(i) {
+  i.value = i.value.replace(/\D/g, "");
+  var v = i.value, a = i.dataset.antes;
+  i.className = v === "" ? "" : a !== "" && Number(v) === Number(a) ? "igual" : "dif";
+  if (v === "") delete CR.vals[i.dataset.k]; else CR.vals[i.dataset.k] = Number(v);
+}
+// Una sola vez: el contenedor de la hoja se reutiliza en cada formulario
+$("#h2-c").addEventListener("input", function (e) { if (CR && e.target.dataset && e.target.dataset.k) marcarConteo(e.target); });
+$("#h2-c").addEventListener("keydown", function (e) {
+  if (!CR || e.key !== "Enter" || !e.target.dataset || !e.target.dataset.k) return;
+  e.preventDefault();
+  var todos = $$("input[data-k]", $("#h2-c")), j = todos.indexOf(e.target);
+  if (todos[j + 1]) { todos[j + 1].focus(); todos[j + 1].select(); } else $("#cr-rev").focus();
+});
+$("#hoja2").addEventListener("close", function () { CR = null; });
+function diferenciasConteo(l) {
+  var r = [];
+  l.forEach(function (p) {
+    filasConteo(p).forEach(function (f) {
+      var toco = f.tallas.some(function (x) { return CR.vals[clave(p.id, f.color, x.t)] != null; });
+      if (!toco) return;
+      var cambios = [];
+      f.tallas.forEach(function (x) {
+        var k = clave(p.id, f.color, x.t), nuevo = CR.vals[k] != null ? CR.vals[k] : 0, antes = x.antes || 0;
+        if (nuevo !== antes) cambios.push({ k: k, t: x.t, antes: antes, nuevo: nuevo });
+      });
+      if (cambios.length || !f.contado) r.push({ p: p, color: f.color, nuevoColor: !f.contado, cambios: cambios });
+    });
+  });
+  return r;
+}
+function revisarConteo(l) {
+  var d = diferenciasConteo(l);
+  if (!Object.keys(CR.vals).length) return toast("Escribe al menos una talla", true);
+  var nCam = d.reduce(function (s, x) { return s + x.cambios.length; }, 0), neto = 0;
+  d.forEach(function (x) { x.cambios.forEach(function (c) { neto += c.nuevo - c.antes; }); });
+  var html;
+  if (!d.length) html = '<div class="aviso aviso--verde" style="margin:0"><p><b>Todo cuadra.</b> Lo que contaste es igual a lo que tenías anotado.</p></div>';
+  else html = '<p style="margin:0;font-size:15px"><b>' + nCam + (nCam === 1 ? " talla cambia" : " tallas cambian") + "</b> en " + d.length + (d.length === 1 ? " color" : " colores") +
+    (neto ? " · en total " + (neto > 0 ? "+" : "−") + Math.abs(neto) + (Math.abs(neto) === 1 ? " pieza" : " piezas") : "") + ".</p>" +
+    '<ul class="cr-dif">' + d.map(function (x) {
+      var nom = "<span><b>" + esc(x.p.nombre) + "</b><small>" + esc(x.color) + (x.nuevoColor ? " · empiezas a contarlo" : "") + "</small></span>";
+      if (!x.cambios.length) return "<li>" + nom + "<span>todo en 0</span><span></span></li>";
+      return x.cambios.map(function (c, j) {
+        var dd = c.nuevo - c.antes;
+        return "<li>" + (j === 0 ? nom : "<span></span>") + "<span>" + esc(c.t) + ": " + c.antes + " → <b>" + c.nuevo + "</b></span>" + '<span class="' + (dd > 0 ? "mas" : "menos") + '">' + (dd > 0 ? "+" : "−") + Math.abs(dd) + "</span></li>";
+      }).join("");
+    }).join("") + "</ul>" +
+    '<p class="pista" style="margin:0">Se guarda en el historial de cada prenda como «Conteo rápido». La página no cambia sola: si las tallas ya no coinciden, te sale el aviso amarillo.</p>';
+  abrirHoja("Revisar conteo", html, '<button type="button" class="btn btn--linea" id="cr-volver">Volver</button>' +
+    (d.length ? '<button type="button" class="btn btn--rojo" id="cr-ok">Guardar conteo</button>' : '<button type="button" class="btn btn--rojo" id="cr-fin">Listo</button>'));
+  setTimeout(function () { hoja._foto = d.length ? "revisar" : null; }, 0);
+  $("#cr-volver").addEventListener("click", abrirConteo);
+  if (!d.length) return $("#cr-fin").addEventListener("click", function () { CR = null; cerrarHoja(); });
+  $("#cr-ok").addEventListener("click", function () {
+    d.forEach(function (x) {
+      if (x.nuevoColor) PEND[clave(x.p.id, x.color)] = "contar";
+      x.cambios.forEach(function (c) { var dd = c.nuevo - c.antes; sumar(PEND, c.k, dd); sumar(MAN, c.k, dd); CONTEO[c.k] = 1; });
+    });
+    CR = null; cerrarHoja(); guardarInv(); estado(); pintar();
+    toast("Conteo guardado: " + nCam + (nCam === 1 ? " talla ajustada" : " tallas ajustadas"));
+  });
+}
+$("#conteo").addEventListener("click", function () { if (listo()) abrirConteo(); });
 $("#nuevo-enc").addEventListener("click", function () { if (listo()) abrirEncargo(null); });
 $("#nueva-ven").addEventListener("click", function () { if (listo()) abrirVenta(null); });
 $("#btn-lista").addEventListener("click", function () { if (listo()) abrirLista(); });
@@ -2886,7 +3020,7 @@ function movimientos(id) {
     var f = v.creado && diaLocal(v.creado) === v.fecha ? v.creado : (v.fecha || "") + "T12:00:00";
     (v.items || []).forEach(function (i) { if (i.invId === id && i.descontado) l.push({ f: f, d: -1, c: i.color, t: i.talla, que: "Venta", quien: v.cliente || "" }); });
   });
-  ((D.inv.productos[id] || {}).log || []).forEach(function (x) { l.push({ f: x.f, d: x.d, c: x.c, t: x.t, que: "A mano (+ / −)", quien: "" }); });
+  ((D.inv.productos[id] || {}).log || []).forEach(function (x) { l.push({ f: x.f, d: x.d, c: x.c, t: x.t, que: x.k === "conteo" ? "Conteo rápido" : "A mano (+ / −)", quien: "" }); });
   return l.sort(function (a, b) { return String(b.f).localeCompare(String(a.f)); });
 }
 function abrirHistorialPrenda(id) {
