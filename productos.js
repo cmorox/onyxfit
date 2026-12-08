@@ -1865,7 +1865,7 @@ window.ONYX_PRODUCTOS = [
   {
     "id": "dfyne-dfyne-baggy-2",
     "marca": "DFYNE",
-    "nombre": "DFYNE Baggy",
+    "nombre": "DFYNE Baggy W",
     "precio": 550,
     "categoria": "baggy",
     "g5": true,
