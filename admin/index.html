@@ -598,7 +598,7 @@ button.stat:hover { border-color: var(--hueso-3); }
       </div>
       <div class="filtros" id="f-inv"></div>
       <div class="aviso aviso--amarillo" id="aviso-tallas" hidden><p id="aviso-tallas-t"></p><button type="button" class="btn btn--chico" id="btn-tallas">Ver qué cambia</button></div>
-      <p class="ayuda-g5" style="margin-top:0">Toca <b>+</b> y <b>−</b> para contar tus piezas. Prendas nuevas, precios y fotos se cambian en <b>Página</b>. <span class="estado" data-estado></span></p>
+      <p class="ayuda-g5" style="margin-top:0">Toca <b>+</b> y <b>−</b> para contar tus piezas. Para cambiar nombre, precio o fotos toca <b>Editar</b> en la prenda. <span class="estado" data-estado></span></p>
       <div class="lista" id="list-inv"><div class="vacio"><b>Cargando inventario…</b></div></div>
     </div>
 
@@ -1098,8 +1098,10 @@ $("#ed-listo").addEventListener("click", function () {
     var j = S.productos.findIndex(function (x) { return seccion(x) === seccion(p); });
     S.productos.splice(j < 0 ? S.productos.length : j, 0, p);
   }
-  var alta = S.ed.alta;
-  if (!alta && S.vista !== seccion(p)) { S.vista = ULTIMA.pagina = seccion(p); }
+  var alta = S.ed.alta, quedarse = !!S.ed.quedarse;
+  // Ya estaba oculta en tu catálogo y sigue oculta: el cambio no se ve en la página, así que se guarda solo
+  var sigueOculta = !alta && S.ed.i >= 0 && p.oculto && JSON.parse(S.original).some(function (x) { return x.id === p.id && x.oculto; });
+  if (!alta && !quedarse && S.vista !== seccion(p)) { S.vista = ULTIMA.pagina = seccion(p); }
   dlgEd.close();
   huboCambio();
   if (alta) {
@@ -1107,7 +1109,9 @@ $("#ed-listo").addEventListener("click", function () {
     if (p.oculto) encolarAlta(p).catch(function () {});
     if (alta.alListo) alta.alListo(p, S.ed.costo); return;
   }
-  toast("Guardada. Toca «Publicar» para subirla a la página.");
+  if (window.ONYXPANEL.repintar) window.ONYXPANEL.repintar();
+  if (sigueOculta) { encolarAlta(p).catch(function () {}); return; }
+  toast(quedarse ? "Guardada. Para que el cambio salga en la página, toca «Publicar» (en Página)." : "Guardada. Toca «Publicar» para subirla a la página.");
 });
 $("#ed-duplicar").addEventListener("click", function () {
   var p = copia(S.ed.p); p.nombre = p.nombre + " (copia)";
@@ -1241,11 +1245,16 @@ function encolarAlta(p) {
 // Una prenda oculta dada de alta desde una compra se sube sola al catálogo, sin esperar a «Publicar».
 // Solo se sube ESA prenda con sus fotos: tus otros cambios pendientes siguen en borrador.
 function guardarPrendaYa(p, otraVez) {
-  var base = JSON.parse(S.original);
-  if (base.some(function (x) { return x.id === p.id; })) return Promise.resolve();
-  var i = S.productos.indexOf(p), pos = 0;
-  for (var k = i - 1; k >= 0; k--) { var j = base.findIndex(function (x) { return x.id === S.productos[k].id; }); if (j >= 0) { pos = j + 1; break; } }
-  base.splice(pos, 0, limpiar(p));
+  var base = JSON.parse(S.original), ya = base.findIndex(function (x) { return x.id === p.id; });
+  if (ya >= 0) {
+    if (JSON.stringify(base[ya]) === JSON.stringify(limpiar(p))) return Promise.resolve();
+    base[ya] = limpiar(p);
+  } else {
+    var i = S.productos.indexOf(p), pos = 0;
+    for (var k = i - 1; k >= 0; k--) { var j = base.findIndex(function (x) { return x.id === S.productos[k].id; }); if (j >= 0) { pos = j + 1; break; } }
+    base.splice(pos, 0, limpiar(p));
+  }
+  var editada = ya >= 0;
   var texto = serializar(base), head, arbol = [], refs = [];
   (p.colores || []).forEach(function (c) { (c.fotos || []).forEach(function (f) { if (S.subidas[f] && !S.subidas[f].ya && refs.indexOf(f) < 0) refs.push(f); }); });
   function listo(nuevoHead) {
@@ -1269,7 +1278,7 @@ function guardarPrendaYa(p, otraVez) {
     .then(function (c) { return gh("/git/trees", { method: "POST", body: { base_tree: c.tree.sha, tree: arbol.concat([{ path: "productos.js", mode: "100644", type: "blob", content: texto }]) } }); })
     .then(function (t) {
       var ahora = new Date().toISOString();
-      return gh("/git/commits", { method: "POST", body: { message: "Panel: alta de " + p.nombre + " (oculta, desde una compra" + (refs.length ? ", " + refs.length + (refs.length === 1 ? " foto" : " fotos") : "") + ")", tree: t.sha, parents: [head], author: Object.assign({ date: ahora }, AUTOR), committer: Object.assign({ date: ahora }, AUTOR) } });
+      return gh("/git/commits", { method: "POST", body: { message: "Panel: " + (editada ? "editada " : "alta de ") + p.nombre + " (oculta" + (editada ? "" : ", desde una compra") + (refs.length ? ", " + refs.length + (refs.length === 1 ? " foto" : " fotos") : "") + ")", tree: t.sha, parents: [head], author: Object.assign({ date: ahora }, AUTOR), committer: Object.assign({ date: ahora }, AUTOR) } });
     })
     .then(function (c) { return gh("/git/refs/heads/" + RAMA, { method: "PATCH", body: { sha: c.sha } }).then(function () { return c.sha; }); })
     .then(listo, function (e) {
@@ -1539,6 +1548,8 @@ window.ONYXPANEL = {
   sinPublicar: function (id) { return !JSON.parse(S.original).some(function (p) { return p.id === id; }); },
   cambiosCatalogo: function () { return cambios().length; },
   publicar: function () { $("#publicar").click(); },
+  // Abre el editor de la prenda sin salir de donde estás (por ejemplo, desde Inventario)
+  editarPrenda: function (id) { var i = S.productos.findIndex(function (x) { return x.id === id; }); if (i < 0) return; abrirEditor(i); S.ed.quedarse = true; },
   // Altas ocultas: esperar a que terminen de guardarse, o volver a intentarlo
   altasListas: function () { return colaAltas; },
   guardarAltas: function (ids) {
@@ -2214,8 +2225,9 @@ function pintarInv() {
     return '<article class="tarjeta" data-id="' + esc(p.id) + '"><div class="prod__cab">' + mini(fotoDe(p), "mini-foto--lg") +
       '<div class="prod__nom"><small>' + esc(p.marca) + "</small><h3>" + esc(p.nombre) + '</h3><span class="chips">' + chips.join("") + "</span></div>" +
       '<div class="prod__precio"><b>' + (p.precio != null ? money(p.precio) : "Consultar") + '</b><button data-act="costo">' + (costo != null ? "costo " + money(costo) + (margen != null ? " · " + margen + "%" : "") : "poner costo") + "</button></div></div>" +
-      cols + (n != null || movimientos(p.id).length ? '<div class="acciones"><button class="btn btn--chico btn--linea" data-act="hist">Historial</button>' +
-        (n != null ? '<button class="btn btn--chico btn--linea" data-act="nocontar">Dejar de contar</button>' : "") + "</div>" : "") + "</article>";
+      cols + '<div class="acciones"><button class="btn btn--chico" data-act="editar">Editar</button>' +
+        (n != null || movimientos(p.id).length ? '<button class="btn btn--chico btn--linea" data-act="hist">Historial</button>' : "") +
+        (n != null ? '<button class="btn btn--chico btn--linea" data-act="nocontar">Dejar de contar</button>' : "") + "</div></article>";
   }).join("");
 }
 
@@ -2391,6 +2403,7 @@ $("#list-inv").addEventListener("click", function (e) {
   var id = b.closest(".tarjeta").dataset.id, act = b.dataset.act;
   if (act === "costo") return abrirCosto(id);
   if (act === "hist") return abrirHistorialPrenda(id);
+  if (act === "editar") return P.editarPrenda(id);
   if (act === "nocontar") return dejarDeContar(id);
   if (act === "mas" || act === "menos") {
     if (act === "menos" && !(Number((stockVisible(id)[b.dataset.color] || {})[b.dataset.talla]) > 0)) return;
