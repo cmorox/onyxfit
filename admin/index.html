@@ -817,7 +817,7 @@ function guardarBorrador() {
   var hay = cambios().length;
   try {
     if (!hay) { localStorage.removeItem(K_BORRADOR); return; }
-    var subs = Object.keys(S.subidas).map(function (ref) { var s = S.subidas[ref]; return { ref: ref, path: s.path, data: s.data }; });
+    var subs = Object.keys(S.subidas).filter(function (ref) { return !S.subidas[ref].ya; }).map(function (ref) { var s = S.subidas[ref]; return { ref: ref, path: s.path, data: s.data }; });
     localStorage.setItem(K_BORRADOR, JSON.stringify({ base: S.original, productos: S.productos, subidas: subs, fecha: Date.now() }));
   } catch (e) { toast("No se pudo guardar el borrador en este dispositivo. Publica pronto.", true); }
 }
@@ -977,7 +977,7 @@ function pintarEditor(arriba) {
   var marcas = []; S.productos.forEach(function (x) { if (marcas.indexOf(x.marca) < 0) marcas.push(x.marca); });
   ed.innerHTML =
     (S.ed.alta ? '<div class="campo"><span class="lbl">¿Se ve en la página?</span><div class="seg"><button type="button" data-pagina="si" aria-pressed="' + !p.oculto + '">Sí, publicarla</button><button type="button" data-pagina="no" aria-pressed="' + !!p.oculto + '">No, solo registrarla</button></div>' +
-      "<small>" + (p.oculto ? "Queda guardada en el catálogo pero oculta: no sale en la página. Puede ir sin fotos; cuando quieras mostrarla, ábrela en Tienda o G5, agrégale fotos y quita «Ocultar»."
+      "<small>" + (p.oculto ? "Se guarda sola en tu catálogo al tocar «Listo» (con sus fotos, si le pones), pero oculta: no sale en la página. Cuando quieras mostrarla, ábrela en «Ocultas» y quita «Ocultar»."
         : "Sale en la página cuando toques «Publicar». Necesita al menos una foto por color.") + "</small></div>" : "") +
     (S.ed.alta ? nombreHTML(p) + precioCostoHTML(p) + seccionHTML(p) + marcaCatHTML(p, marcas) + (p.g5 || p.precioAntes != null ? antesHTML(p, true) : "")
       : seccionHTML(p) + marcaCatHTML(p, marcas) + nombreHTML(p) + '<div class="dos">' + precioHTML(p, "Precio") + antesHTML(p) + "</div>") +
@@ -1103,12 +1103,8 @@ $("#ed-listo").addEventListener("click", function () {
   dlgEd.close();
   huboCambio();
   if (alta) {
-    // Si es oculta y sin fotos nuevas, se guarda en el catálogo en este momento: así la compra nunca queda apuntando a una prenda que no existe
-    if (p.oculto && !(p.colores || []).some(function (c) { return (c.fotos || []).some(function (f) { return S.subidas[f]; }); })) {
-      guardarPrendaYa(p).then(function () { toast("«" + p.nombre + "» quedó guardada en tu catálogo (oculta)"); }, function (e) {
-        mensaje("La prenda no se guardó todavía", "<p style='margin:0'>" + esc(errorGH(e)) + "</p><p style='margin:10px 0 0'>Sigue en borrador en este dispositivo. Toca «Publicar» cuando tengas internet.</p>");
-      });
-    }
+    // Si es oculta se guarda en el catálogo en este momento (con sus fotos): así la compra nunca queda apuntando a una prenda que no existe
+    if (p.oculto) encolarAlta(p).catch(function () {});
     if (alta.alListo) alta.alListo(p, S.ed.costo); return;
   }
   toast("Guardada. Toca «Publicar» para subirla a la página.");
@@ -1234,17 +1230,28 @@ $("#descartar").addEventListener("click", function () {
     " en tus compras, encargos o inventario. Si " + (usadas.length === 1 ? "la" : "las") + " descartas, esos registros se quedan sin prenda.</p>",
     [{ t: "Cancelar" }, { t: "Descartar lo demás", rojo: true, fn: function () { descartar(usadas); } }, { t: "Descartar todo", peligro: true, fn: function () { descartar([]); } }]);
 });
+// Las altas se guardan una por una (si se mandan juntas, chocan entre ellas)
+var colaAltas = Promise.resolve();
+function encolarAlta(p) {
+  var r = colaAltas.then(function () { return guardarPrendaYa(p); });
+  colaAltas = r.catch(function () {});
+  return r.then(function () { toast("«" + p.nombre + "» quedó guardada en tu catálogo (oculta)"); },
+    function (e) { toast("«" + p.nombre + "» no se pudo guardar todavía: sigue en este teléfono. " + errorGH(e), true); throw e; });
+}
 // Una prenda oculta dada de alta desde una compra se sube sola al catálogo, sin esperar a «Publicar».
-// Solo se sube ESA prenda: tus otros cambios pendientes siguen en borrador.
+// Solo se sube ESA prenda con sus fotos: tus otros cambios pendientes siguen en borrador.
 function guardarPrendaYa(p, otraVez) {
   var base = JSON.parse(S.original);
   if (base.some(function (x) { return x.id === p.id; })) return Promise.resolve();
   var i = S.productos.indexOf(p), pos = 0;
   for (var k = i - 1; k >= 0; k--) { var j = base.findIndex(function (x) { return x.id === S.productos[k].id; }); if (j >= 0) { pos = j + 1; break; } }
   base.splice(pos, 0, limpiar(p));
-  var texto = serializar(base), head;
+  var texto = serializar(base), head, arbol = [], refs = [];
+  (p.colores || []).forEach(function (c) { (c.fotos || []).forEach(function (f) { if (S.subidas[f] && !S.subidas[f].ya && refs.indexOf(f) < 0) refs.push(f); }); });
   function listo(nuevoHead) {
     S.head = nuevoHead || S.head; S.textoOriginal = texto; S.original = JSON.stringify(base.map(limpiar));
+    // Sus fotos ya subieron: se quedan para verse aquí mientras la página se actualiza, pero «Publicar» ya no las vuelve a subir
+    refs.forEach(function (r) { if (S.subidas[r]) S.subidas[r].ya = true; });
     guardarBorrador(); pintar();
   }
   if (PRUEBA) return new Promise(function (ok) { setTimeout(function () { listo(null); ok(); }, 300); });
@@ -1252,11 +1259,17 @@ function guardarPrendaYa(p, otraVez) {
     head = ref.object.sha;
     if (head === S.head) return;
     return leerArchivo("productos.js", head).then(function (actual) { if (actual !== S.textoOriginal) { var e = new Error("conflicto"); e.conflicto = true; e.texto = actual; e.head = head; throw e; } });
+  }).then(function () {
+    return refs.reduce(function (cadena, r) {
+      return cadena.then(function () { return aBase64(S.subidas[r].blob); })
+        .then(function (b64) { return gh("/git/blobs", { method: "POST", body: { content: b64, encoding: "base64" } }); })
+        .then(function (blob) { arbol.push({ path: S.subidas[r].path, mode: "100644", type: "blob", sha: blob.sha }); });
+    }, Promise.resolve());
   }).then(function () { return gh("/git/commits/" + head); })
-    .then(function (c) { return gh("/git/trees", { method: "POST", body: { base_tree: c.tree.sha, tree: [{ path: "productos.js", mode: "100644", type: "blob", content: texto }] } }); })
+    .then(function (c) { return gh("/git/trees", { method: "POST", body: { base_tree: c.tree.sha, tree: arbol.concat([{ path: "productos.js", mode: "100644", type: "blob", content: texto }]) } }); })
     .then(function (t) {
       var ahora = new Date().toISOString();
-      return gh("/git/commits", { method: "POST", body: { message: "Panel: alta de " + p.nombre + " (oculta, desde una compra)", tree: t.sha, parents: [head], author: Object.assign({ date: ahora }, AUTOR), committer: Object.assign({ date: ahora }, AUTOR) } });
+      return gh("/git/commits", { method: "POST", body: { message: "Panel: alta de " + p.nombre + " (oculta, desde una compra" + (refs.length ? ", " + refs.length + (refs.length === 1 ? " foto" : " fotos") : "") + ")", tree: t.sha, parents: [head], author: Object.assign({ date: ahora }, AUTOR), committer: Object.assign({ date: ahora }, AUTOR) } });
     })
     .then(function (c) { return gh("/git/refs/heads/" + RAMA, { method: "PATCH", body: { sha: c.sha } }).then(function () { return c.sha; }); })
     .then(listo, function (e) {
@@ -1269,7 +1282,7 @@ function aBase64(blob) {
 }
 function usadas() {
   var refs = {};
-  S.productos.forEach(function (p) { (p.colores || []).forEach(function (c) { (c.fotos || []).forEach(function (f) { if (S.subidas[f]) refs[f] = S.subidas[f]; }); }); });
+  S.productos.forEach(function (p) { (p.colores || []).forEach(function (c) { (c.fotos || []).forEach(function (f) { if (S.subidas[f] && !S.subidas[f].ya) refs[f] = S.subidas[f]; }); }); });
   return refs;
 }
 function subirVersion(html) {
@@ -1526,6 +1539,11 @@ window.ONYXPANEL = {
   sinPublicar: function (id) { return !JSON.parse(S.original).some(function (p) { return p.id === id; }); },
   cambiosCatalogo: function () { return cambios().length; },
   publicar: function () { $("#publicar").click(); },
+  // Altas ocultas: esperar a que terminen de guardarse, o volver a intentarlo
+  altasListas: function () { return colaAltas; },
+  guardarAltas: function (ids) {
+    return Promise.all(ids.map(function (id) { var p = S.productos.find(function (x) { return x.id === id; }); return p ? encolarAlta(p).then(function () { return true; }, function () { return false; }) : true; }));
+  },
   ir: function (v) { ir(v); },
   pintarPie: function () { pintarPie(); },
   alCargar: null, mostrar: null, enUso: null, repintar: null, usoDe: null, soloCatalogo: null
@@ -2603,7 +2621,7 @@ function hidratar(row, it, modo) {
       return;
     }
     var t = [];
-    if (P.sinPublicar(p.id)) t.push('<span class="aviso-r aviso-r--amarillo">Nueva: se guarda al tocar «Publicar»</span>');
+    if (P.sinPublicar(p.id)) t.push('<span class="aviso-r aviso-r--amarillo">' + (p.oculto ? "Nueva: se guarda sola en tu catálogo" : "Nueva: sale en la página al tocar «Publicar»") + "</span>");
     if (p.oculto) t.push('<span class="aviso-r">Oculta: no sale en la página</span>');
     if (color && !cn) t.push('<span class="aviso-r aviso-r--rojo">El color «' + esc(color) + "» no está en esta prenda: no se sumará al inventario</span>");
     if (!t.length) t.push('<span class="aviso-r aviso-r--verde">✓ En el catálogo</span>');
@@ -3335,12 +3353,25 @@ function abrirCompra(c, pre) {
     });
   });
 }
-// Las prendas dadas de alta viven en productos.js: quedan guardadas hasta que tocas «Publicar»
+// Las prendas dadas de alta viven en productos.js. Las ocultas se guardan solas; si no se pudo (sin internet),
+// aquí se ofrece volver a intentarlo. Las que van a la página esperan a «Publicar».
 function avisoAltas(ids) {
+  if (!ids || !ids.length) return;
+  P.altasListas().then(function () { avisoAltas2(ids); });
+}
+function avisoAltas2(ids) {
   var nuevas = ids.map(porId).filter(function (p) { return p && P.sinPublicar(p.id); });
   if (!nuevas.length || !P.cambiosCatalogo()) return;
   var vis = nuevas.filter(function (p) { return !p.oculto; }).length, ocu = nuevas.length - vis;
-  P.mensaje(nuevas.length === 1 ? "Prenda nueva sin publicar" : nuevas.length + " prendas nuevas sin publicar",
+  var nombres = "<p style='margin:0'>" + nuevas.map(function (p) { return "<b>" + esc(p.nombre) + "</b>"; }).join(", ") + ".</p>";
+  if (!vis) return P.mensaje(nuevas.length === 1 ? "Falta guardar 1 prenda" : "Faltan guardar " + nuevas.length + " prendas", nombres +
+    "<p style='margin:10px 0 0'>" + (nuevas.length === 1 ? "Quedó" : "Quedaron") + " solo en este teléfono porque no se " + (nuevas.length === 1 ? "pudo" : "pudieron") + " guardar " + (nuevas.length === 1 ? "sola" : "solas") +
+    " (revisa tu internet). Tu compra ya está guardada y " + (nuevas.length === 1 ? "la usa, así que conviene guardarla ya." : "las usa, así que conviene guardarlas ya.") + "</p>" +
+    "<p class='pista' style='margin:10px 0 0'>" + (nuevas.length === 1 ? "Está oculta: guardarla" : "Están ocultas: guardarlas") + " no cambia nada de la página.</p>",
+    [{ t: "Después" }, { t: "Guardar ahora", rojo: true, fn: function () {
+      P.guardarAltas(nuevas.map(function (p) { return p.id; })).then(function (r) { if (r.indexOf(false) >= 0) setTimeout(function () { avisoAltas2(ids); }, 2500); });
+    } }]);
+  P.mensaje(nuevas.length === 1 ? "Prenda nueva para la página" : nuevas.length + " prendas nuevas para la página",
     "<p style='margin:0'>" + nuevas.map(function (p) { return "<b>" + esc(p.nombre) + "</b>" + (p.oculto ? " (oculta)" : ""); }).join(", ") + ".</p>" +
     "<p style='margin:10px 0 0'>" + (nuevas.length === 1 ? "Para que quede guardada" : "Para que queden guardadas") + " en el catálogo toca «Publicar». " +
     (vis ? (vis === 1 ? "La que marcaste «Sí» sale" : "Las que marcaste «Sí» salen") + " en la página. " : "") +
