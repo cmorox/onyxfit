@@ -36,9 +36,9 @@ a { color: inherit; }
 @media (max-width: 480px) { .marca span:not(.prueba) { display: none; } }
 .marca b { white-space: nowrap; font-family: var(--display); font-weight: 900; font-style: italic; font-stretch: 125%; font-variation-settings: "wdth" 125; font-size: 22px; text-transform: uppercase; }
 .marca b i { color: var(--rojo); }
-.marca span { font-size: 11px; font-weight: 700; letter-spacing: .18em; text-transform: uppercase; color: var(--hueso-3); }
+.marca span { font-size: 12px; font-weight: 700; letter-spacing: .18em; text-transform: uppercase; color: var(--hueso-3); }
 .top__acc { display: flex; gap: 8px; align-items: center; }
-.prueba { font-size: 11px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; background: var(--amarillo); color: var(--carbon); padding: 3px 8px; border-radius: 6px; }
+.prueba { font-size: 12px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; background: var(--amarillo); color: var(--carbon); padding: 3px 8px; border-radius: 6px; }
 
 .btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; background: var(--carbon-3); border: 1px solid var(--linea); border-radius: 10px; padding: 9px 14px; font-weight: 700; font-size: 14px; text-decoration: none; }
 .btn:hover { background: var(--carbon-4); }
@@ -77,12 +77,12 @@ a { color: inherit; }
 .fila.cambio { border-color: var(--amarillo); }
 .fila__foto { width: 64px; height: 72px; border-radius: 8px; object-fit: cover; background: var(--carbon-3); display: block; }
 .fila__info { min-width: 0; text-align: left; background: none; border: 0; padding: 0; }
-.fila__info small { display: block; font-size: 10.5px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--hueso-3); }
+.fila__info small { display: block; font-size: 12px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--hueso-3); }
 .fila__info b { display: block; font-size: 15px; overflow-wrap: anywhere; }
 .fila__precio { font-family: var(--display); font-weight: 800; font-stretch: 112%; font-variation-settings: "wdth" 112; font-variant-numeric: tabular-nums; }
 .fila__precio s { color: var(--hueso-3); font-weight: 600; font-size: .85em; margin-right: 6px; }
 .chips { display: flex; gap: 4px; flex-wrap: wrap; margin-top: 4px; }
-.chip { font-size: 10.5px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; padding: 2px 7px; border-radius: 6px; background: var(--carbon-4); color: var(--hueso-2); }
+.chip { font-size: 12px; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; padding: 2px 7px; border-radius: 6px; background: var(--carbon-4); color: var(--hueso-2); }
 .chip--rojo { background: var(--rojo); color: #fff; }
 .chip--hueso { background: var(--hueso); color: var(--carbon); }
 .chip--amarillo { background: rgba(242,179,61,.18); color: var(--amarillo); }
@@ -121,7 +121,7 @@ dialog:not(.completo) .hoja { max-height: 90dvh; }
 .hoja__cuerpo { padding: 16px 18px; overflow-y: auto; display: flex; flex-direction: column; gap: 14px; flex: 1; }
 .hoja__pie { padding: 12px 18px calc(12px + env(safe-area-inset-bottom, 0px)); border-top: 1px solid var(--linea); display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
 .campo { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
-.campo > label, .lbl { font-size: 11.5px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: var(--hueso-3); }
+.campo > label, .lbl { font-size: 12.5px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: var(--hueso-3); }
 .campo input, .campo select, .campo textarea { background: var(--carbon); border: 1px solid var(--linea); border-radius: 9px; padding: 11px 12px; width: 100%; min-width: 0; }
 .campo small { color: var(--hueso-3); font-size: 12.5px; }
 .dos { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
@@ -146,7 +146,7 @@ dialog:not(.completo) .hoja { max-height: 90dvh; }
 .foto__acc { display: flex; gap: 2px; }
 .foto__acc button { flex: 1; height: 28px; border: 0; border-radius: 6px; background: var(--carbon-4); font-size: 13px; }
 .foto__acc button[data-act="foto-del"] { color: var(--rojo); }
-.foto i { font-size: 10px; font-style: normal; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--hueso-3); text-align: center; }
+.foto i { font-size: 12px; font-style: normal; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--hueso-3); text-align: center; }
 .subir { position: relative; flex: none; width: 96px; height: 108px; border: 1.5px dashed var(--hueso-3); border-radius: 8px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; font-size: 12.5px; font-weight: 700; color: var(--hueso-2); cursor: pointer; text-align: center; }
 .subir b { font-size: 24px; line-height: 1; }
 .subir input { position: absolute; width: 1px; height: 1px; opacity: 0; }
@@ -165,11 +165,11 @@ dialog:not(.completo) .hoja { max-height: 90dvh; }
 /* ---- Encargos, ventas e inventario ---- */
 .tabs { overflow-x: auto; scrollbar-width: none; }
 .tab { flex: 1 0 auto; padding-left: 10px; padding-right: 10px; }
-.tab__alerta { display: inline-block; background: var(--rojo); color: #fff !important; opacity: 1 !important; border-radius: 99px; padding: 0 6px; font-size: 11px; letter-spacing: 0; }
+.tab__alerta { display: inline-block; background: var(--rojo); color: #fff !important; opacity: 1 !important; border-radius: 99px; padding: 0 6px; font-size: 12px; letter-spacing: 0; }
 .stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 16px 0 4px; }
 .stat { background: var(--carbon-2); border: 1px solid var(--linea); border-radius: 12px; padding: 10px 12px; min-width: 0; text-align: left; }
 button.stat[aria-pressed="true"] { border-color: var(--rojo); }
-.stat small { display: block; font-size: 10.5px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--hueso-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.stat small { display: block; font-size: 12px; line-height: 1.25; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--hueso-3); overflow-wrap: anywhere; }
 .stat strong { display: block; font-family: var(--display); font-weight: 800; font-stretch: 112%; font-variation-settings: "wdth" 112; font-size: 21px; line-height: 1.15; margin-top: 2px; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
 .stat em { display: block; font-style: normal; font-size: 12px; color: var(--hueso-3); overflow-wrap: anywhere; }
 .filtros { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px; margin-bottom: 10px; scrollbar-width: none; }
@@ -182,7 +182,7 @@ button.stat[aria-pressed="true"] { border-color: var(--rojo); }
 .tarjeta__quien { min-width: 0; flex: 1; }
 .tarjeta__quien h3 { margin: 0; font-size: 16px; font-weight: 800; overflow-wrap: anywhere; }
 .tarjeta__quien p { margin: 2px 0 0; color: var(--hueso-3); font-size: 13px; overflow-wrap: anywhere; }
-.pildora { flex: none; font-size: 11px; font-weight: 800; letter-spacing: .05em; text-transform: uppercase; padding: 4px 9px; border-radius: 99px; white-space: nowrap; }
+.pildora { flex: none; font-size: 12px; font-weight: 800; letter-spacing: .05em; text-transform: uppercase; padding: 4px 9px; border-radius: 99px; white-space: nowrap; }
 .st-pendiente { background: var(--rojo-suave); color: var(--rojo); }
 .st-pedido { background: rgba(106,168,255,.15); color: #6aa8ff; }
 .st-llego { background: rgba(242,179,61,.15); color: var(--amarillo); }
@@ -201,10 +201,10 @@ button.stat[aria-pressed="true"] { border-color: var(--rojo); }
 .cuentas .debe b { color: var(--rojo); }
 .nota { margin: 8px 0 0; font-size: 13.5px; color: var(--hueso-2); white-space: pre-wrap; overflow-wrap: anywhere; }
 .acciones { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 12px; }
-.dia { font-size: 11.5px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; color: var(--hueso-3); margin: 10px 2px -2px; display: flex; justify-content: space-between; }
+.dia { font-size: 12.5px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; color: var(--hueso-3); margin: 10px 2px -2px; display: flex; justify-content: space-between; }
 .prod__cab { display: flex; gap: 12px; align-items: flex-start; }
 .prod__nom { min-width: 0; flex: 1; }
-.prod__nom small { display: block; font-size: 10.5px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--hueso-3); }
+.prod__nom small { display: block; font-size: 12px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--hueso-3); }
 .prod__nom h3 { margin: 1px 0 0; font-size: 15.5px; font-weight: 800; overflow-wrap: anywhere; }
 .prod__precio { flex: none; text-align: right; }
 .prod__precio b { font-family: var(--display); font-weight: 800; font-size: 18px; font-variant-numeric: tabular-nums; }
@@ -219,7 +219,7 @@ button.stat[aria-pressed="true"] { border-color: var(--rojo); }
 .ts button:hover { background: var(--carbon-4); }
 .ts span { text-align: center; line-height: 1.1; font-variant-numeric: tabular-nums; }
 .ts span b { display: block; font-size: 15px; }
-.ts span i { font-style: normal; font-size: 10.5px; color: var(--hueso-3); font-weight: 700; }
+.ts span i { font-style: normal; font-size: 12px; color: var(--hueso-3); font-weight: 700; }
 .renglon { background: var(--carbon-3); border-radius: 12px; padding: 10px; display: flex; flex-direction: column; gap: 8px; }
 .renglon__top { display: flex; gap: 8px; align-items: center; }
 .renglon__top input { flex: 1; }
@@ -243,7 +243,7 @@ button.stat[aria-pressed="true"] { border-color: var(--rojo); }
 .renglon--compra input, .renglon--compra select { border-color: rgba(244,244,239,.34); background: #0b0c0e; color: var(--hueso); font-size: 15px; }
 .renglon--compra input::placeholder { color: rgba(244,244,239,.55); }
 .renglon--compra input:focus, .renglon--compra select:focus { border-color: var(--rojo); outline: none; }
-.renglon--compra .r-campo > span { font-size: 11px; color: var(--hueso-2); }
+.renglon--compra .r-campo > span { font-size: 12px; color: var(--hueso-2); }
 .renglon--compra .r-prod { font-weight: 700; }
 .renglon--compra .r-pista { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 13.5px; }
 .aviso-r { display: inline-block; padding: 4px 9px; border-radius: 7px; font-weight: 700; background: var(--carbon-4); color: var(--hueso); }
@@ -259,7 +259,7 @@ button.stat[aria-pressed="true"] { border-color: var(--rojo); }
 .cli-pista:empty { display: none; }
 .sug--cli { margin-top: -6px; flex: none; border: 1.5px solid rgba(244,244,239,.3); }
 .cli-pista { flex: none; }
-.sug__tit { margin: 0; padding: 6px 8px 2px; font-size: 11px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: var(--hueso-3); }
+.sug__tit { margin: 0; padding: 6px 8px 2px; font-size: 12px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: var(--hueso-3); }
 .hist { display: flex; flex-direction: column; gap: 10px; }
 .hist .tarjeta { background: var(--carbon-3); }
 .botones-r { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 2px; }
@@ -268,7 +268,7 @@ button.stat[aria-pressed="true"] { border-color: var(--rojo); }
 .check { display: flex; gap: 8px; align-items: center; font-size: 14px; }
 .check input { accent-color: var(--rojo); width: 18px; height: 18px; }
 .copiable { background: var(--carbon); border: 1px solid var(--linea); border-radius: 10px; padding: 12px; white-space: pre-wrap; font-size: 14px; user-select: all; overflow-wrap: anywhere; }
-@media (max-width: 480px) { .tab { font-size: 11.5px; letter-spacing: 0; padding-left: 3px; padding-right: 3px; } .tab small { margin-left: 2px; } #n-tienda, #n-g5 { display: none; } .stat small { letter-spacing: .03em; font-size: 10px; } .stat { padding: 9px 10px; } }
+@media (max-width: 480px) { .tab { font-size: 12.5px; letter-spacing: 0; padding-left: 3px; padding-right: 3px; } .tab small { margin-left: 2px; } #n-tienda, #n-g5 { display: none; } .stat small { letter-spacing: .02em; font-size: 12px; } .stat { padding: 9px 10px; } }
 @media (max-width: 420px) { .stat strong { font-size: 17px; } .renglon__r { grid-template-columns: 1fr 1fr; } .renglon__r .r-precio { grid-column: span 2; } }
 
 /* ---- Inversión ---- */
@@ -278,7 +278,7 @@ button.stat[aria-pressed="true"] { border-color: var(--rojo); }
 .renglon--compra .renglon__r { grid-template-columns: minmax(0, 1.2fr) minmax(0, .8fr) minmax(0, .55fr) minmax(0, 1fr); }
 @media (max-width: 420px) { .renglon--compra .renglon__r { grid-template-columns: 1fr 1fr; } .renglon--compra .renglon__r .r-precio { grid-column: auto; } }
 .r-campo { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
-.r-campo > span { font-size: 10px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--hueso-3); }
+.r-campo > span { font-size: 12px; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; color: var(--hueso-3); }
 .seg--wrap { flex-wrap: wrap; }
 .seg--wrap button { flex: 1 0 30%; }
 .ini { display: flex; flex-direction: column; gap: 8px; }
@@ -286,7 +286,7 @@ button.stat[aria-pressed="true"] { border-color: var(--rojo); }
 .ini-fila b { display: block; font-size: 14px; overflow-wrap: anywhere; }
 .ini-fila small { display: block; font-size: 12px; color: var(--hueso-3); }
 .ini-fila input { background: var(--carbon); border: 1px solid var(--linea); border-radius: 9px; padding: 9px 10px; width: 100%; min-width: 0; }
-.ini-fila .r-campo > span { font-size: 9.5px; }
+.ini-fila .r-campo > span { font-size: 12px; letter-spacing: 0; }
 .ini-fila.sin input.i-costo { border-color: var(--amarillo); }
 @media (max-width: 420px) { .ini-fila { grid-template-columns: 40px minmax(0, 1fr) 56px 84px; gap: 6px; } }
 .prod__precio .pildora { display: table; margin: 4px 0 0 auto; }
@@ -353,7 +353,7 @@ body { padding-bottom: calc(160px + env(safe-area-inset-bottom, 0px)); }
 .sec svg { width: 25px; height: 25px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .sec[aria-current="page"] { color: var(--hueso); }
 .sec[aria-current="page"]::before { content: ""; position: absolute; top: 0; left: 22%; right: 22%; height: 3px; border-radius: 0 0 3px 3px; background: var(--hueso); }
-.sec__n { position: absolute; top: 4px; left: calc(50% + 7px); min-width: 19px; padding: 0 5px; border-radius: 99px; background: var(--rojo-fuerte); color: #fff; font-size: 11.5px; line-height: 19px; font-weight: 800; }
+.sec__n { position: absolute; top: 4px; left: calc(50% + 7px); min-width: 19px; padding: 0 5px; border-radius: 99px; background: var(--rojo-fuerte); color: #fff; font-size: 12px; line-height: 19px; font-weight: 800; }
 .sec__n--amarillo { background: var(--amarillo); color: var(--carbon); }
 .pie { bottom: calc(62px + env(safe-area-inset-bottom, 0px)); padding-bottom: 12px; border-bottom: 1px solid var(--linea); }
 .toast { bottom: calc(150px + env(safe-area-inset-bottom, 0px)); }
@@ -364,6 +364,10 @@ body { padding-bottom: calc(160px + env(safe-area-inset-bottom, 0px)); }
 .hoy__acc { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
 .hoy__acc .btn { min-height: 52px; padding: 8px 6px; font-size: 15px; }
 @media (max-width: 480px) { .hoy__acc { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.respaldo { margin-top: 22px; padding: 14px; border-radius: 12px; border: 1px solid var(--linea); background: var(--carbon-2); display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: center; justify-content: space-between; }
+.respaldo p { margin: 0; font-size: 14px; color: var(--hueso-2); flex: 1 1 200px; }
+.respaldo p b { color: var(--hueso); }
+.respaldo p .viejo { color: var(--amarillo); font-weight: 700; }
 .hoy__sec { margin: 22px 0 8px; display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
 .hoy__sec h3 { margin: 0; font-size: 13px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: var(--hueso-2); }
 .hoy__sec .mini { font-size: 13.5px; color: var(--hueso-2); }
@@ -489,6 +493,7 @@ button.stat:hover { border-color: var(--hueso-3); }
         <button class="stat" data-hoy="ver-pedir"><small>Por pedir</small><strong id="h-pedir">–</strong><em>prendas</em></button>
       </div>
       <div id="hoy-cuerpo"></div>
+      <div class="respaldo"><p><b>Respaldo.</b> <span id="resp-txt">Baja una copia de tus encargos, ventas, inventario, compras y clientes.</span></p><button type="button" class="btn btn--chico" id="respaldo">Descargar respaldo</button></div>
       <p class="pista" style="margin-top:14px"><span class="estado" data-estado></span></p>
     </div>
     <div id="v-catalogo">
@@ -533,7 +538,7 @@ button.stat:hover { border-color: var(--hueso-3); }
         <div class="stat"><small>Ganancia de la ropa</small><strong id="s-ganancia">–</strong><em id="s-gananciaq">precio menos costo</em></div>
       </div>
       <div class="pista" id="s-canales" style="margin:8px 0 4px;display:flex;flex-direction:column;font-size:13.5px"></div>
-      <div class="barra" style="margin-top:0"><button class="btn btn--rojo" id="nueva-ven">+ Venta</button><span class="estado" data-estado></span></div>
+      <div class="barra" style="margin-top:0"><button class="btn btn--rojo" id="nueva-ven">+ Venta</button><button class="btn btn--chico" id="ven-excel">Descargar en Excel</button><span class="estado" data-estado></span></div>
       <div class="lista" id="list-ven"><div class="vacio"><b>Cargando ventas…</b></div></div>
     </div>
 
@@ -1924,7 +1929,9 @@ function pintarHoy() {
   $("#h-entregar").textContent = OK ? entregar.length : "–";
   $("#h-cobrar").textContent = OK ? money(cobrar) : "–";
   $("#h-pedir").textContent = OK ? nPedir : "–";
+  $(".respaldo").hidden = !OK;
   if (!OK) { $("#hoy-cuerpo").innerHTML = ""; return; }
+  pintarRespaldo();
   var html = "", algo = false;
   // Avisos: cambios de la página sin publicar y tallas que cambian por el inventario
   var nCat = P.cambiosCatalogo(), nTallas = cambiosTallas().length;
@@ -2048,6 +2055,7 @@ function pintarVen() {
   var delMes = q ? D.ven.filter(function (v) { return norm([v.cliente, v.tel, v.notas, v.metodo, v.canal, v.ciudad].concat((v.items || []).map(function (i) { return i.prod + " " + i.color + " " + i.talla; })).join(" ")).indexOf(q) >= 0; })
     : D.ven.filter(function (v) { return String(v.fecha || "").indexOf(mes) === 0; });
   var mt = fmes(mes); $("#mes-txt").textContent = q ? "Todos los meses (buscando)" : mt.charAt(0).toUpperCase() + mt.slice(1);
+  UI.venVista = { lista: delMes, nombre: q ? "busqueda" : mes };
   $("#mes-ant").disabled = !!q; $("#mes-sig").disabled = !!q || mes >= hoy().slice(0, 7);
   var tot = delMes.reduce(function (s, v) { return s + num(v.total); }, 0), piezas = 0, gan = 0, nCosto = 0, porM = {}, porC = {}, porL = {};
   delMes.forEach(function (v) {
@@ -2165,6 +2173,55 @@ $$("[data-invf]").forEach(function (b) { b.addEventListener("click", function ()
 $("#q-enc").addEventListener("input", pintarEnc);
 $("#q-ven").addEventListener("input", pintarVen);
 $("#q-inv").addEventListener("input", pintarInv);
+/* ---------- respaldo y Excel ----------
+   El respaldo es un archivo con TODO (para guardarlo en tu compu o en Drive). El Excel son las ventas que estás viendo. */
+var K_RESP = "onyx-panel-respaldo";
+function descargar(nombre, texto, tipo) {
+  var url = URL.createObjectURL(new Blob([texto], { type: tipo })), a = document.createElement("a");
+  a.href = url; a.download = nombre; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
+}
+function pintarRespaldo() {
+  var el = $("#resp-txt"); if (!el) return;
+  var u = null; try { u = localStorage.getItem(K_RESP); } catch (e) {}
+  var hay = D.enc.length || D.ven.length || D.mov.length || Object.keys(D.inv.productos || {}).length;
+  if (!u) { el.innerHTML = hay ? '<span class="viejo">Nunca has bajado uno en este dispositivo.</span> Guárdalo en tu compu o en Drive.' : "Baja una copia de tus encargos, ventas, inventario, compras y clientes."; return; }
+  var dias = Math.floor((new Date(hoy() + "T12:00:00") - new Date(u + "T12:00:00")) / 864e5);
+  var cuando = dias <= 0 ? "hoy" : dias === 1 ? "ayer" : "hace " + dias + " días";
+  el.innerHTML = dias > 30 ? '<span class="viejo">El último fue ' + cuando + ".</span> Conviene bajar uno nuevo." : "El último lo bajaste " + cuando + ".";
+}
+$("#respaldo").addEventListener("click", function () {
+  if (!listo()) return;
+  var datos = {
+    respaldo: "Panel ONYX FIT", version: 1, fecha: new Date().toISOString(),
+    encargos: D.enc, ventas: D.ven, inventario: D.inv, inversion: D.mov, clientes: D.cli,
+    catalogo: (P.S && P.S.productos || []).map(P.limpiar)
+  };
+  descargar("onyxfit-respaldo-" + hoy() + ".json", JSON.stringify(datos, null, 1), "application/json");
+  try { localStorage.setItem(K_RESP, hoy()); } catch (e) {}
+  pintarRespaldo();
+  toast("Respaldo descargado: " + D.enc.length + " encargos, " + D.ven.length + " ventas, " + D.mov.length + " compras y gastos");
+});
+// CSV con BOM para que Excel lea bien los acentos. Un renglón por prenda; «Importe» suma lo mismo que «Vendido».
+function celdaCSV(v) { var s = v == null ? "" : String(v); return /[",\n\r]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; }
+$("#ven-excel").addEventListener("click", function () {
+  if (!listo()) return;
+  var vista = UI.venVista || { lista: [], nombre: UI.mes };
+  if (!vista.lista.length) return toast("No hay ventas que bajar en esta vista", true);
+  var filas = [["Fecha", "Cliente", "Canal", "Entrega", "Pago", "Prenda", "Color", "Talla", "Piezas", "Precio c/u", "Importe", "Costo c/u", "Ganancia", "Notas"]];
+  vista.lista.slice().sort(function (a, b) { return String(a.fecha).localeCompare(String(b.fecha)) || String(a.creado).localeCompare(String(b.creado)); }).forEach(function (v) {
+    var pago = v.pagos && v.pagos.length ? v.pagos.map(function (p) { return p.metodo + " " + num(p.monto); }).join(" + ") : (v.metodo || "");
+    var its = agrupar(v.items || []);
+    if (!its.length) its = [{ prod: "", cant: 0, precio: v.total }];
+    its.forEach(function (i, k) {
+      var c = costoVendido(i), pre = num(i.precio), cant = i.cant || 0;
+      filas.push([v.fecha || "", v.cliente || "", v.canal || "", v.ciudad || "", k === 0 ? pago : "", i.prod || "", i.color || "", i.talla || "", cant, pre, pre * (cant || 1),
+        c != null ? Math.round(c) : "", c != null ? Math.round((pre - c) * cant) : "", k === 0 ? (v.notas || "") : ""]);
+    });
+  });
+  descargar("ventas-onyxfit-" + vista.nombre + ".csv", "\ufeff" + filas.map(function (f) { return f.map(celdaCSV).join(","); }).join("\r\n"), "text/csv;charset=utf-8");
+  toast("Excel descargado: " + vista.lista.length + (vista.lista.length === 1 ? " venta" : " ventas"));
+});
 function moverMes(d) {
   var p = ($("#mes").value || UI.mes).split("-").map(Number), f = new Date(p[0], p[1] - 1 + d, 1);
   UI.mes = f.getFullYear() + "-" + String(f.getMonth() + 1).padStart(2, "0"); $("#mes").value = UI.mes; pintarVen();
