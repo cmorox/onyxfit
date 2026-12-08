@@ -159,9 +159,7 @@ window.ONYX_PRODUCTOS = [
           "batman-compression-color-mxdtp5fd",
           "batman-compression-color-mxdtp5qz"
         ],
-        "enExistencia": [
-          "M"
-        ]
+        "enExistencia": []
       }
     ]
   },
