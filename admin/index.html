@@ -371,6 +371,11 @@ body { padding-bottom: calc(160px + env(safe-area-inset-bottom, 0px)); }
 .hoy__listo b { color: #7be3b0; }
 #v-hoy .tarjeta h3 { font-size: 16px; }
 #v-hoy .stats { margin-top: 14px; }
+/* Juntar clientes: lista para elegir al otro */
+.j-lista { display: flex; flex-direction: column; gap: 8px; }
+.j-op { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; width: 100%; min-height: 54px; padding: 10px 14px; border-radius: 10px; background: var(--carbon-3); border: 1px solid var(--linea); color: var(--hueso); text-align: left; font-size: 15px; }
+.j-op small { color: var(--hueso-2); font-size: 13px; }
+.j-op:hover { border-color: var(--hueso-3); }
 .toast__x { background: none; border: 0; color: inherit; font-size: 24px; line-height: 1; min-width: 36px; min-height: 36px; padding: 0; }
 .estado--error { color: #fff !important; background: var(--rojo-fuerte); padding: 3px 9px; border-radius: 7px; font-weight: 800; cursor: pointer; }
 </style>
@@ -483,12 +488,12 @@ body { padding-bottom: calc(160px + env(safe-area-inset-bottom, 0px)); }
     <div id="v-clientes" hidden>
       <div class="aviso aviso--rojo" data-sin-datos hidden></div>
       <div class="stats">
-        <div class="stat"><small>Clientes</small><strong id="s-cli">–</strong><em>guardados</em></div>
+        <div class="stat"><small>Clientes</small><strong id="s-cli">–</strong><em>en total</em></div>
         <div class="stat"><small>Ya compraron</small><strong id="s-cli-com">–</strong><em id="s-cli-rep">–</em></div>
         <div class="stat"><small>Con encargos</small><strong id="s-cli-enc">–</strong><em>activos</em></div>
       </div>
       <div class="barra"><input class="buscar" id="q-cli" type="search" placeholder="Buscar nombre o teléfono" autocomplete="off"></div>
-      <p class="ayuda-g5">Cada vez que registras un encargo o una venta, el cliente se guarda aquí solo. Toca «+ Encargo» o «+ Venta» en su tarjeta para registrarle otro pedido.</p>
+      <p class="ayuda-g5">Cada vez que registras un encargo o una venta, el cliente aparece aquí solo. Toca «Editar» para corregir su nombre o WhatsApp, anotar su talla y dónde le entregas, o juntarlo con otro registro de la misma persona.</p>
       <div class="lista" id="list-cli"><div class="vacio"><b>Cargando clientes…</b></div></div>
     </div>
 
@@ -1370,8 +1375,8 @@ else {
 "use strict";
 var P = window.ONYXPANEL;
 var DATOS = "cmorox/onyxfit-datos", API2 = "https://api.github.com/repos/" + DATOS;
-var ARCH = { enc: "encargos.json", ven: "ventas.json", inv: "inventario.json", mov: "inversion.json" };
-function vacio(k) { return k === "inv" ? { productos: {} } : []; }
+var ARCH = { enc: "encargos.json", ven: "ventas.json", inv: "inventario.json", mov: "inversion.json", cli: "clientes.json" };
+function vacio(k) { return k === "inv" ? { productos: {} } : k === "cli" ? {} : []; }
 var esc = P.esc, norm = P.norm, toast = P.toast;
 function $(s, el) { return (el || document).querySelector(s); }
 function $$(s, el) { return Array.prototype.slice.call((el || document).querySelectorAll(s)); }
@@ -1410,7 +1415,7 @@ var CIUDADES = ["Pachuca", "Xicotepec", "Envío"];
 function segOpc(id, ops, val) { return segHTML(id, ops, val || "").replace('<div class="seg"', '<div class="seg seg--wrap" data-opcional'); }
 function segPoner(id, val) { $$("#" + id + " button").forEach(function (b) { b.setAttribute("aria-pressed", String(!!val && b.dataset.v === val)); }); }
 
-var D = { enc: [], ven: [], inv: { productos: {} }, mov: [] }, SHA = {}, OK = false, SIN_ACCESO = false, cargadoEn = 0;
+var D = { enc: [], ven: [], inv: { productos: {} }, mov: [], cli: {} }, SHA = {}, OK = false, SIN_ACCESO = false, cargadoEn = 0;
 var UI = { encF: "activos", invF: "todos", movF: "todo", mes: hoy().slice(0, 7) };
 
 /* ---------- GitHub (repositorio privado) ---------- */
@@ -1490,8 +1495,9 @@ window.addEventListener("beforeunload", function (e) { if (enCola || pendientesI
 /* ---------- cargar ---------- */
 function cargarDatos() {
   var acceso = P.PRUEBA ? Promise.resolve() : gh2("").catch(function (e) { if (e.status === 404 || e.status === 403) SIN_ACCESO = true; throw e; });
-  return acceso.then(function () { return Promise.all(["enc", "ven", "inv", "mov"].map(leer)); }).then(function (r) {
-    ["enc", "ven", "inv", "mov"].forEach(function (k, i) { D[k] = r[i].datos; SHA[k] = r[i].sha; });
+  return acceso.then(function () { return Promise.all(["enc", "ven", "inv", "mov", "cli"].map(leer)); }).then(function (r) {
+    ["enc", "ven", "inv", "mov", "cli"].forEach(function (k, i) { D[k] = r[i].datos; SHA[k] = r[i].sha; });
+    if (!D.cli || typeof D.cli !== "object" || Array.isArray(D.cli)) D.cli = {};
     if (!Array.isArray(D.enc)) D.enc = []; if (!Array.isArray(D.ven)) D.ven = []; if (!Array.isArray(D.mov)) D.mov = [];
     if (!D.inv || typeof D.inv.productos !== "object") D.inv = { productos: {} };
     OK = true; cargadoEn = Date.now(); avisoSinDatos(""); estado(); pintar();
@@ -2901,9 +2907,13 @@ function abrirInicial() {
 }
 
 /* ---------- clientes ----------
-   No hay archivo aparte: cada cliente sale de sus encargos y ventas. Se reconoce por su WhatsApp
-   (últimos 10 dígitos); si no tiene número, por su nombre. Un registro sin número cuyo nombre
-   coincide con un solo cliente con número se junta con ese cliente. */
+   Cada cliente sale de sus encargos y ventas. Se reconoce por su WhatsApp (últimos 10 dígitos);
+   si no tiene número, por su nombre. Un registro sin número cuyo nombre coincide con un solo
+   cliente con número se junta con ese cliente.
+   Lo que no está en encargos ni ventas (dónde le entregas, su talla y una nota) va en clientes.json,
+   por la clave del cliente: { "t7711234567": { ciudad, talla, nota } }.
+   Editar el nombre o el WhatsApp corrige todos sus encargos y ventas; juntar dos clientes les pone a
+   todos el mismo nombre y WhatsApp, así quedan como uno solo. */
 function claveCliente(nombre, tel) {
   var d = digitos(tel); if (d.length >= 10) return "t" + d.slice(-10);
   var n = norm(nombre).trim().replace(/\s+/g, " "); return n ? "n" + n : "";
@@ -2937,8 +2947,18 @@ function clientes() {
     c.debe = c.activos.reduce(function (s, e) { return s + Math.max(0, totalDe(e.items) - num(e.anticipo)); }, 0);
     c.nombreReal = c.nombre;
     if (!c.nombre) c.nombre = c.tel ? fmtTel(c.tel) : "Sin nombre";
+    c.ficha = fichaDe(c);
     return c;
   }).sort(function (a, b) { return b.ult.localeCompare(a.ult); });
+}
+// Ciudad, talla y nota del cliente (pueden estar guardadas con cualquiera de sus claves)
+function fichaDe(c) {
+  var f = {};
+  [c.k].concat(Object.keys(c.claves)).forEach(function (k) {
+    var x = (D.cli || {})[k]; if (!x) return;
+    ["ciudad", "talla", "nota"].forEach(function (p) { if (!f[p] && x[p]) f[p] = x[p]; });
+  });
+  return f;
 }
 // Busca el cliente por la clave de un nombre/teléfono (también si quedó junto con otro por el nombre)
 function clienteDe(k) { return k ? clientes().find(function (c) { return c.k === k || c.claves[k]; }) || null : null; }
@@ -2949,6 +2969,8 @@ function resumenCli(c) {
   if (c.activos.length) t.push('<span class="aviso-r aviso-r--amarillo">' + c.activos.length + (c.activos.length === 1 ? " encargo activo" : " encargos activos") + "</span>");
   if (c.debe) t.push('<span class="aviso-r aviso-r--rojo">Debe ' + money(c.debe) + "</span>");
   var sf = saldoDe(c).total; if (sf) t.push('<span class="aviso-r aviso-r--verde">Saldo a favor ' + money(sf) + "</span>");
+  if (c.ficha && c.ficha.talla) t.push('<span class="aviso-r">Talla ' + esc(c.ficha.talla) + "</span>");
+  if (c.ficha && c.ficha.ciudad) t.push('<span class="aviso-r">' + esc(c.ficha.ciudad) + "</span>");
   return t.join("");
 }
 function coincide(c, q) {
@@ -2957,7 +2979,7 @@ function coincide(c, q) {
   if (d.length >= 3 && digitos(c.tel).indexOf(d) >= 0) return true;
   var txt = norm(c.nombreReal); return pal.every(function (w) { return txt.indexOf(w) >= 0; });
 }
-function preDe(c) { return { cliente: c.nombreReal || "", tel: c.tel || "" }; }
+function preDe(c) { return { cliente: c.nombreReal || "", tel: c.tel || "", ciudad: (c.ficha && c.ficha.ciudad) || null }; }
 
 // Campo «Cliente» de encargos y ventas: al tocarlo salen tus clientes; al elegir uno se llena su WhatsApp
 function conectarCliente(px, reg) {
@@ -2974,7 +2996,7 @@ function conectarCliente(px, reg) {
     var todos = clientes();
     lista = todos.filter(function (c) { return coincide(c, q); }).slice(0, 6);
     var k = claveCliente(inN.value, inT.value);
-    if (!lista.length || (lista.length === 1 && k && clienteDe(k) === lista[0])) { box.hidden = true; return; }
+    if (!lista.length || (lista.length === 1 && k && (clienteDe(k) || {}).k === lista[0].k)) { box.hidden = true; return; }
     box.innerHTML = '<p class="sug__tit">' + (q.trim() ? "Tus clientes" : "Elige un cliente guardado") + "</p>" + lista.map(function (c, i) {
       return '<button type="button" class="sug__op" data-ci="' + i + '"><span class="sug__n"><b>' + esc(c.nombre) + "</b><small>" +
         esc([c.tel ? fmtTel(c.tel) : "sin número", c.ven.length ? c.ven.length + (c.ven.length === 1 ? " compra" : " compras") : "", c.activos.length ? c.activos.length + (c.activos.length === 1 ? " encargo activo" : " encargos activos") : ""].filter(Boolean).join(" · ")) + "</small></span></button>";
@@ -2984,6 +3006,7 @@ function conectarCliente(px, reg) {
   function elegir(i) {
     var c = lista[i]; if (!c) return;
     inN.value = c.nombreReal || ""; inT.value = c.tel || "";
+    if (c.ficha && c.ficha.ciudad && $("#" + px + "-ciudad") && !segVal(px + "-ciudad")) segPoner(px + "-ciudad", c.ficha.ciudad);
     box.hidden = true; estadoCli();
   }
   [inN, inT].forEach(function (el) {
@@ -3025,10 +3048,10 @@ function pintarCli() {
     var wa = waLink(c.tel);
     return '<article class="tarjeta" data-k="' + esc(c.k) + '"><div class="tarjeta__cab"><div class="tarjeta__quien"><h3>' + esc(c.nombre) + "</h3><p>" +
       esc((c.tel ? fmtTel(c.tel) : "Sin número") + " · último pedido " + hace(c.ult)) + "</p></div></div>" +
-      '<div class="cli-chips">' + resumenCli(c) + "</div>" +
+      '<div class="cli-chips">' + resumenCli(c) + "</div>" + (c.ficha.nota ? '<p class="nota">' + esc(c.ficha.nota) + "</p>" : "") +
       '<div class="acciones"><button class="btn btn--chico btn--rojo" data-act="enc">+ Encargo</button><button class="btn btn--chico btn--rojo" data-act="ven">+ Venta</button>' +
       (wa ? '<a class="btn btn--chico" href="' + wa + '" target="_blank" rel="noopener">WhatsApp</a>' : "") +
-      '<button class="btn btn--chico btn--linea" data-act="hist">Historial</button></div></article>';
+      '<button class="btn btn--chico btn--linea" data-act="hist">Historial</button><button class="btn btn--chico btn--linea" data-act="datos">Editar</button></div></article>';
   }).join("");
 }
 $("#q-cli").addEventListener("input", pintarCli);
@@ -3038,6 +3061,7 @@ $("#list-cli").addEventListener("click", function (e) {
   if (b.dataset.act === "enc") return abrirEncargo(null, preDe(c));
   if (b.dataset.act === "ven") return abrirVenta(null, preDe(c));
   if (b.dataset.act === "hist") return abrirCliente(c.k);
+  if (b.dataset.act === "datos") return abrirFicha(c);
 });
 
 // Historial de un cliente: sus encargos y compras, del más nuevo al más viejo
@@ -3049,9 +3073,9 @@ function abrirCliente(k) {
   var wa = waLink(c.tel);
   abrirHoja(c.nombre,
     "<p style='margin:0'>" + esc(c.tel ? fmtTel(c.tel) : "Sin número") + "</p>" +
-    '<div class="cli-chips" style="margin:0">' + resumenCli(c) + "</div>" +
+    '<div class="cli-chips" style="margin:0">' + resumenCli(c) + "</div>" + (c.ficha.nota ? '<p class="nota" style="margin:0">' + esc(c.ficha.nota) + "</p>" : "") +
     '<div class="acciones" style="margin:0"><button type="button" class="btn btn--rojo" data-h="enc">+ Encargo</button><button type="button" class="btn btn--rojo" data-h="ven">+ Venta</button>' +
-    (wa ? '<a class="btn" href="' + wa + '" target="_blank" rel="noopener">WhatsApp</a>' : "") + "</div>" +
+    (wa ? '<a class="btn" href="' + wa + '" target="_blank" rel="noopener">WhatsApp</a>' : "") + '<button type="button" class="btn btn--linea" data-h="datos">Editar datos</button></div>' +
     '<span class="lbl">Historial</span>' +
     '<div class="hist">' + regs.map(function (x) {
       var r = x.r;
@@ -3071,9 +3095,114 @@ function abrirCliente(k) {
     var h = b.dataset.h;
     if (h === "enc") return abrirEncargo(null, preDe(c));
     if (h === "ven") return abrirVenta(null, preDe(c));
+    if (h === "datos") return abrirFicha(c);
     if (h === "eenc") { var en = D.enc.find(function (x) { return x.id === b.dataset.id; }); if (en) abrirEncargo(en); return; }
     if (h === "even") { var ve = D.ven.find(function (x) { return x.id === b.dataset.id; }); if (ve) abrirVenta(ve); }
   };
+}
+
+/* ---------- editar un cliente y juntar dos ---------- */
+// Pone el mismo nombre y WhatsApp en todos los encargos y ventas de los clientes del grupo, y junta sus fichas.
+// Se puede repetir sin problema: si falla a medias, «Guardar» otra vez termina lo que faltó.
+function guardarCliente(grupo, nombre, tel, ficha, msg) {
+  var claves = {}, nueva = claveCliente(nombre, tel);
+  grupo.forEach(function (c) { claves[c.k] = 1; Object.keys(c.claves).forEach(function (k) { claves[k] = 1; }); });
+  function registros(k) {
+    return cambiar(k, function (l) {
+      var n = 0;
+      l.forEach(function (r) {
+        if (!claves[claveCliente(r.cliente, r.tel)] || (r.cliente === nombre && String(r.tel || "") === tel)) return;
+        r.cliente = nombre; r.tel = tel; n++;
+      });
+      if (!n) return false;
+    }, msg);
+  }
+  return registros("enc").then(function () { return registros("ven"); }).then(function () {
+    return cambiar("cli", function (d) {
+      var antes = JSON.stringify(d), f = {};
+      Object.keys(claves).concat([nueva]).forEach(function (k) {
+        var x = d[k]; if (!x) return;
+        ["ciudad", "talla"].forEach(function (p) { if (!f[p] && x[p]) f[p] = x[p]; });
+        if (x.nota && String(f.nota || "").indexOf(x.nota) < 0) f.nota = f.nota ? f.nota + "\n" + x.nota : x.nota;
+        if (k !== nueva) delete d[k];
+      });
+      if (ficha) f = { ciudad: ficha.ciudad, talla: ficha.talla, nota: ficha.nota };
+      Object.keys(f).forEach(function (p) { if (!f[p]) delete f[p]; });
+      if (Object.keys(f).length) d[nueva] = f; else delete d[nueva];
+      if (JSON.stringify(d) === antes) return false;
+    }, msg);
+  });
+}
+function abrirFicha(c) {
+  var f = c.ficha || {};
+  abrirHoja("Datos del cliente",
+    '<div class="dos"><div class="campo"><label for="c-nom">Nombre</label><input id="c-nom" value="' + esc(c.nombreReal || "") + '" placeholder="Nombre" autocomplete="off"></div>' +
+    '<div class="campo"><label for="c-tel">WhatsApp</label><input id="c-tel" inputmode="tel" value="' + esc(c.tel || "") + '" placeholder="10 dígitos" autocomplete="off"></div></div>' +
+    '<div class="cli-pista" id="c-pista"></div>' +
+    '<div class="campo"><span class="lbl">Dónde le entregas (opcional)</span>' + segOpc("c-ciudad", CIUDADES, f.ciudad) + "<small>Se marca sola en sus encargos y ventas nuevas.</small></div>" +
+    '<div class="campo"><label for="c-talla">Su talla (opcional)</label><input id="c-talla" value="' + esc(f.talla || "") + '" placeholder="Ej. M arriba, L abajo" autocomplete="off"></div>' +
+    '<div class="campo"><label for="c-nota">Nota (opcional)</label><textarea id="c-nota" rows="3" placeholder="Ej. le gustan los colores oscuros, paga por transferencia">' + esc(f.nota || "") + "</textarea></div>" +
+    '<p class="pista" style="margin:0">Si cambias el nombre o el WhatsApp, se corrige en ' + (c.enc.length ? c.enc.length + (c.enc.length === 1 ? " encargo" : " encargos") : "") +
+      (c.enc.length && c.ven.length ? " y " : "") + (c.ven.length ? c.ven.length + (c.ven.length === 1 ? " venta" : " ventas") : "") + ".</p>",
+    '<button type="button" class="btn btn--linea" id="c-juntar" style="margin-right:auto">Juntar con otro</button><button type="button" class="btn btn--linea" data-cerrar2>Cancelar</button><button type="button" class="btn btn--rojo" id="c-save">Guardar</button>');
+  function revisar() {
+    var nom = $("#c-nom").value.trim(), tel = $("#c-tel").value.trim(), d = digitos(tel), k = claveCliente(nom, tel), otro = k && clienteDe(k);
+    if (otro && otro.k === c.k) otro = null;
+    $("#c-pista").innerHTML = d && d.length < 10 ? '<span class="aviso-r aviso-r--rojo">El WhatsApp necesita 10 dígitos</span>'
+      : otro ? '<span class="aviso-r aviso-r--amarillo">' + (d ? "Ese WhatsApp" : "Ese nombre") + " ya es de «" + esc(otro.nombre) + "»: al guardar quedan juntos en un solo cliente</span>" : "";
+  }
+  $("#c-nom").addEventListener("input", revisar); $("#c-tel").addEventListener("input", revisar);
+  $("#c-juntar").addEventListener("click", function () { abrirJuntar(c); });
+  $("#c-save").addEventListener("click", function (ev) {
+    var nom = $("#c-nom").value.trim(), tel = $("#c-tel").value.trim(), d = digitos(tel);
+    if (!nom && !d) return toast("Escribe su nombre o su WhatsApp", true);
+    if (d && d.length < 10) return toast("El WhatsApp necesita 10 dígitos", true);
+    var k = claveCliente(nom, tel), otro = clienteDe(k), junto = otro && otro.k !== c.k;
+    ev.target.disabled = true;
+    guardarCliente([c], nom, tel, { ciudad: segVal("c-ciudad"), talla: $("#c-talla").value.trim(), nota: $("#c-nota").value.trim() }, "Cliente: " + (nom || fmtTel(tel)))
+      .then(function () { cerrarHoja(); toast(junto ? "Guardado · quedó junto con «" + otro.nombre + "»" : "Cliente guardado"); },
+        function (er) { ev.target.disabled = false; fallo(er); });
+  });
+}
+// Juntar: elige al otro cliente (la misma persona registrada dos veces) y con qué nombre y WhatsApp se quedan
+function abrirJuntar(c) {
+  abrirHoja("Juntar a «" + c.nombre + "» con…",
+    '<p style="margin:0">Elige el otro registro de la <b>misma persona</b> (por ejemplo, cambió de número o escribiste su nombre distinto). Sus encargos, ventas y saldo a favor quedan juntos.</p>' +
+    '<input class="buscar" id="j-q" type="search" placeholder="Buscar nombre o teléfono" autocomplete="off">' +
+    '<div class="j-lista" id="j-lista"></div>',
+    '<button type="button" class="btn btn--linea" id="j-atras" style="margin-right:auto">Atrás</button><button type="button" class="btn btn--linea" data-cerrar2>Cancelar</button>');
+  function lista() {
+    var q = $("#j-q").value, l = clientes().filter(function (x) { return x.k !== c.k && coincide(x, q); }).slice(0, 12);
+    $("#j-lista").innerHTML = l.length ? l.map(function (x) {
+      return '<button type="button" class="j-op" data-k="' + esc(x.k) + '"><b>' + esc(x.nombre) + "</b><small>" +
+        esc([x.tel ? fmtTel(x.tel) : "sin número", x.ven.length ? x.ven.length + (x.ven.length === 1 ? " compra" : " compras") : "", x.enc.length ? x.enc.length + (x.enc.length === 1 ? " encargo" : " encargos") : "", "último " + hace(x.ult)].filter(Boolean).join(" · ")) + "</small></button>";
+    }).join("") : '<p class="pista" style="margin:0">No encontré otro cliente con eso.</p>';
+  }
+  lista();
+  $("#j-q").addEventListener("input", lista);
+  $("#j-atras").addEventListener("click", function () { abrirFicha(c); });
+  $("#j-lista").addEventListener("click", function (e) {
+    var b = e.target.closest("[data-k]"); if (!b) return;
+    var o = clientes().find(function (x) { return x.k === b.dataset.k; }); if (o) confirmarJuntar(c, o);
+  });
+}
+function confirmarJuntar(a, b) {
+  // Por defecto se queda el que tiene WhatsApp; si los dos tienen, el más reciente
+  var ops = [a, b], pref = !!digitos(a.tel) === !!digitos(b.tel) ? (a.ult >= b.ult ? 0 : 1) : digitos(a.tel) ? 0 : 1;
+  var nEnc = a.enc.length + b.enc.length, nVen = a.ven.length + b.ven.length;
+  abrirHoja("Juntar clientes",
+    '<p style="margin:0">¿Con qué nombre y WhatsApp se quedan?</p>' +
+    ops.map(function (x, i) { return '<label class="check"><input type="radio" name="j-dato" value="' + i + '"' + (i === pref ? " checked" : "") + "> <span><b>" + esc(x.nombreReal || "Sin nombre") + "</b> · " + esc(x.tel ? fmtTel(x.tel) : "sin número") + "</span></label>"; }).join("") +
+    '<p class="pista" style="margin:0">Quedan juntos ' + nEnc + (nEnc === 1 ? " encargo" : " encargos") + " y " + nVen + (nVen === 1 ? " venta" : " ventas") + ". Se les pone a todos el mismo nombre y WhatsApp. No hay botón para separarlos después: si te equivocas, tendrías que corregir cada encargo o venta a mano.</p>",
+    '<button type="button" class="btn btn--linea" id="j-atras2" style="margin-right:auto">Atrás</button><button type="button" class="btn btn--rojo" id="j-ok">Juntar</button>');
+  $("#j-atras2").addEventListener("click", function () { abrirJuntar(a); });
+  $("#j-ok").addEventListener("click", function (ev) {
+    var x = ops[Number(($("input[name=j-dato]:checked") || {}).value || pref)];
+    ev.target.disabled = true;
+    guardarCliente([a, b], x.nombreReal || "", x.tel || "", null, "Juntar clientes: " + (x.nombreReal || fmtTel(x.tel)))
+      .then(function () { cerrarHoja(); toast("Listo: «" + (x.nombreReal || fmtTel(x.tel)) + "» quedó como un solo cliente"); },
+        function (er) { ev.target.disabled = false; fallo(er); });
+  });
 }
 
 /* ---------- conexión con el panel ---------- */
