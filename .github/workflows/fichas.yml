@@ -14,7 +14,6 @@ on:
 
 permissions:
   contents: write
-  pages: write
 
 concurrency:
   group: fichas
@@ -31,8 +30,7 @@ jobs:
       - run: pip install pillow
       - run: python .github/generar_fichas.py .
       - name: Subir las páginas
-        env:
-          GH_TOKEN: ${{ github.token }}
+        # Al subirlas, GitHub vuelve a publicar la página solo (no hace falta pedirlo)
         run: |
           git add -A p
           if git diff --cached --quiet; then echo "Sin cambios"; exit 0; fi
@@ -40,5 +38,3 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git commit -m "Fichas para compartir"
           for i in 1 2 3; do git pull --rebase && git push && break; sleep 5; done
-          # Los cambios hechos con el token de GitHub no siempre vuelven a publicar la página: se pide aquí
-          gh api -X POST "repos/${{ github.repository }}/pages/builds" || true
