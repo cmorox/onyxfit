@@ -1840,6 +1840,29 @@ window.ONYX_PRODUCTOS = [
     ]
   },
   {
+    "id": "nike-nike-set",
+    "marca": "Nike",
+    "nombre": "Nike Set",
+    "precio": 700,
+    "categoria": "baggy",
+    "g5": true,
+    "oculto": true,
+    "tallas": [
+      "S",
+      "M",
+      "L"
+    ],
+    "colores": [
+      {
+        "nombre": "Negro",
+        "tono": "#1c1c1c",
+        "fotos": [
+          "nike-nike-set-negro-mxgpmq03"
+        ]
+      }
+    ]
+  },
+  {
     "id": "nike-nike-hoodie",
     "marca": "Nike",
     "nombre": "Nike Hoodie",
