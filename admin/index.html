@@ -3034,6 +3034,28 @@ function abrirLista() {
   });
 }
 
+// Prenda nueva dada de alta en una compra: los encargos activos que la tenían escrita a mano
+// (sin prenda del catálogo y con el mismo nombre) quedan ligados a ella, aunque al darla de alta le cambies el nombre.
+// Así, al registrar su venta, la pieza sí se descuenta del inventario.
+function ligarEncargos(renombres) {
+  if (!renombres || !renombres.length) return;
+  function ligar(i) {
+    if (i.invId) return false;
+    var r = renombres.find(function (x) { return norm(x.de).trim() === norm(i.prod || "").trim(); }), p = r && porId(r.id);
+    if (!p) return false;
+    var c = (p.colores || []).find(function (x) { return norm(x.nombre) === norm(i.color || ""); });
+    i.invId = p.id; i.prod = nombreDe(p);
+    if (c) i.color = c.nombre; else if ((p.colores || []).length === 1) i.color = p.colores[0].nombre;
+    return true;
+  }
+  var hay = D.enc.some(function (e) { return ACTIVOS.indexOf(e.estado) >= 0 && (e.items || []).some(function (i) { return !i.invId && renombres.some(function (x) { return norm(x.de).trim() === norm(i.prod || "").trim(); }); }); });
+  if (!hay) return;
+  cambiar("enc", function (l) {
+    var n = 0;
+    l.forEach(function (e) { if (ACTIVOS.indexOf(e.estado) >= 0) (e.items || []).forEach(function (i) { if (ligar(i)) n++; }); });
+    if (!n) return false;
+  }, "Encargos ligados a prenda nueva").then(function () { toast("Los encargos con esa prenda quedaron ligados a ella"); }, fallo);
+}
 // Al llegar una compra: qué encargos ya se pueden entregar con lo que hay en inventario.
 // Primero los que se pidieron en esa compra; luego cualquier encargo pedido que quede completo.
 function ofrecerEntregar(c) {
@@ -3686,7 +3708,7 @@ function abrirCompra(c, pre) {
   conectarRenglones(caja, "compra", upd);
   quienUpd = quienConectar("m", function () { var r = calc(); return Math.round(r.ropa + num($("#m-env").value)); });
   // Prenda que no está en Tienda ni en G5: se da de alta aquí mismo (con los colores de todos sus renglones)
-  var altas = [];
+  var altas = [], renombres = []; // renombres: { de: lo que estaba escrito, id: prenda nueva } para ligar encargos
   caja.addEventListener("click", function (ev) {
     if (!ev.target.closest("[data-alta]")) return;
     darDeAlta(ev.target.closest(".renglon"));
@@ -3700,6 +3722,7 @@ function abrirCompra(c, pre) {
     P.nuevaPrenda({ marca: marcaDe($("#m-prov").value, escrito), nombre: quitarMarca(escrito), categoria: categoriaDe(escrito), oculto: true,
       colores: (colores.length ? colores : [""]).map(function (c) { return { nombre: c, tono: "#1c1c1c", fotos: [] }; }) }, function (p, costo) {
       altas.push(p.id);
+      if (escrito) renombres.push({ de: escrito, id: p.id });
       filas.forEach(function (r) {
         if (costo) $(".r-precio", r).value = costo; // lo que te costó pasa a «Costo c/u» de la compra
         $(".r-prod", r).value = nombreDe(p);
@@ -3747,6 +3770,7 @@ function abrirCompra(c, pre) {
         if (costos) ponerCostos(items).catch(fallo);
         if (marcarEnc) cambiar("enc", function (l) { var t = new Date().toISOString(), k = 0; l.forEach(function (x) { if (encIds.indexOf(x.id) >= 0 && x.estado === "pendiente") { x.estado = "pedido"; x.actualizado = t; k++; } }); if (!k) return false; }, "Encargos pedidos a tienda (compra)").catch(fallo);
         avisoAltas(altas);
+        ligarEncargos(renombres);
         // Si ya llegó, ofrecer pasar a «Por entregar» los encargos que quedan completos
         if ((llegaYa || editarLlego) && !(altas && altas.length)) ofrecerEntregar(dato);
       }, function (er) { ev.target.disabled = false; fallo(er); });
