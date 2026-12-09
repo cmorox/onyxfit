@@ -279,6 +279,9 @@ button.stat[aria-pressed="true"] { border-color: var(--rojo); }
 .aviso--verde { border-color: rgba(60,207,138,.5); background: rgba(60,207,138,.12); }
 .aviso--verde b { color: #7be3b0; }
 .aviso-r--verde { background: rgba(60,207,138,.18); color: #7be3b0; }
+.aviso-r--azul { background: rgba(90,160,255,.2); color: #a9ccff; }
+.r-pista--enc { display: flex; flex-direction: column; gap: 6px; align-items: flex-start; }
+.r-pista--enc .disp { line-height: 1.5; }
 .btn-alta { display: inline-flex; align-items: center; justify-content: center; background: var(--rojo); color: #fff; border: 0; border-radius: 9px; padding: 9px 14px; font-weight: 800; font-size: 14px; }
 .btn-alta:hover { filter: brightness(1.1); }
 .ganancia { margin: -4px 0 0; padding: 8px 12px; border-radius: 9px; background: rgba(60,207,138,.18); color: #7be3b0; font-weight: 800; font-size: 14px; }
@@ -2614,7 +2617,7 @@ function renglonHTML(it, modo) {
     et("Talla") + '<select class="r-talla" aria-label="Talla"></select>' + fin +
     et("Piezas") + '<input class="r-cant" inputmode="numeric" placeholder="1" aria-label="Piezas" value="' + esc(it.cant || 1) + '">' + fin +
     et(compra ? "Costo c/u" : "Precio c/u") + '<input class="r-precio" inputmode="numeric" placeholder="' + (compra ? "$ opcional" : "$") + '" aria-label="' + (compra ? "Lo que pagaste por cada pieza" : "Precio de cada pieza") + '" value="' + (it.precio ? esc(it.precio) : "") + '">' + fin + '</div>' +
-    (modo === "venta" || compra ? '<div class="pista r-pista"></div>' : "") + "</div>";
+    (modo === "venta" || compra ? '<div class="pista r-pista"></div>' : modo === "encargo" ? '<div class="pista r-pista r-pista--enc"></div>' : "") + "</div>";
 }
 function hidratar(row, it, modo) {
   var p = porNombre($(".r-prod", row).value), color = $(".r-color", row).value;
@@ -2624,7 +2627,15 @@ function hidratar(row, it, modo) {
   var tallas = modo === "compra" ? ["XS", "S", "M", "L", "XL", "2XL", "3XL"] : p ? tallasDe(p, cn ? cn.nombre : null) : ["XS"].concat(P.TALLAS_STD);
   var cur = it ? it.talla : $(".r-talla", row).value;
   var ops = [""].concat(tallas); if (cur && ops.indexOf(cur) < 0) ops.push(cur);
-  $(".r-talla", row).innerHTML = ops.map(function (t) { return '<option value="' + esc(t) + '"' + (t === cur ? " selected" : "") + ">" + (t ? esc(t) : "Talla") + "</option>"; }).join("");
+  // En encargos, cada talla dice si ya la tienes o si viene en camino
+  var ya = {}, cam = {};
+  if (modo === "encargo" && p && cn) { ya = stockVisible(p.id)[cn.nombre] || {}; cam = (enCamino()[p.id] || {})[cn.nombre] || {}; }
+  $(".r-talla", row).innerHTML = ops.map(function (t) {
+    var n = Number(ya[t]) || 0, c = cam[t] || 0;
+    var ext = !t ? "" : n > 0 ? " · tienes " + n : c > 0 ? " · por llegar " + c : "";
+    return '<option value="' + esc(t) + '"' + (t === cur ? " selected" : "") + ">" + (t ? esc(t) + ext : "Talla") + "</option>";
+  }).join("");
+  if (modo === "encargo") { pistaEncargo(row, p, cn, color); return; }
   if (modo === "compra") {
     var hc = $(".r-pista", row), escrito = $(".r-prod", row).value.trim();
     // El botón de alta sale siempre que el renglón no sea una prenda del catálogo (aunque esté vacío)
@@ -2654,6 +2665,55 @@ function hidratar(row, it, modo) {
         : '<span class="aviso-r aviso-r--amarillo">No tienes ' + esc(tl) + " en inventario: no se descontará. ¿La vendiste de un encargo o falta contarla?</span> ") : "") +
       (hay ? "En inventario: <b>" + esc(hay) + "</b>" : "No hay piezas de este color en el inventario.");
   }
+}
+// Encargo: al elegir una prenda, dice qué tallas ya tienes en inventario y cuáles vienen en camino.
+// Solo informa: los encargos nunca tocan el inventario.
+function pistaEncargo(row, p, cn, color) {
+  var h = $(".r-pista", row); if (!h) return;
+  if (!p) { h.innerHTML = $(".r-prod", row).value.trim() ? '<span class="aviso-r">No está en el catálogo: hay que pedirla</span>' : ""; return; }
+  var stock = stockVisible(p.id), camino = enCamino()[p.id] || {};
+  function lista(o) {
+    o = o || {};
+    return Object.keys(o).filter(function (t) { return Number(o[t]) > 0; })
+      .sort(function (a, b) { return P.ORDEN_TALLAS.indexOf(a) - P.ORDEN_TALLAS.indexOf(b); })
+      .map(function (t) { return t + "×" + o[t]; }).join(", ");
+  }
+  function resumen(nombre) {
+    var st = stock[nombre], hay = lista(st), vie = lista(camino[nombre]), r = [];
+    if (hay) r.push("Tienes <b>" + esc(hay) + "</b>");
+    if (vie) r.push("por llegar <b>" + esc(vie) + "</b>");
+    if (!r.length) r.push(st ? "sin piezas" : "sin contar en inventario");
+    return r.join(" · ");
+  }
+  var cols = p.colores || [];
+  // Sin color elegido: resumen de todos los colores
+  if (!cn) {
+    if (color) { h.innerHTML = '<span class="aviso-r aviso-r--rojo">El color «' + esc(color) + "» no está en esta prenda</span>"; return; }
+    var conAlgo = cols.filter(function (c) { return lista(stock[c.nombre]) || lista(camino[c.nombre]); });
+    if (!conAlgo.length) { h.innerHTML = '<span class="aviso-r">No tienes piezas ni vienen en camino: hay que pedirla</span>'; return; }
+    h.innerHTML = '<span class="aviso-r aviso-r--verde">Ya tienes o vienen en camino</span>' +
+      conAlgo.map(function (c) { return '<span class="disp"><b>' + esc(c.nombre) + ":</b> " + resumen(c.nombre) + "</span>"; }).join("") +
+      "<span>Elige el color para ver sus tallas.</span>";
+    return;
+  }
+  var st = stock[cn.nombre], vie = camino[cn.nombre] || {};
+  var tl = tallaStd($(".r-talla", row).value), pz = Math.max(1, Math.round(num(($(".r-cant", row) || {}).value)) || 1);
+  var t = [];
+  if (tl) {
+    var n = st ? Number(st[tl]) || 0 : 0, c = vie[tl] || 0;
+    if (n >= pz) t.push('<span class="aviso-r aviso-r--verde">✓ Ya la tienes: ' + esc(tl) + " × " + n + " en inventario</span>");
+    else if (n + c >= pz) t.push('<span class="aviso-r aviso-r--azul">' + (n ? "Tienes " + n + " y " : "") + esc(tl) + " viene en camino (" + c + (c === 1 ? " pieza por llegar" : " piezas por llegar") + ")</span>");
+    else if (n + c > 0) t.push('<span class="aviso-r aviso-r--amarillo">Solo ' + (n ? "tienes " + n : "") + (n && c ? " y " : "") + (c ? c + " por llegar" : "") + " de " + esc(tl) + ": " + (pz - n - c === 1 ? "falta 1" : "faltan " + (pz - n - c)) + " por pedir</span>");
+    else t.push('<span class="aviso-r">No tienes ' + esc(tl) + (st ? "" : " (este color no está contado)") + ": hay que pedirla</span>");
+    // Otros encargos activos que piden lo mismo (para no prometer la misma pieza dos veces)
+    var yoId = row.closest("[data-enc]") ? row.closest("[data-enc]").dataset.enc : "";
+    var otros = (D.enc || []).filter(function (e) {
+      return ACTIVOS.indexOf(e.estado) >= 0 && e.id !== yoId && (e.items || []).some(function (i) { return i.invId === p.id && i.color === cn.nombre && tallaStd(i.talla) === tl; });
+    });
+    if (otros.length && n + c > 0) t.push('<span class="aviso-r aviso-r--amarillo">Ojo: también la pidió ' + otros.map(function (e) { return esc((folioTxt(e) + " " + (e.cliente || "")).trim()); }).join(", ") + "</span>");
+  }
+  t.push('<span class="disp"><b>' + esc(cn.nombre) + ":</b> " + resumen(cn.nombre) + "</span>");
+  h.innerHTML = t.join("");
 }
 function conectarRenglones(caja, modo, alCambiar) {
   caja.addEventListener("input", function (e) {
@@ -2738,6 +2798,7 @@ function abrirEncargo(enc, pre) {
     (enc ? '<button type="button" class="btn btn--peligro" id="f-del" style="margin-right:auto">Borrar</button>' : "") +
     '<button type="button" class="btn btn--linea" data-cerrar2>Cancelar</button><button type="button" class="btn btn--rojo" id="f-save">Guardar</button>');
   var caja = $("#f-items");
+  if (enc) caja.dataset.enc = enc.id;
   conectarCliente("f", enc);
   $("#f-ant").addEventListener("input", function () { $("#f-antm").hidden = !num($("#f-ant").value); });
   function upd() { $("#f-total").textContent = money(totalDe(leerRenglones(caja))); }
