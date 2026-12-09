@@ -295,6 +295,9 @@ button.stat[aria-pressed="true"] { border-color: var(--rojo); }
 .enr-menos { color: var(--hueso); }
 .enr-saldo { display: block; font-size: 12px; color: var(--hueso-3); font-weight: 700; margin-top: 2px; text-align: right; }
 .st-enr { background: rgba(90,160,255,.2); color: #a9ccff; }
+.quien-parte { margin-top: 10px; }
+.quien-yo { display: block; font-size: 18px; padding: 10px 0; }
+.quien-yo.debe { color: #ff8a8a; font-size: 14px; }
 .elige-enr { display: flex; flex-direction: column; gap: 10px; }
 .elige-enr .btn { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; text-align: left; padding: 14px; min-height: 64px; }
 .elige-enr .btn small { font-weight: 600; color: var(--hueso-2); font-size: 13px; }
@@ -3067,6 +3070,45 @@ function ofrecerEntregar(c) {
    Sale: compras y gastos del negocio que pagó él (cuenta: "Enrique" en inversion.json), gastos personales
    y lo que te pasó. enrique.json guarda solo lo que se anota en esta sección. */
 var TIPOS_ENR = { gasto: "Gasto personal", retiro: "Te pasó dinero", deposito: "Entró dinero" };
+// «Lo pagó» en compras y gastos: Yo, Cuenta Enrique o Entre los dos.
+// Entre los dos se guarda como cuenta: "Enrique" + pagoEnrique (lo que puso él); sin pagoEnrique, él pagó todo.
+var QUIEN = ["Yo", ENRIQUE, "Entre los dos"];
+function parteEnrique(m) { return m && m.cuenta === "Enrique" ? (m.pagoEnrique != null ? num(m.pagoEnrique) : num(m.total)) : 0; }
+function pildoraEnrique(m) {
+  if (!m || m.cuenta !== "Enrique") return "";
+  return '<span class="pildora st-enr">' + (m.pagoEnrique != null ? "Enrique puso " + money(m.pagoEnrique) : "Pagó Enrique") + "</span>";
+}
+function quienHTML(p, e) {
+  var v = e.cuenta === "Enrique" ? (e.pagoEnrique != null ? "Entre los dos" : ENRIQUE) : "Yo";
+  return '<div class="campo"><span class="lbl">Lo pagó</span>' + segHTML(p + "-quien", QUIEN, v).replace('class="seg"', 'class="seg seg--wrap"') +
+    '<div class="quien-parte" id="' + p + '-qp"' + (v === "Entre los dos" ? "" : " hidden") + '><div class="dos">' +
+    '<div class="campo"><label for="' + p + '-qe">Puso Enrique (de su cuenta)</label><input id="' + p + '-qe" inputmode="numeric" placeholder="$0" value="' + (e.pagoEnrique != null ? esc(e.pagoEnrique) : "") + '" autocomplete="off"></div>' +
+    '<div class="campo"><span class="lbl">Pusiste tú</span><b class="quien-yo" id="' + p + '-qy">–</b></div></div></div></div>';
+}
+// Devuelve la función que recalcula «Pusiste tú» (llámala cuando cambie el total)
+function quienConectar(p, totalFn) {
+  function upd() {
+    var qp = $("#" + p + "-qp"); if (!qp) return;
+    qp.hidden = segVal(p + "-quien") !== "Entre los dos";
+    var t = totalFn(), en = num($("#" + p + "-qe").value), yo = $("#" + p + "-qy");
+    yo.textContent = en > t ? "Enrique no puede poner más que el total (" + money(t) + ")" : money(Math.max(0, t - en));
+    yo.classList.toggle("debe", en > t);
+  }
+  $("#" + p + "-quien").addEventListener("click", function () { setTimeout(function () { upd(); if (segVal(p + "-quien") === "Entre los dos" && !$("#" + p + "-qe").value) $("#" + p + "-qe").focus(); }, 0); });
+  $("#" + p + "-qe").addEventListener("input", upd);
+  upd();
+  return upd;
+}
+// { cuenta, pagoEnrique } para guardar, o null si falta algo (avisa)
+function quienLeer(p, total) {
+  var v = segVal(p + "-quien");
+  if (v === ENRIQUE) return { cuenta: "Enrique" };
+  if (v !== "Entre los dos") return {};
+  var en = Math.round(num($("#" + p + "-qe").value));
+  if (!en) { toast("Anota cuánto puso Enrique"); $("#" + p + "-qe").focus(); return null; }
+  if (en > total) { toast("Enrique no puede poner más que el total (" + money(total) + ")", true); $("#" + p + "-qe").focus(); return null; }
+  return en === total ? { cuenta: "Enrique" } : { cuenta: "Enrique", pagoEnrique: en };
+}
 function movsEnrique() {
   var r = [];
   D.enc.forEach(function (e) {
@@ -3087,7 +3129,8 @@ function movsEnrique() {
   D.mov.forEach(function (m) {
     if (m.cuenta !== "Enrique") return;
     r.push({ fecha: m.fecha, t: m.tipo === "compra" ? "Compra · " + (m.proveedor || "ropa") : (m.concepto || m.categoria || "Gasto"),
-      d: m.tipo === "compra" ? "Negocio · compra de ropa" : "Negocio · " + (m.categoria || "gasto"), monto: -num(m.total), negocio: true, ref: "mov|" + m.id });
+      d: (m.tipo === "compra" ? "Negocio · compra de ropa" : "Negocio · " + (m.categoria || "gasto")) + (m.pagoEnrique != null ? " · de un total de " + money(m.total) : ""),
+      monto: -parteEnrique(m), negocio: true, ref: "mov|" + m.id });
   });
   (D.enr || []).forEach(function (x) {
     r.push({ fecha: x.fecha, t: x.concepto || TIPOS_ENR[x.tipo] || "Movimiento", d: TIPOS_ENR[x.tipo] || "", monto: x.tipo === "deposito" ? num(x.monto) : -num(x.monto), ref: "enr|" + x.id, creado: x.creado });
@@ -3534,7 +3577,7 @@ function pintarMov() {
     }
     if (m.tipo === "gasto") {
       html += '<article class="tarjeta" data-id="' + esc(m.id) + '"><div class="tarjeta__cab"><div class="tarjeta__quien"><h3>' + esc(m.concepto || m.categoria || "Gasto") + "</h3><p>" +
-        esc(fdate(m.fecha)) + '</p></div><span class="prod__precio"><b>' + money(m.total) + '</b><span class="pildora st-gasto">' + esc(m.categoria || "Gasto") + "</span>" + (m.cuenta === "Enrique" ? '<span class="pildora st-enr">Pagó Enrique</span>' : "") + "</span></div>" +
+        esc(fdate(m.fecha)) + '</p></div><span class="prod__precio"><b>' + money(m.total) + '</b><span class="pildora st-gasto">' + esc(m.categoria || "Gasto") + "</span>" + pildoraEnrique(m) + "</span></div>" +
         (m.notas ? '<p class="nota">' + esc(m.notas) + "</p>" : "") +
         '<div class="acciones"><button class="btn btn--chico btn--linea" data-act="editar">Editar</button></div></article>';
       return;
@@ -3542,7 +3585,7 @@ function pintarMov() {
     var pz = piezasCompra(m);
     html += '<article class="tarjeta" data-id="' + esc(m.id) + '"><div class="tarjeta__cab"><div class="tarjeta__quien"><h3>' + esc(m.proveedor || "Compra") + "</h3><p>" +
       esc(fdate(m.fecha) + (pz ? " · " + pz + (pz === 1 ? " pieza" : " piezas") : "")) + '</p></div><span class="prod__precio"><b>' + money(m.total) + "</b>" +
-      (m.llego ? "" : '<span class="pildora st-pedido">Por llegar</span>') + (m.cuenta === "Enrique" ? '<span class="pildora st-enr">Pagó Enrique</span>' : "") + "</span></div>" +
+      (m.llego ? "" : '<span class="pildora st-pedido">Por llegar</span>') + pildoraEnrique(m) + "</span></div>" +
       '<ul class="renglones">' + (m.items || []).map(function (i) {
         var p = i.invId ? porId(i.invId) : porNombre(i.prod), n = cantDe(i);
         return "<li>" + mini(fotoDe(p, i.color)) + '<span class="rn">' + (n > 1 ? n + "× " : "") + esc(i.prod || "Prenda") + " <small>" + esc([i.color, i.talla].filter(Boolean).join(" · ")) + '</small></span><span class="rp">' + (i.costo ? money(i.costo) + (n > 1 ? " c/u" : "") : "") + "</span></li>";
@@ -3623,15 +3666,17 @@ function abrirCompra(c, pre) {
     (c && c.llego ? '<p class="pista" style="margin:0">Esta compra ya llegó. Cambiar sus prendas aquí no mueve el inventario.</p>'
       : '<label class="check"><input type="checkbox" id="m-llego"> Ya llegó: sumar las piezas al inventario</label>') +
     (encIds.length ? '<label class="check"><input type="checkbox" id="m-encs" checked> Marcar ' + (encIds.length === 1 ? "el encargo " : "los encargos ") + esc(encFol.join(", ")) + " como «Pedido a tienda»</label>" : "") +
-    '<div class="campo"><span class="lbl">Lo pagó</span>' + segHTML("m-quien", ["Yo", ENRIQUE], e.cuenta === "Enrique" ? ENRIQUE : "Yo") + "</div>" +
+    quienHTML("m", e) +
     '<div class="campo"><label for="m-not">Notas</label><textarea id="m-not" rows="2" placeholder="Ej. código de atleta 15%, número de pedido">' + esc(e.notas || "") + "</textarea></div>",
     (c ? '<button type="button" class="btn btn--peligro" id="m-del" style="margin-right:auto">Borrar</button>' : "") +
     '<button type="button" class="btn btn--linea" data-cerrar2>Cancelar</button><button type="button" class="btn btn--rojo" id="m-save">Guardar compra</button>');
   var caja = $("#m-items");
   function calc() { return repartir(leerRenglones(caja), $("#m-ropa").value, num($("#m-env").value)); }
+  var quienUpd = null;
   function upd() {
     var r = calc(), env = num($("#m-env").value);
     $("#m-total").textContent = money(r.ropa + env);
+    if (quienUpd) quienUpd();
     $("#m-ropa").placeholder = r.ropa ? "Suma: " + money(r.ropa) : "$0";
     $("#m-ropaq").textContent = $("#m-ropa").value.trim() === "" && r.ropa ? "Vacío = suma de los costos c/u" : "Con descuento e impuestos";
     $("#m-reparto").innerHTML = !r.items.length ? '<li><span>Agrega las prendas para ver cuánto te cuesta cada una.</span></li>'
@@ -3639,6 +3684,7 @@ function abrirCompra(c, pre) {
       : r.items.map(function (i) { return "<li><span>" + (cantDe(i) > 1 ? cantDe(i) + "× " : "") + esc(i.prod) + (i.color || i.talla ? " · " + esc([i.color, i.talla].filter(Boolean).join(" ")) : "") + "</span><b>" + money(i.costo) + "</b></li>"; }).join("");
   }
   conectarRenglones(caja, "compra", upd);
+  quienUpd = quienConectar("m", function () { var r = calc(); return Math.round(r.ropa + num($("#m-env").value)); });
   // Prenda que no está en Tienda ni en G5: se da de alta aquí mismo (con los colores de todos sus renglones)
   var altas = [];
   caja.addEventListener("click", function (ev) {
@@ -3688,7 +3734,7 @@ function abrirCompra(c, pre) {
     var dato = { id: c ? c.id : nuevoId(), tipo: "compra", fecha: $("#m-fecha").value || hoy(), proveedor: $("#m-prov").value.trim(), items: items,
       ropa: Math.round(r.ropa), envio: Math.round(env), total: Math.round(r.ropa + env), llego: llego, notas: $("#m-not").value.trim(), creado: c ? c.creado : ahora };
     if (llego) dato.llegoEn = c && c.llegoEn ? c.llegoEn : ahora;
-    if (segVal("m-quien") === ENRIQUE) dato.cuenta = "Enrique";
+    var qn = quienLeer("m", dato.total); if (!qn) return; Object.assign(dato, qn);
     if (c && c.encargos) dato.encargos = c.encargos; else if (encIds.length) dato.encargos = encIds;
     var marcarEnc = encIds.length && $("#m-encs") && $("#m-encs").checked;
     var costos = $("#m-costo").checked;
@@ -3769,17 +3815,19 @@ function abrirGasto(g, pre) {
     '<div class="campo"><label for="g-con">Concepto</label><input id="g-con" value="' + esc(e.concepto || "") + '" placeholder="Ej. anuncio Pachuca 7 días" autocomplete="off"></div>' +
     '<div class="dos"><div class="campo"><label for="g-mon">Cuánto</label><input id="g-mon" inputmode="numeric" value="' + (e.total ? esc(e.total) : "") + '" placeholder="$0"></div>' +
     '<div class="campo"><label for="g-fecha">Fecha</label><input id="g-fecha" type="date" value="' + esc(e.fecha || hoy()) + '"></div></div>' +
-    '<div class="campo"><span class="lbl">Lo pagó</span>' + segHTML("g-quien", ["Yo", ENRIQUE], e.cuenta === "Enrique" ? ENRIQUE : "Yo") + "</div>" +
+    quienHTML("g", e) +
     '<div class="campo"><label for="g-not">Notas</label><textarea id="g-not" rows="2">' + esc(e.notas || "") + "</textarea></div>",
     (g ? '<button type="button" class="btn btn--peligro" id="g-del" style="margin-right:auto">Borrar</button>' : "") +
     '<button type="button" class="btn btn--linea" data-cerrar2>Cancelar</button><button type="button" class="btn btn--rojo" id="g-save">Guardar gasto</button>');
   if (!g) setTimeout(function () { $("#g-mon").focus(); }, 50);
+  var quienUpdG = quienConectar("g", function () { return Math.round(num($("#g-mon").value)); });
+  $("#g-mon").addEventListener("input", quienUpdG);
   $("#g-save").addEventListener("click", function (ev) {
     var monto = num($("#g-mon").value);
     if (!monto) { toast("Anota cuánto gastaste"); return; }
     var dato = { id: g ? g.id : nuevoId(), tipo: "gasto", fecha: $("#g-fecha").value || hoy(), categoria: segVal("g-cat") || "Otro", concepto: $("#g-con").value.trim(),
       total: Math.round(monto), notas: $("#g-not").value.trim(), creado: g ? g.creado : new Date().toISOString() };
-    if (segVal("g-quien") === ENRIQUE) dato.cuenta = "Enrique";
+    var qn = quienLeer("g", dato.total); if (!qn) return; Object.assign(dato, qn);
     ev.target.disabled = true;
     cambiar("mov", function (l) { var i = l.findIndex(function (x) { return x.id === dato.id; }); if (i >= 0) l[i] = dato; else l.push(dato); }, g ? "Actualiza gasto" : "Gasto nuevo")
       .then(function () { cerrarHoja(); toast(g ? "Gasto guardado" : "Gasto anotado"); }, function (er) { ev.target.disabled = false; fallo(er); });
