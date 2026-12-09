@@ -299,6 +299,12 @@ button.stat[aria-pressed="true"] { border-color: var(--rojo); }
 .quien-yo { display: block; font-size: 18px; padding: 10px 0; }
 .quien-yo.debe { color: #ff8a8a; font-size: 14px; }
 .elige-enr { display: flex; flex-direction: column; gap: 10px; }
+.banco-rev { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin: 0 0 10px; }
+.e-revq { font-size: 13px; font-weight: 700; color: #ffd27a; }
+.e-revq--ok { color: #7be3b0; }
+.e-revq:empty { display: none; }
+.btn-banco[aria-pressed="true"] { border-color: rgba(60,207,138,.6); background: rgba(60,207,138,.16); color: #7be3b0; }
+.banco-res { padding: 12px; border: 1px solid var(--linea); border-radius: 12px; background: var(--carbon); }
 .elige-enr .btn { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; text-align: left; padding: 14px; min-height: 64px; }
 .elige-enr .btn small { font-weight: 600; color: var(--hueso-2); font-size: 13px; }
 .btn-alta { display: inline-flex; align-items: center; justify-content: center; background: var(--rojo); color: #fff; border: 0; border-radius: 9px; padding: 9px 14px; font-weight: 800; font-size: 14px; }
@@ -657,6 +663,7 @@ button.stat:hover { border-color: var(--hueso-3); }
         <button class="stat" data-enrf="sale"><small>Salió</small><strong id="e-salio">–</strong><em>gastos y lo que te pasó</em></button>
       </div>
       <div class="barra" style="margin-top:0"><button class="btn btn--rojo" id="enr-gasto">+ Gasto</button><button class="btn" id="enr-entro">+ Entró dinero</button><button class="btn" id="enr-paso">+ Te pasó dinero</button><span class="estado" data-estado></span></div>
+      <div class="banco-rev"><button class="btn" id="enr-banco">Comparar con el banco</button><span class="e-revq" id="e-revq"></span><span class="e-revq" id="e-ultima"></span></div>
       <p class="pista" style="margin:0 0 10px">Para que un cobro cuente aquí, en el anticipo o la venta elige <b>«Cuenta Enrique»</b>. En compras y gastos de Inversión elige <b>«Lo pagó: Cuenta Enrique»</b>.</p>
       <div class="barra"><input class="buscar" id="q-enr" type="search" placeholder="Buscar movimiento" autocomplete="off"></div>
       <div class="filtros" id="f-enr"></div>
@@ -1636,8 +1643,8 @@ else {
 "use strict";
 var P = window.ONYXPANEL;
 var DATOS = "cmorox/onyxfit-datos", API2 = "https://api.github.com/repos/" + DATOS;
-var ARCH = { enc: "encargos.json", ven: "ventas.json", inv: "inventario.json", mov: "inversion.json", cli: "clientes.json", enr: "enrique.json" };
-function vacio(k) { return k === "inv" ? { productos: {} } : k === "cli" ? {} : []; }
+var ARCH = { enc: "encargos.json", ven: "ventas.json", inv: "inventario.json", mov: "inversion.json", cli: "clientes.json", enr: "enrique.json", rev: "enrique-revisado.json" };
+function vacio(k) { return k === "inv" ? { productos: {} } : k === "cli" || k === "rev" ? {} : []; }
 var esc = P.esc, norm = P.norm, toast = P.toast;
 function $(s, el) { return (el || document).querySelector(s); }
 function $$(s, el) { return Array.prototype.slice.call((el || document).querySelectorAll(s)); }
@@ -1654,6 +1661,22 @@ function hace(iso) { if (!iso) return ""; var d = Math.floor((Date.now() - new D
 function tallaStd(t) { return t === "XXL" ? "2XL" : t; }
 function digitos(t) { return String(t || "").replace(/\D/g, ""); }
 function waLink(t) { var d = digitos(t); if (d.length === 10) d = "52" + d; return d.length >= 11 ? "https://wa.me/" + d : ""; }
+// WhatsApp con el mensaje ya escrito (lo puedes cambiar en WhatsApp antes de mandarlo)
+function waMsg(tel, texto) { var u = waLink(tel); return u && texto ? u + "?text=" + encodeURIComponent(texto) : u; }
+function prendasTxt(items) {
+  var l = agrupar(items || []).map(function (i) { return (i.cant > 1 ? i.cant + " " : "") + [i.prod, i.color].filter(Boolean).join(" ") + (i.talla ? " talla " + i.talla : ""); });
+  return !l.length ? "" : l.length === 1 ? l[0] : l.slice(0, -1).join(", ") + " y " + l[l.length - 1];
+}
+// Mensaje según cómo va el encargo
+function mensajeEnc(e) {
+  var nom = String(e.cliente || "").trim().split(/\s+/)[0], hola = "Hola" + (nom ? " " + nom : "") + ", ";
+  var tot = totalDe(e.items), ant = num(e.anticipo), resta = Math.max(0, tot - ant), pr = prendasTxt(e.items);
+  if (e.estado === "llego") return hola + "ya llegó tu pedido: " + pr + ". " + (resta ? "Te resta " + money(resta) + ". " : "Ya está pagado. ") + "¿Cuándo te lo entrego?";
+  if (e.estado === "pedido") return hola + "ya pedí tu encargo: " + pr + ". Te aviso en cuanto llegue.";
+  if (e.estado === "pendiente") return hola + "quedó anotado tu encargo: " + pr + ". Total " + money(tot) + (ant ? ", anticipo " + money(ant) + ", resta " + money(resta) : "") + ".";
+  return "";
+}
+function waBtnTxt(e) { return e.estado === "llego" ? "Avisar que llegó" : e.estado === "pedido" ? "Avisar que ya lo pedí" : e.estado === "pendiente" ? "Confirmar por WhatsApp" : "WhatsApp"; }
 function fmtTel(t) { var d = digitos(t); return d.length === 10 ? d.slice(0, 3) + " " + d.slice(3, 6) + " " + d.slice(6) : (t || ""); }
 function nuevoId() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
 function totalDe(items) { return (items || []).reduce(function (s, i) { return s + num(i.precio); }, 0); }
@@ -1680,7 +1703,7 @@ var CIUDADES = ["Pachuca", "Xicotepec", "Envío"];
 function segOpc(id, ops, val) { return segHTML(id, ops, val || "").replace('<div class="seg"', '<div class="seg seg--wrap" data-opcional'); }
 function segPoner(id, val) { $$("#" + id + " button").forEach(function (b) { b.setAttribute("aria-pressed", String(!!val && b.dataset.v === val)); }); }
 
-var D = { enc: [], ven: [], inv: { productos: {} }, mov: [], cli: {}, enr: [] }, SHA = {}, OK = false, SIN_ACCESO = false, cargadoEn = 0;
+var D = { enc: [], ven: [], inv: { productos: {} }, mov: [], cli: {}, enr: [], rev: {} }, SHA = {}, OK = false, SIN_ACCESO = false, cargadoEn = 0;
 var UI = { encF: "activos", invF: "todos", movF: "todo", enrF: "todo", mes: hoy().slice(0, 7) };
 
 /* ---------- GitHub (repositorio privado) ---------- */
@@ -1760,8 +1783,9 @@ window.addEventListener("beforeunload", function (e) { if (enCola || pendientesI
 /* ---------- cargar ---------- */
 function cargarDatos() {
   var acceso = P.PRUEBA ? Promise.resolve() : gh2("").catch(function (e) { if (e.status === 404 || e.status === 403) SIN_ACCESO = true; throw e; });
-  return acceso.then(function () { return Promise.all(["enc", "ven", "inv", "mov", "cli", "enr"].map(leer)); }).then(function (r) {
-    ["enc", "ven", "inv", "mov", "cli", "enr"].forEach(function (k, i) { D[k] = r[i].datos; SHA[k] = r[i].sha; });
+  return acceso.then(function () { return Promise.all(["enc", "ven", "inv", "mov", "cli", "enr", "rev"].map(leer)); }).then(function (r) {
+    ["enc", "ven", "inv", "mov", "cli", "enr", "rev"].forEach(function (k, i) { D[k] = r[i].datos; SHA[k] = r[i].sha; });
+    if (!D.rev || typeof D.rev !== "object" || Array.isArray(D.rev)) D.rev = {};
     if (!D.cli || typeof D.cli !== "object" || Array.isArray(D.cli)) D.cli = {};
     if (!Array.isArray(D.enc)) D.enc = []; if (!Array.isArray(D.ven)) D.ven = []; if (!Array.isArray(D.mov)) D.mov = []; if (!Array.isArray(D.enr)) D.enr = [];
     if (!D.inv || typeof D.inv.productos !== "object") D.inv = { productos: {} };
@@ -2049,13 +2073,13 @@ function pintarHoy() {
     algo = true;
     html += '<div class="hoy__sec"><h3>Por entregar</h3><button type="button" class="mini" data-hoy="ver-entregar">Ver en Encargos</button></div>';
     html += entregar.slice().sort(function (a, b) { return String(a.actualizado || a.creado).localeCompare(String(b.actualizado || b.creado)); }).map(function (e) {
-      var tot = totalDe(e.items), resta = Math.max(0, tot - num(e.anticipo)), wa = waLink(e.tel), n = (e.items || []).length;
+      var tot = totalDe(e.items), resta = Math.max(0, tot - num(e.anticipo)), wa = waMsg(e.tel, mensajeEnc(e)), n = (e.items || []).length;
       return '<article class="tarjeta" data-enc="' + esc(e.id) + '"><div class="tarjeta__cab"><div class="tarjeta__quien"><h3>' + (e.folio ? '<span style="color:var(--hueso-3);font-weight:600">' + folioTxt(e) + "</span> " : "") + esc(e.cliente || "Sin nombre") + "</h3><p>" +
         n + (n === 1 ? " prenda" : " prendas") + " · llegó " + esc(hace(e.actualizado || e.creado)) + "</p></div>" +
         '<span class="prod__precio"><b class="' + (resta ? "debe" : "") + '">' + (resta ? "Resta " + money(resta) : "Pagado") + "</b></span></div>" +
         renglonesHTML(e.items) +
         '<div class="acciones"><button type="button" class="btn btn--chico btn--rojo" data-hoy="vender">Registrar venta</button>' +
-        (wa ? '<a class="btn btn--chico" href="' + wa + '" target="_blank" rel="noopener">WhatsApp</a>' : "") + "</div></article>";
+        (wa ? '<a class="btn btn--chico" href="' + wa + '" target="_blank" rel="noopener">Avisar que llegó</a>' : "") + "</div></article>";
     }).join("");
   }
   // Por pedir: lo que te encargaron y todavía no pides a la tienda
@@ -2140,7 +2164,7 @@ function pintarEnc() {
     return;
   }
   $("#list-enc").innerHTML = l.map(function (e) {
-    var st = ESTADOS[e.estado] || ESTADOS.pendiente, tot = totalDe(e.items), ant = num(e.anticipo), resta = Math.max(0, tot - ant), wa = waLink(e.tel);
+    var st = ESTADOS[e.estado] || ESTADOS.pendiente, tot = totalDe(e.items), ant = num(e.anticipo), resta = Math.max(0, tot - ant), wa = waMsg(e.tel, mensajeEnc(e));
     return '<article class="tarjeta" data-id="' + esc(e.id) + '"><div class="tarjeta__cab"><div class="tarjeta__quien"><h3>' + (e.folio ? '<span style="color:var(--hueso-3);font-weight:600">' + folioTxt(e) + "</span> " : "") + esc(e.cliente || "Sin nombre") + "</h3><p>" +
       (e.tel ? esc(fmtTel(e.tel)) + " · " : "") + esc(fdate(e.creado)) + " (" + hace(e.creado) + ")</p></div>" +
       '<span class="pildora st-' + esc(e.estado) + '">' + st.t + "</span></div>" + renglonesHTML(e.items) +
@@ -2148,7 +2172,7 @@ function pintarEnc() {
       (e.notas ? '<p class="nota">' + esc(e.notas) + "</p>" : "") +
       (e.cancelado && e.cancelado.anticipo ? '<p class="nota"><span class="aviso-r' + (e.cancelado.destino === "saldo" && !e.cancelado.usado ? " aviso-r--verde" : "") + '">' + esc(textoCancelado(e)) + "</span></p>" : "") +
       '<div class="acciones">' + (st.sig ? '<button class="btn btn--chico btn--rojo" data-act="sig">' + st.btn + "</button>" : "") +
-      (wa ? '<a class="btn btn--chico" href="' + wa + '" target="_blank" rel="noopener">WhatsApp</a>' : "") +
+      (wa ? '<a class="btn btn--chico" href="' + wa + '" target="_blank" rel="noopener">' + waBtnTxt(e) + "</a>" : "") +
       (e.tel ? '<button class="btn btn--chico btn--linea" data-act="tel">Copiar número</button>' : "") +
       (claveCliente(e.cliente, e.tel) ? '<button class="btn btn--chico btn--linea" data-act="cliente">Cliente</button>' : "") +
       '<button class="btn btn--chico btn--linea" data-act="editar">Editar</button></div></article>';
@@ -2304,7 +2328,7 @@ $("#respaldo").addEventListener("click", function () {
   if (!listo()) return;
   var datos = {
     respaldo: "Panel ONYX FIT", version: 1, fecha: new Date().toISOString(),
-    encargos: D.enc, ventas: D.ven, inventario: D.inv, inversion: D.mov, clientes: D.cli, cuentaEnrique: D.enr,
+    encargos: D.enc, ventas: D.ven, inventario: D.inv, inversion: D.mov, clientes: D.cli, cuentaEnrique: D.enr, cuentaEnriqueRevisado: D.rev,
     catalogo: (P.S && P.S.productos || []).map(P.limpiar)
   };
   descargar("onyxfit-respaldo-" + hoy() + ".json", JSON.stringify(datos, null, 1), "application/json");
@@ -3138,7 +3162,7 @@ function movsEnrique() {
     if (!ant || e.anticipoMetodo !== ENRIQUE) return;
     var q = quienEnc(e);
     r.push({ fecha: diaLocal(e.creado || ""), t: "Anticipo · " + q, d: "Encargo", monto: ant, ref: "enc|" + e.id });
-    if (e.cancelado && e.cancelado.destino === "devuelto") r.push({ fecha: diaLocal(e.cancelado.fecha || e.actualizado || ""), t: "Anticipo devuelto · " + q, d: "Encargo cancelado", monto: -ant, ref: "enc|" + e.id });
+    if (e.cancelado && e.cancelado.destino === "devuelto") r.push({ fecha: diaLocal(e.cancelado.fecha || e.actualizado || ""), t: "Anticipo devuelto · " + q, d: "Encargo cancelado", monto: -ant, ref: "enc|" + e.id, rk: "enc|" + e.id + "|dev" });
   });
   D.ven.forEach(function (v) {
     // El anticipo ya se cuenta en su encargo y el «saldo a favor» ya estaba en la cuenta: aquí solo lo demás
@@ -3158,7 +3182,7 @@ function movsEnrique() {
     r.push({ fecha: x.fecha, t: x.concepto || TIPOS_ENR[x.tipo] || "Movimiento", d: TIPOS_ENR[x.tipo] || "", monto: x.tipo === "deposito" ? num(x.monto) : -num(x.monto), ref: "enr|" + x.id, creado: x.creado });
   });
   r.sort(function (a, b) { return String(a.fecha).localeCompare(String(b.fecha)) || String(a.creado || "").localeCompare(String(b.creado || "")); });
-  var s = 0; r.forEach(function (x) { s += x.monto; x.saldo = s; });
+  var s = 0; r.forEach(function (x) { s += x.monto; x.saldo = s; x.rk = x.rk || x.ref; x.visto = !!D.rev[x.rk]; });
   return r;
 }
 function conSigno(n) { return (n < 0 ? "−" : "+") + money(Math.abs(n)); }
@@ -3172,8 +3196,11 @@ function pintarEnr() {
   $("#e-saldoq").textContent = !OK ? "en su cuenta" : saldo < 0 ? "gastaste más de lo que tienes" : "tuyo, en su cuenta";
   $("#e-entro").textContent = OK ? money(ent) : "–";
   $("#e-salio").textContent = OK ? money(sal) : "–";
-  var FE = { todo: function () { return true; }, entra: function (x) { return x.monto > 0; }, sale: function (x) { return x.monto < 0; } };
-  $("#f-enr").innerHTML = [["todo", "Todo"], ["entra", "Entró"], ["sale", "Salió"]]
+  var FE = { todo: function () { return true; }, entra: function (x) { return x.monto > 0; }, sale: function (x) { return x.monto < 0; }, sinrev: function (x) { return !x.visto; } };
+  var nSin = l.filter(FE.sinrev).length;
+  $("#e-revq").textContent = !OK || !l.length ? "" : nSin ? nSin + (nSin === 1 ? " movimiento sin palomear" : " movimientos sin palomear") : "✓ Todos palomeados contra el banco";
+  $("#e-revq").className = "e-revq" + (OK && l.length && !nSin ? " e-revq--ok" : "");
+  $("#f-enr").innerHTML = [["todo", "Todo"], ["entra", "Entró"], ["sale", "Salió"], ["sinrev", "Sin palomear"]]
     .map(function (c) { return '<button class="filtro" data-f="' + c[0] + '" aria-pressed="' + (UI.enrF === c[0]) + '">' + c[1] + '<span class="n">' + l.filter(FE[c[0]]).length + "</span></button>"; }).join("");
   if (!OK) return;
   var q = norm($("#q-enr").value);
@@ -3196,15 +3223,23 @@ function pintarEnr() {
     html += '<article class="tarjeta enr" data-ref="' + esc(x.ref) + '"><div class="tarjeta__cab"><div class="tarjeta__quien"><h3>' + esc(x.t) + "</h3><p>" +
       esc(fdate(x.fecha) + (x.d ? " · " + x.d : "")) + '</p></div><span class="prod__precio"><b class="' + (x.monto > 0 ? "enr-mas" : "enr-menos") + '">' + conSigno(x.monto) + "</b>" +
       '<small class="enr-saldo">Saldo ' + (x.saldo < 0 ? "−" : "") + money(Math.abs(x.saldo)) + "</small></span></div>" +
-      '<div class="acciones"><button class="btn btn--chico btn--linea" data-act="abrir">' + (x.ref.indexOf("enr|") === 0 ? "Editar" : "Ver") + "</button></div></article>";
+      '<div class="acciones"><button class="btn btn--chico btn-banco" data-act="banco" data-rk="' + esc(x.rk) + '" aria-pressed="' + x.visto + '">' + (x.visto ? "✓ Está en el banco" : "¿Está en el banco?") + "</button>" +
+      '<button class="btn btn--chico btn--linea" data-act="abrir">' + (x.ref.indexOf("enr|") === 0 ? "Editar" : "Ver") + "</button></div></article>";
   });
   $("#list-enr").innerHTML = html;
+  pintarUltimaBanco();
 }
 $("#f-enr").addEventListener("click", function (e) { var b = e.target.closest("[data-f]"); if (!b) return; UI.enrF = b.dataset.f; pintarEnr(); });
 $$("[data-enrf]").forEach(function (b) { b.addEventListener("click", function () { UI.enrF = UI.enrF === b.dataset.enrf ? "todo" : b.dataset.enrf; pintarEnr(); }); });
 $("#q-enr").addEventListener("input", pintarEnr);
 $("#list-enr").addEventListener("click", function (e) {
   var b = e.target.closest("[data-act]"); if (!b || !listo()) return;
+  if (b.dataset.act === "banco") {
+    // Palomear: ya lo viste en el estado de cuenta del banco
+    var rk = b.dataset.rk, poner = !D.rev[rk];
+    b.disabled = true;
+    return cambiar("rev", function (d) { if (poner) d[rk] = hoy(); else delete d[rk]; }, poner ? "Cuenta Enrique: palomeado" : "Cuenta Enrique: sin palomear").catch(fallo);
+  }
   var r = b.closest(".tarjeta").dataset.ref.split("|"), k = r[0], id = r[1];
   var x = (k === "enc" ? D.enc : k === "ven" ? D.ven : k === "mov" ? D.mov : D.enr).find(function (y) { return y.id === id; });
   if (!x) return;
@@ -3214,6 +3249,44 @@ $("#list-enr").addEventListener("click", function (e) {
   abrirEnr(x);
 });
 $("#enr-gasto").addEventListener("click", function () { if (listo()) elegirGastoEnr(); });
+$("#enr-banco").addEventListener("click", function () { if (listo()) compararBanco(); });
+// Comparar con el banco: lo que dice su app, menos lo que es de Enrique, contra tu saldo del panel.
+// La última comparación se recuerda en este dispositivo.
+var K_BANCO = "onyx-panel-banco";
+function ultimaBanco() { try { return JSON.parse(localStorage.getItem(K_BANCO) || "null"); } catch (e) { return null; } }
+function pintarUltimaBanco() {
+  var u = ultimaBanco(), el = $("#e-ultima"); if (!el) return;
+  el.textContent = u ? "Última comparación: " + fdate(u.fecha) + (u.dif ? " · no cuadraba por " + money(Math.abs(u.dif)) : " · cuadró") : "";
+  el.className = "e-revq" + (u && !u.dif ? " e-revq--ok" : "");
+}
+function compararBanco() {
+  var l = movsEnrique(), saldo = l.reduce(function (s, x) { return s + x.monto; }, 0), nSin = l.filter(function (x) { return !x.visto; }).length, u = ultimaBanco() || {};
+  abrirHoja("Comparar con el banco",
+    '<p style="margin:0">Abre la app del banco de Enrique y anota cuánto hay hoy.</p>' +
+    '<div class="dos"><div class="campo"><label for="b-banco">Saldo en el banco</label><input id="b-banco" inputmode="numeric" placeholder="$0" autocomplete="off"></div>' +
+    '<div class="campo"><label for="b-enr">De eso, es de Enrique</label><input id="b-enr" inputmode="numeric" placeholder="$0" value="' + (u.enrique ? esc(u.enrique) : "") + '" autocomplete="off"><small>Su propio dinero. Si todo es tuyo, déjalo vacío.</small></div></div>' +
+    '<div class="banco-res" id="b-res"></div>' +
+    (nSin ? '<p class="pista" style="margin:0">Tienes <b>' + nSin + (nSin === 1 ? " movimiento" : " movimientos") + "</b> sin palomear. Si no cuadra, revísalos contra el estado de cuenta: ahí suele estar lo que falta.</p>" : ""),
+    '<button type="button" class="btn btn--linea" data-cerrar2>Cerrar</button>' + (nSin ? '<button type="button" class="btn" id="b-sinrev">Ver sin palomear</button>' : "") + '<button type="button" class="btn btn--rojo" id="b-ok">Guardar comparación</button>');
+  function calc() {
+    var banco = num($("#b-banco").value), enr = num($("#b-enr").value), tuyo = banco - enr, dif = Math.round(tuyo - saldo);
+    var r = $("#b-res");
+    if (!$("#b-banco").value.trim()) { r.innerHTML = '<p style="margin:0">Según el panel, lo tuyo es <b>' + (saldo < 0 ? "−" : "") + money(Math.abs(saldo)) + "</b>.</p>"; return null; }
+    r.innerHTML = '<div class="cuentas"><span>Tuyo según el banco <b>' + (tuyo < 0 ? "−" : "") + money(Math.abs(tuyo)) + "</b></span><span>Según el panel <b>" + (saldo < 0 ? "−" : "") + money(Math.abs(saldo)) + "</b></span></div>" +
+      (!dif ? '<p style="margin:8px 0 0"><span class="aviso-r aviso-r--verde">✓ Cuadra</span></p>'
+        : dif > 0 ? '<p style="margin:8px 0 0"><span class="aviso-r aviso-r--amarillo">En el banco hay ' + money(dif) + " más</span> Puede faltar anotar un cobro o un depósito, o que parte de eso sea de Enrique.</p>"
+        : '<p style="margin:8px 0 0"><span class="aviso-r aviso-r--amarillo">En el banco hay ' + money(-dif) + " menos</span> Puede faltar anotar un gasto o algo que Enrique te pasó.</p>");
+    return { banco: banco, enrique: enr, dif: dif };
+  }
+  $("#b-banco").addEventListener("input", calc); $("#b-enr").addEventListener("input", calc);
+  calc(); setTimeout(function () { $("#b-banco").focus(); }, 50);
+  if ($("#b-sinrev")) $("#b-sinrev").addEventListener("click", function () { UI.enrF = "sinrev"; cerrarHoja(); pintarEnr(); });
+  $("#b-ok").addEventListener("click", function () {
+    var c = calc(); if (!c) { toast("Anota el saldo del banco"); $("#b-banco").focus(); return; }
+    try { localStorage.setItem(K_BANCO, JSON.stringify({ fecha: hoy(), banco: c.banco, enrique: c.enrique, dif: c.dif })); } catch (e) {}
+    cerrarHoja(); pintarUltimaBanco(); toast(c.dif ? "Comparación guardada: no cuadra por " + money(Math.abs(c.dif)) : "✓ Cuadra con el banco");
+  });
+}
 $("#enr-entro").addEventListener("click", function () { if (listo()) abrirEnr(null, "deposito"); });
 $("#enr-paso").addEventListener("click", function () { if (listo()) abrirEnr(null, "retiro"); });
 // Gasto pagado desde la cuenta de Enrique: personal (solo baja tu saldo) o del negocio (también cuenta en Inversión)
