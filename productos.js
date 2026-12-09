@@ -1840,6 +1840,31 @@ window.ONYX_PRODUCTOS = [
     ]
   },
   {
+    "id": "nike-nike-hoodie",
+    "marca": "Nike",
+    "nombre": "Nike Hoodie",
+    "precio": 500,
+    "categoria": "hoodies",
+    "g5": true,
+    "oculto": true,
+    "colores": [
+      {
+        "nombre": "Negro",
+        "tono": "#1c1c1c",
+        "fotos": [
+          "youngla-color-mxgpkbed"
+        ]
+      },
+      {
+        "nombre": "Verde",
+        "tono": "#1c1c1c",
+        "fotos": [
+          "nike-nike-hoodie-color-mxgpkxrc"
+        ]
+      }
+    ]
+  },
+  {
     "id": "nike-nike-hoddie",
     "marca": "Nike",
     "nombre": "Nike Hoddie",
