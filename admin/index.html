@@ -282,6 +282,13 @@ button.stat[aria-pressed="true"] { border-color: var(--rojo); }
 .aviso-r--azul { background: rgba(90,160,255,.2); color: #a9ccff; }
 .r-pista--enc { display: flex; flex-direction: column; gap: 6px; align-items: flex-start; }
 .r-pista--enc .disp { line-height: 1.5; }
+.lp { display: flex; flex-direction: column; gap: 8px; padding: 12px; border-radius: 12px; border: 1px solid var(--linea); background: var(--carbon); }
+.lp h4 { margin: 0; font-size: 15px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.lp ul { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 4px; line-height: 1.4; }
+.lp small { color: var(--hueso-2); }
+.lp--verde { border-color: rgba(60,207,138,.45); }
+.lp--azul { border-color: rgba(90,160,255,.45); }
+.ll-enc { display: flex; flex-direction: column; gap: 8px; }
 .btn-alta { display: inline-flex; align-items: center; justify-content: center; background: var(--rojo); color: #fff; border: 0; border-radius: 9px; padding: 9px 14px; font-weight: 800; font-size: 14px; }
 .btn-alta:hover { filter: brightness(1.1); }
 .ganancia { margin: -4px 0 0; padding: 8px 12px; border-radius: 9px; background: rgba(60,207,138,.18); color: #7be3b0; font-weight: 800; font-size: 14px; }
@@ -2886,36 +2893,136 @@ function saldoDe(c) {
 }
 
 /* ---------- lista para pedir ---------- */
+/* Piezas libres para los encargos.
+   Del inventario se apartan primero las de encargos que ya llegaron («Por entregar»);
+   de las compras por llegar, las de encargos ya pedidos. Lo que queda es lo que puede tomar otro encargo. */
+function kPieza(i) { return i && i.invId && i.color && i.talla ? i.invId + "\u0001" + i.color + "\u0001" + tallaStd(i.talla) : ""; }
+function porFolio(a, b) { return (a.folio || 0) - (b.folio || 0) || String(a.creado || "").localeCompare(String(b.creado || "")); }
+function piezasLibres() {
+  var st = {}, cam = enCamino(), usado = {};
+  function base(k, fuente) {
+    var p = k.split("\u0001");
+    if (fuente === "stock") { if (!st[p[0]]) st[p[0]] = stockVisible(p[0]); return Number((st[p[0]][p[1]] || {})[p[2]]) || 0; }
+    var c = (cam[p[0]] || {})[p[1]] || {};
+    return (c[p[2]] || 0) + (p[2] === "2XL" ? c.XXL || 0 : 0);
+  }
+  var d = {
+    tomar: function (k, fuente) {
+      if (!k) return false;
+      var u = fuente + "\u0002" + k;
+      if (base(k, fuente) - (usado[u] || 0) > 0) { usado[u] = (usado[u] || 0) + 1; return true; }
+      return false;
+    },
+    // Toma todas las piezas de una lista, o ninguna
+    todas: function (claves, fuente) {
+      var pide = {};
+      for (var j = 0; j < claves.length; j++) { if (!claves[j]) return false; pide[claves[j]] = (pide[claves[j]] || 0) + 1; }
+      var ok = Object.keys(pide).every(function (k) { return base(k, fuente) - (usado[fuente + "\u0002" + k] || 0) >= pide[k]; });
+      if (ok) Object.keys(pide).forEach(function (k) { var u = fuente + "\u0002" + k; usado[u] = (usado[u] || 0) + pide[k]; });
+      return ok;
+    }
+  };
+  D.enc.filter(function (e) { return e.estado === "llego"; }).sort(porFolio).forEach(function (e) { (e.items || []).forEach(function (i) { d.tomar(kPieza(i), "stock"); }); });
+  D.enc.filter(function (e) { return e.estado === "pedido"; }).sort(porFolio).forEach(function (e) { (e.items || []).forEach(function (i) { d.tomar(kPieza(i), "camino"); }); });
+  return d;
+}
+function moverEncargos(ids, de, a, msg) {
+  var t = new Date().toISOString();
+  return cambiar("enc", function (l) { var k = 0; l.forEach(function (x) { if (ids.indexOf(x.id) >= 0 && de.indexOf(x.estado) >= 0) { x.estado = a; x.actualizado = t; k++; } }); if (!k) return false; }, msg);
+}
+function quienEnc(e) { return (folioTxt(e) + " " + (e.cliente || "")).trim() || "Sin nombre"; }
+function foliosTxt(l, alt) { var f = l.map(folioTxt).filter(Boolean); return f.length ? f.join(", ") : alt; }
+
+// Lista para pedir: separa lo que ya tienes, lo que viene en camino y lo que de verdad hay que pedir
 function abrirLista() {
-  var pend = D.enc.filter(function (e) { return e.estado === "pendiente"; }), junto = {};
-  pend.forEach(function (e) { (e.items || []).forEach(function (i) { var k = [i.prod, i.color, i.talla].filter(Boolean).join(" · "); junto[k] = (junto[k] || 0) + 1; }); });
-  var texto = Object.keys(junto).sort().map(function (k) { return junto[k] + "× " + k; }).join("\n");
-  abrirHoja("Lista para pedir",
-    pend.length ? '<p class="pista" style="margin:0">Todo lo de los encargos «Por pedir» (' + pend.length + (pend.length === 1 ? " encargo" : " encargos") + "), junto.</p>" + '<div class="copiable">' + esc(texto) + "</div>" +
-      '<label class="check"><input type="checkbox" id="l-marcar"> Marcar estos encargos como «Pedido a tienda»</label>'
-      : vacioHTML("No hay nada por pedir", "Los encargos nuevos entran como «Por pedir»."),
-    '<button type="button" class="btn btn--linea" data-cerrar2>Cerrar</button>' + (pend.length ? '<button type="button" class="btn" id="l-compra">Crear compra con esto</button><button type="button" class="btn btn--rojo" id="l-copiar">Copiar lista</button>' : ""));
-  if (!pend.length) return;
-  // La misma lista pasa a «Nueva compra»: una fila por prenda, color y talla, con cuántas piezas
-  $("#l-compra").addEventListener("click", function () {
-    var filas = [], idx = {};
-    pend.forEach(function (e) {
-      (e.items || []).forEach(function (i) {
-        var k = [i.invId || norm(i.prod || ""), i.color || "", i.talla || ""].join("|");
-        if (idx[k] != null) { filas[idx[k]].cant++; return; }
-        idx[k] = filas.length; filas.push({ prod: i.prod || "", invId: i.invId || null, color: i.color || "", talla: i.talla || "", cant: 1 });
-      });
+  var pend = D.enc.filter(function (e) { return e.estado === "pendiente"; }).sort(porFolio);
+  if (!pend.length) {
+    abrirHoja("Lista para pedir", vacioHTML("No hay nada por pedir", "Los encargos nuevos entran como «Por pedir»."), '<button type="button" class="btn btn--linea" data-cerrar2>Cerrar</button>');
+    return;
+  }
+  var d = piezasLibres(), grupos = { tienes: [], camino: [], pedir: [] }, idx = {}, cuenta = {};
+  pend.forEach(function (e) {
+    var r = cuenta[e.id] = { tienes: 0, camino: 0, pedir: 0 };
+    (e.items || []).forEach(function (i) {
+      var k = kPieza(i), s = d.tomar(k, "stock") ? "tienes" : d.tomar(k, "camino") ? "camino" : "pedir";
+      r[s]++;
+      var g = s + "|" + [i.invId || norm(i.prod || ""), i.color || "", tallaStd(i.talla || "")].join("|");
+      if (idx[g] == null) { idx[g] = grupos[s].length; grupos[s].push({ prod: i.prod || "", invId: i.invId || null, color: i.color || "", talla: tallaStd(i.talla || ""), cant: 0, quien: [] }); }
+      var G = grupos[s][idx[g]]; G.cant++;
+      var q = quienEnc(e); if (G.quien.indexOf(q) < 0) G.quien.push(q);
     });
-    var fol = pend.map(folioTxt).filter(Boolean);
-    abrirCompra(null, { items: filas.length ? filas : [{}], notas: fol.length ? "Para encargos " + fol.join(", ") : "Para encargos", encIds: pend.map(function (e) { return e.id; }) });
+  });
+  function desc(G) { return [G.prod, G.color, G.talla].filter(Boolean).join(" · "); }
+  function lineas(l) { return "<ul>" + l.map(function (G) { return "<li><b>" + G.cant + "×</b> " + esc(desc(G)) + " <small>· " + esc(G.quien.join(", ")) + "</small></li>"; }).join("") + "</ul>"; }
+  var listos = pend.filter(function (e) { var r = cuenta[e.id]; return r.tienes && !r.camino && !r.pedir; });
+  var esperan = pend.filter(function (e) { var r = cuenta[e.id]; return r.camino && !r.pedir; });
+  var conPedir = pend.filter(function (e) { return cuenta[e.id].pedir; });
+  var texto = grupos.pedir.slice().sort(function (a, b) { return desc(a).localeCompare(desc(b)); }).map(function (G) { return G.cant + "× " + desc(G); }).join("\n");
+  var h = '<p class="pista" style="margin:0">Encargos «Por pedir»: ' + pend.length + ". Antes de pedir, el panel revisa tu inventario y tus compras por llegar.</p>";
+  if (grupos.tienes.length) h += '<div class="lp lp--verde"><h4><span class="aviso-r aviso-r--verde">✓ Ya la tienes</span> no la pidas, entrégala</h4>' + lineas(grupos.tienes) +
+    (listos.length ? '<button type="button" class="btn btn--chico" data-l="entregar" style="align-self:flex-start">Pasar ' + esc(foliosTxt(listos, listos.length + " encargos")) + " a «Por entregar»</button>" +
+      "<small>" + (listos.length === 1 ? "Ese encargo ya lo tienes completo." : "Esos encargos ya los tienes completos.") + "</small>" : "") + "</div>";
+  if (grupos.camino.length) h += '<div class="lp lp--azul"><h4><span class="aviso-r aviso-r--azul">Viene en camino</span> ya la compraste, espera la compra</h4>' + lineas(grupos.camino) +
+    (esperan.length ? '<button type="button" class="btn btn--chico" data-l="pedidos" style="align-self:flex-start">Marcar ' + esc(foliosTxt(esperan, esperan.length + " encargos")) + " como «Pedido a tienda»</button>" : "") + "</div>";
+  if (grupos.pedir.length) h += '<div class="lp"><h4>Hay que pedirla</h4><div class="copiable">' + esc(texto) + "</div>" +
+    '<label class="check"><input type="checkbox" id="l-marcar"> Al copiar, marcar ' + esc(foliosTxt(conPedir, "estos encargos")) + " como «Pedido a tienda»</label></div>";
+  else h += '<p class="pista" style="margin:0"><b style="color:#7be3b0">No hay que pedir nada.</b> Todo lo de estos encargos ya lo tienes o viene en camino.</p>';
+  abrirHoja("Lista para pedir", h,
+    '<button type="button" class="btn btn--linea" data-cerrar2>Cerrar</button>' + (grupos.pedir.length ? '<button type="button" class="btn" id="l-compra">Crear compra con lo que falta</button><button type="button" class="btn btn--rojo" id="l-copiar">Copiar lista</button>' : ""));
+  var bE = $('[data-l="entregar"]'), bP = $('[data-l="pedidos"]');
+  if (bE) bE.addEventListener("click", function () {
+    bE.disabled = true;
+    moverEncargos(listos.map(function (e) { return e.id; }), ["pendiente"], "llego", "Encargos listos para entregar (ya estaban en inventario)")
+      .then(function () { toast(listos.length === 1 ? "Encargo listo para entregar" : listos.length + " encargos listos para entregar"); abrirLista(); }, function (er) { bE.disabled = false; fallo(er); });
+  });
+  if (bP) bP.addEventListener("click", function () {
+    bP.disabled = true;
+    moverEncargos(esperan.map(function (e) { return e.id; }), ["pendiente"], "pedido", "Encargos pedidos (vienen en una compra)")
+      .then(function () { toast("Marcados como pedidos"); abrirLista(); }, function (er) { bP.disabled = false; fallo(er); });
+  });
+  if (!grupos.pedir.length) return;
+  // Solo lo que falta pasa a «Nueva compra»
+  $("#l-compra").addEventListener("click", function () {
+    var filas = grupos.pedir.map(function (G) { return { prod: G.prod, invId: G.invId, color: G.color, talla: G.talla, cant: G.cant }; });
+    var fol = conPedir.map(folioTxt).filter(Boolean);
+    abrirCompra(null, { items: filas, notas: fol.length ? "Para encargos " + fol.join(", ") : "Para encargos", encIds: conPedir.map(function (e) { return e.id; }) });
   });
   $("#l-copiar").addEventListener("click", function () {
     copiar(texto, "Lista copiada").then(function () {
       if (!$("#l-marcar").checked) return;
-      var ids = pend.map(function (e) { return e.id; }), ahora = new Date().toISOString();
-      cambiar("enc", function (l) { l.forEach(function (x) { if (ids.indexOf(x.id) >= 0 && x.estado === "pendiente") { x.estado = "pedido"; x.actualizado = ahora; } }); }, "Encargos pedidos a tienda")
+      moverEncargos(conPedir.map(function (e) { return e.id; }), ["pendiente"], "pedido", "Encargos pedidos a tienda")
         .then(function () { cerrarHoja(); toast("Lista copiada y encargos marcados como pedidos"); }, fallo);
     });
+  });
+}
+
+// Al llegar una compra: qué encargos ya se pueden entregar con lo que hay en inventario.
+// Primero los que se pidieron en esa compra; luego cualquier encargo pedido que quede completo.
+function ofrecerEntregar(c) {
+  var d = piezasLibres(), lig = (c && c.encargos) || [];
+  var cand = D.enc.filter(function (e) { return e.estado === "pedido" || (e.estado === "pendiente" && lig.indexOf(e.id) >= 0); })
+    .sort(function (a, b) { return (lig.indexOf(b.id) >= 0) - (lig.indexOf(a.id) >= 0) || porFolio(a, b); });
+  var listos = cand.filter(function (e) {
+    var its = e.items || []; if (!its.length) return false;
+    var cat = its.filter(function (i) { return kPieza(i); });
+    // Las prendas fuera del catálogo no se pueden revisar: se dan por llegadas solo si el encargo era de esta compra
+    if (cat.length < its.length && lig.indexOf(e.id) < 0) return false;
+    return d.todas(cat.map(kPieza), "stock");
+  });
+  if (!listos.length) return;
+  abrirHoja(listos.length === 1 ? "¿Ya lo puedes entregar?" : "¿Ya los puedes entregar?",
+    '<p style="margin:0">Con lo que llegó, ya tienes completo' + (listos.length === 1 ? " este encargo" : "s estos encargos") + ". Pásalo" + (listos.length === 1 ? "" : "s") + " a «Por entregar» para que salga" + (listos.length === 1 ? "" : "n") + " en Hoy.</p>" +
+    '<div class="ll-enc">' + listos.map(function (e) {
+      var g = agrupar(e.items).map(function (i) { return (i.cant > 1 ? i.cant + "× " : "") + [i.prod, i.color, i.talla].filter(Boolean).join(" · "); }).join(", ");
+      return '<label class="check"><input type="checkbox" data-llenc="' + esc(e.id) + '" checked> <span><b>' + esc(quienEnc(e)) + "</b>: " + esc(g) + "</span></label>";
+    }).join("") + "</div>",
+    '<button type="button" class="btn btn--linea" data-cerrar2>Ahora no</button><button type="button" class="btn btn--rojo" id="ll-enc">Pasar a «Por entregar»</button>');
+  $("#ll-enc").addEventListener("click", function (ev) {
+    var ids = $$("[data-llenc]").filter(function (x) { return x.checked; }).map(function (x) { return x.dataset.llenc; });
+    if (!ids.length) return cerrarHoja();
+    ev.target.disabled = true;
+    moverEncargos(ids, ["pendiente", "pedido"], "llego", "Encargos llegaron (compra)")
+      .then(function () { cerrarHoja(); toast(ids.length === 1 ? "Encargo listo para entregar" : ids.length + " encargos listos para entregar"); }, function (er) { ev.target.disabled = false; fallo(er); });
   });
 }
 
@@ -3316,7 +3423,7 @@ function abrirLlegada(c) {
     if (!sumar_) items = items.map(function (i) { return Object.assign({}, i, { sumado: false }); });
     ev.target.disabled = true;
     cambiar("mov", function (l) { var x = l.find(function (y) { return y.id === c.id; }); if (!x || x.llego) return false; x.llego = true; x.llegoEn = ahora; x.items = items; }, "Compra: llegó")
-      .then(function () { var k = moverPiezas(items, 1); cerrarHoja(); toast(k ? "Llegó · " + k + (k === 1 ? " pieza sumada" : " piezas sumadas") + " al inventario" : "Compra marcada como llegada"); }, function (er) { ev.target.disabled = false; fallo(er); });
+      .then(function () { var k = moverPiezas(items, 1); cerrarHoja(); toast(k ? "Llegó · " + k + (k === 1 ? " pieza sumada" : " piezas sumadas") + " al inventario" : "Compra marcada como llegada"); ofrecerEntregar(c); }, function (er) { ev.target.disabled = false; fallo(er); });
   });
 }
 
@@ -3417,6 +3524,8 @@ function abrirCompra(c, pre) {
         if (costos) ponerCostos(items).catch(fallo);
         if (marcarEnc) cambiar("enc", function (l) { var t = new Date().toISOString(), k = 0; l.forEach(function (x) { if (encIds.indexOf(x.id) >= 0 && x.estado === "pendiente") { x.estado = "pedido"; x.actualizado = t; k++; } }); if (!k) return false; }, "Encargos pedidos a tienda (compra)").catch(fallo);
         avisoAltas(altas);
+        // Si ya llegó, ofrecer pasar a «Por entregar» los encargos que quedan completos
+        if ((llegaYa || editarLlego) && !(altas && altas.length)) ofrecerEntregar(dato);
       }, function (er) { ev.target.disabled = false; fallo(er); });
   });
   if (c) $("#m-del").addEventListener("click", function () {
