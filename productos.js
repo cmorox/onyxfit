@@ -1840,6 +1840,29 @@ window.ONYX_PRODUCTOS = [
     ]
   },
   {
+    "id": "nike-nike-jogger",
+    "marca": "Nike",
+    "nombre": "Nike Jogger",
+    "precio": 450,
+    "categoria": "baggy",
+    "g5": true,
+    "oculto": true,
+    "tallas": [
+      "S",
+      "M",
+      "L"
+    ],
+    "colores": [
+      {
+        "nombre": "Azul Marino",
+        "tono": "#1c1c1c",
+        "fotos": [
+          "youngla-color-mxgpfqko"
+        ]
+      }
+    ]
+  },
+  {
     "id": "youngla-x-one-piece-tank",
     "marca": "YoungLA",
     "nombre": "YoungLA x One Piece Tank",
