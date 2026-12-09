@@ -1840,6 +1840,29 @@ window.ONYX_PRODUCTOS = [
     ]
   },
   {
+    "id": "nike-nike-t-shirt",
+    "marca": "Nike",
+    "nombre": "Nike T-Shirt",
+    "precio": 350,
+    "categoria": "playeras",
+    "g5": true,
+    "oculto": true,
+    "tallas": [
+      "S",
+      "M",
+      "L"
+    ],
+    "colores": [
+      {
+        "nombre": "Negro",
+        "tono": "#1c1c1c",
+        "fotos": [
+          "nike-nike-t-shirt-negro-mxgpoag2"
+        ]
+      }
+    ]
+  },
+  {
     "id": "nike-nike-set",
     "marca": "Nike",
     "nombre": "Nike Set",
