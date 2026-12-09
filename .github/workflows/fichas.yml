@@ -1,0 +1,44 @@
+# Crea las páginas para compartir prendas con foto (p/<id>/<color>/) cada vez que cambia el catálogo,
+# también cuando se cambia desde el panel. Ver .github/generar_fichas.py
+name: Fichas para compartir
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - productos.js
+      - "img/productos/**"
+      - ".github/generar_fichas.py"
+      - ".github/workflows/fichas.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+
+concurrency:
+  group: fichas
+  cancel-in-progress: false
+
+jobs:
+  fichas:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install pillow
+      - run: python .github/generar_fichas.py .
+      - name: Subir las páginas
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git add -A p
+          if git diff --cached --quiet; then echo "Sin cambios"; exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Fichas para compartir"
+          for i in 1 2 3; do git pull --rebase && git push && break; sleep 5; done
+          # Los cambios hechos con el token de GitHub no siempre vuelven a publicar la página: se pide aquí
+          gh api -X POST "repos/${{ github.repository }}/pages/builds" || true

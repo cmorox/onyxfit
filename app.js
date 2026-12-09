@@ -57,7 +57,32 @@
     return (c && c.enExistencia) || p.enExistencia || [];
   }
 
+  /* Enlace para compartir una prenda: onyxfitmx.com/p/<id>/<color>/ trae foto y precio en la vista previa
+     de WhatsApp y abre la ficha. Esas páginas las crea GitHub solo (.github/generar_fichas.py).
+     El nombre del color se escribe igual que allá: sin acentos, con guiones, y -2 si se repite. */
+  function slug(t) {
+    return String(t).normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "") || "color";
+  }
+  function enlacePrenda(base, ci) {
+    var vistos = {}, s = "";
+    base.colores.forEach(function (c, i) {
+      var k = slug(c.nombre);
+      vistos[k] = (vistos[k] || 0) + 1;
+      if (i === ci) s = vistos[k] === 1 ? k : k + "-" + vistos[k];
+    });
+    return "https://onyxfitmx.com/p/" + base.id + "/" + s + "/";
+  }
+  // El mensaje lleva el enlace al final: en el chat sale la prenda con su foto
+  function conEnlace(texto, p, color) {
+    var base = p._base || p, ci = -1;
+    base.colores.forEach(function (c, i) { if (ci < 0 && c.nombre === color) ci = i; });
+    return ci < 0 ? texto : texto + "\n" + enlacePrenda(base, ci);
+  }
+
   function mensaje(p, color) {
+    return conEnlace(mensajeTexto(p, color), p, color);
+  }
+  function mensajeTexto(p, color) {
     var titulo = p.marca + " " + p.nombre;
     var ex = existencia(p, color);
     if (ex && ex.length && !p.agotado) return "Hola ONYX FIT, me interesa la " + titulo + " en color " + color + " que vi en su página. ¿Qué tallas tienen?";
@@ -96,6 +121,22 @@
     return antes + precioMXN(p.precio) + "<small>MXN</small>";
   }
 
+  /* Buscador: sin acentos ni mayúsculas; cada palabra que escribes tiene que aparecer */
+  function normal(t) { return String(t || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase(); }
+  var PALABRAS_CAT = {
+    compresion: "compresion compression",
+    hoodies: "hoodie hoodies sudadera zip-up zip up chamarra",
+    baggy: "baggy sweats pants pantalon jogger",
+    shorts: "short shorts",
+    playeras: "playera playeras tee camiseta",
+    tanks: "tank tanks top",
+    accesorios: "accesorio accesorios gorro cinturon"
+  };
+  function textoBusqueda(p) {
+    return normal([p.marca, p.nombre, p.colores.map(function (c) { return c.nombre; }).join(" "), PALABRAS_CAT[p.categoria] || p.categoria,
+      p.g5 ? "g5" : "", p.sobrePedido ? "sobre pedido" : ""].join(" "));
+  }
+
   function tarjeta(p, idx) {
       var titulo = p.marca + " " + p.nombre;
       var c0 = p.colores[0];
@@ -122,7 +163,7 @@
         ? p.colores.length + " colores · <span data-nombre-color>" + escapar(c0.nombre) + "</span>"
         : "<span data-nombre-color>" + escapar(c0.nombre) + "</span>";
       return (
-        '<article class="producto aparece" data-categoria="' + p.categoria + '" data-marca="' + escapar(p.marca) + '" data-pedido="' + pedido + '" data-i="' + idx + '">' +
+        '<article class="producto aparece" data-categoria="' + p.categoria + '" data-marca="' + escapar(p.marca) + '" data-pedido="' + pedido + '" data-i="' + idx + '" data-buscar="' + escapar(textoBusqueda(p)) + '">' +
           '<div class="producto__media">' + chip +
             '<a class="producto__foto' + (c0.fotos.length > 2 ? " varias" : "") + '" href="' + ficha + '" aria-label="Ver ' + escapar(titulo + ", " + c0.nombre) + '">' + fotosHTML(p, c0) + "</a>" +
             puntosHTML(c0) +
@@ -265,8 +306,15 @@
   }, true);
 
   /* Filtros: categoría + disponibilidad + marca, combinados */
-  var F = { cat: "todo", disp: "todo", marca: "" };
+  var F = { cat: "todo", disp: "todo", marca: "", q: "" };
   var filtros = document.querySelectorAll(".filtro");
+  var inputQ = document.getElementById("f-q");
+  var avisoG5 = document.getElementById("f-g5");
+  function coincide(el) {
+    if (!F.q) return true;
+    var t = el.dataset.buscar || "";
+    return normal(F.q).split(/\s+/).filter(Boolean).every(function (w) { return t.indexOf(w) >= 0; });
+  }
   var selDisp = document.getElementById("f-disp");
   var selMarca = document.getElementById("f-marca");
   var cuenta = document.getElementById("f-n");
@@ -289,20 +337,36 @@
     rejilla.querySelectorAll(".producto").forEach(function (el) {
       var ver = (F.cat === "todo" || el.dataset.categoria === F.cat) &&
         (F.disp === "todo" || (F.disp === "existencia" && el.dataset.pedido !== "si") || (F.disp === "pedido" && el.dataset.pedido !== "no")) &&
-        (!F.marca || el.dataset.marca === F.marca);
+        (!F.marca || el.dataset.marca === F.marca) && coincide(el);
       el.classList.toggle("oculto", !ver);
       el.classList.add("visible");
       if (ver) n++;
     });
+    // La búsqueda también filtra G5, y avisa si ahí hay prendas que coinciden
+    var nG5q = 0;
+    if (rejillaG5) rejillaG5.querySelectorAll(".producto").forEach(function (el) { var v = coincide(el); el.classList.toggle("oculto", !v); if (v) nG5q++; });
+    if (avisoG5) {
+      avisoG5.hidden = !F.q || !nG5q;
+      avisoG5.querySelector("span").textContent = nG5q === 1 ? "1 prenda" : nG5q + " prendas";
+    }
+    if (inputQ && inputQ.value !== F.q) inputQ.value = F.q;
     if (cuenta) cuenta.textContent = n + (n === 1 ? " prenda" : " prendas");
-    if (sinResultados) sinResultados.hidden = n > 0;
+    if (sinResultados) {
+      sinResultados.hidden = n > 0;
+      sinResultados.querySelector("p").textContent = F.q ? "No encontramos «" + F.q + "» en la tienda." : "No hay prendas con esos filtros.";
+    }
     if (selDisp) { selDisp.value = F.disp; selDisp.classList.toggle("activo", F.disp !== "todo"); }
     if (selMarca) { selMarca.value = F.marca; selMarca.classList.toggle("activo", !!F.marca); }
   }
   // Si ya habías bajado, regresa al inicio de la lista para ver lo filtrado desde la primera prenda
+  // (con la altura de la barra fija, no con su posición: si la búsqueda deja pocas prendas la tienda se encoge
+  // y la barra se iría de la pantalla mientras escribes)
   function alInicio() {
-    if (barraFiltros && rejilla.getBoundingClientRect().top < barraFiltros.getBoundingClientRect().bottom) {
-      window.scrollTo({ top: window.scrollY + rejilla.getBoundingClientRect().top - barraFiltros.getBoundingClientRect().bottom - 12 });
+    if (!barraFiltros) return;
+    var arriba = (parseFloat(getComputedStyle(barraFiltros).top) || 0) + barraFiltros.offsetHeight;
+    var r = (avisoG5 && !avisoG5.hidden ? avisoG5 : rejilla).getBoundingClientRect().top; // el aviso de G5 va arriba de la lista
+    if (r < arriba || barraFiltros.getBoundingClientRect().bottom < 0) {
+      window.scrollTo({ top: window.scrollY + r - arriba - 12, behavior: "instant" }); // sin animación: al escribir rápido se encimaban
     }
   }
   filtros.forEach(function (b) {
@@ -317,8 +381,17 @@
   if (selDisp) selDisp.addEventListener("change", function () { F.disp = selDisp.value; filtrar(); alInicio(); });
   if (selMarca) selMarca.addEventListener("change", function () { F.marca = selMarca.value; filtrar(); alInicio(); });
   var quitar = document.getElementById("quitar-filtros");
+  if (inputQ) {
+    var tq = null;
+    inputQ.addEventListener("input", function () {
+      clearTimeout(tq);
+      tq = setTimeout(function () { F.q = inputQ.value.trim(); filtrar(); alInicio(); }, 150);
+    });
+    inputQ.addEventListener("keydown", function (e) { if (e.key === "Enter") inputQ.blur(); });
+  }
+  if (avisoG5) avisoG5.querySelector("button").addEventListener("click", function () { verVista("g5", true); });
   if (quitar) quitar.addEventListener("click", function () {
-    F = { cat: "todo", disp: "todo", marca: "" };
+    F = { cat: "todo", disp: "todo", marca: "", q: "" };
     filtrar();
     if (filtros[0]) filtros[0].parentNode.scrollTo({ left: 0, behavior: "smooth" });
     alInicio();
@@ -349,8 +422,8 @@
     var titulo = base.marca + " " + base.nombre;
     var ex = existencia(base, color);
     var hay = ex && ex.indexOf(talla) >= 0;
-    if (talla && base.sobrePedido && !hay) return "Hola ONYX FIT, quiero pedir la " + titulo + " en color " + color + ", talla " + talla + " (sobre pedido), que vi en su página.";
-    if (talla) return "Hola ONYX FIT, me interesa la " + titulo + " en color " + color + ", talla " + talla + ", que vi en su página. ¿La tienen disponible?";
+    if (talla && base.sobrePedido && !hay) return conEnlace("Hola ONYX FIT, quiero pedir la " + titulo + " en color " + color + ", talla " + talla + " (sobre pedido), que vi en su página.", base, color);
+    if (talla) return conEnlace("Hola ONYX FIT, me interesa la " + titulo + " en color " + color + ", talla " + talla + ", que vi en su página. ¿La tienen disponible?", base, color);
     return mensaje(base, color);
   }
 
@@ -497,7 +570,7 @@
     var punto = e.target.closest("[data-ir]");
     if (punto) return fPista.scrollTo({ left: fPista.clientWidth * Number(punto.dataset.ir), behavior: "smooth" });
     if (e.target.closest(".ficha__compartir")) {
-      var url = location.href;
+      var url = enlacePrenda(actual.base, actual.ci);
       var titulo = actual.base.marca + " " + actual.base.nombre + " · ONYX FIT";
       if (navigator.share) {
         navigator.share({ title: titulo, url: url }).catch(function () {});

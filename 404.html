@@ -10,6 +10,10 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,62..125,100..900;1,62..125,100..900&display=swap" rel="stylesheet">
+<script>
+/* Enlace de una prenda (/p/<id>/<color>/) que ya no tiene página: abre la ficha o la tienda */
+(function () { var m = location.pathname.match(/^\/p\/([A-Za-z0-9._-]+)/); if (m) location.replace("/#prenda/" + m[1] + "/0"); })();
+</script>
 <style>
 /* Página para enlaces que no existen. /admin se ve igual a esta cuando no hay llave. */
 :root { --carbon: #111315; --hueso: #f4f4ef; --hueso-2: rgba(244,244,239,.7); --rojo: #f04444; --display: "Archivo", "Arial Black", system-ui, sans-serif; color-scheme: dark; }

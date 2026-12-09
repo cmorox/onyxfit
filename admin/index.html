@@ -2253,6 +2253,22 @@ var FILTROS_INV = {
   agotado: function (p) { return piezasDe(p.id) === 0 && !p.sobrePedido; },
   sobrepedido: function (p) { return !!p.sobrePedido; }
 };
+/* Link para compartir una prenda: onyxfitmx.com/p/<id>/<color>/ (sale con foto y precio en WhatsApp).
+   Las páginas las crea GitHub solo cuando cambia el catálogo; el nombre del color se arma igual que en app.js. */
+function slugColor(t) { return String(t).normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "") || "color"; }
+function linkPrenda(p, ci) {
+  var vistos = {}, s = "";
+  (p.colores || []).forEach(function (c, i) { var k = slugColor(c.nombre); vistos[k] = (vistos[k] || 0) + 1; if (i === ci) s = vistos[k] === 1 ? k : k + "-" + vistos[k]; });
+  return "https://onyxfitmx.com/p/" + p.id + "/" + s + "/";
+}
+function copiarLinkPrenda(id) {
+  var p = porId(id); if (!p || !(p.colores || []).length) return;
+  var aviso = P.sinPublicar(p.id) ? " Ojo: esta prenda todavía no está en la página; el link funciona unos minutos después de «Publicar»." : "";
+  var hacer = function (ci) { copiar(linkPrenda(p, ci), "Link de " + p.nombre + (p.colores.length > 1 ? " (" + p.colores[ci].nombre + ")" : "") + " copiado." + aviso); };
+  if (p.colores.length === 1) return hacer(0);
+  P.mensaje("¿De qué color?", "<p style='margin:0'>Cada color tiene su link, con su foto.</p>",
+    p.colores.map(function (c, i) { return { t: c.nombre, fn: function () { hacer(i); } }; }).concat([{ t: "Cancelar" }]));
+}
 /* Filtros por tipo de prenda y por talla (para contestar rápido «¿qué tienes en M?») */
 var ORDEN_TALLAS = ["XXS", "XS", "S", "M", "L", "XL", "2XL", "3XL", "4XL", "5XL", "Única"];
 function ordenTallas(a, b) {
@@ -2365,6 +2381,7 @@ function pintarInv() {
       '<div class="prod__nom"><small>' + esc(p.marca) + "</small><h3>" + esc(p.nombre) + '</h3><span class="chips">' + chips.join("") + "</span></div>" +
       '<div class="prod__precio"><b>' + (p.precio != null ? money(p.precio) : "Consultar") + '</b><button data-act="costo">' + (costo != null ? "costo " + money(costo) + (margen != null ? " · " + margen + "%" : "") : "poner costo") + "</button></div></div>" +
       cols + '<div class="acciones"><button class="btn btn--chico" data-act="editar">Editar</button>' +
+        (!p.oculto ? '<button class="btn btn--chico btn--linea" data-act="link">Copiar link</button>' : "") +
         (n != null || movimientos(p.id).length ? '<button class="btn btn--chico btn--linea" data-act="hist">Historial</button>' : "") +
         (n != null ? '<button class="btn btn--chico btn--linea" data-act="nocontar">Dejar de contar</button>' : "") + "</div></article>";
   }).join("");
@@ -2549,6 +2566,7 @@ $("#list-inv").addEventListener("click", function (e) {
   var id = b.closest(".tarjeta").dataset.id, act = b.dataset.act;
   if (act === "costo") return abrirCosto(id);
   if (act === "hist") return abrirHistorialPrenda(id);
+  if (act === "link") return copiarLinkPrenda(id);
   if (act === "editar") return P.editarPrenda(id);
   if (act === "nocontar") return dejarDeContar(id);
   if (act === "mas" || act === "menos") {

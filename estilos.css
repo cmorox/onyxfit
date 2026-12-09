@@ -506,6 +506,14 @@ html.ficha-abierta { overflow: hidden; }
 .selector.activo { color: var(--hueso); border-color: var(--hueso); }
 .filtros2__n { margin-left: auto; padding-left: 4px; font-size: 12.5px; font-weight: 600; color: var(--hueso-2); white-space: nowrap; }
 @media (max-width: 640px) { .selector { flex: 1 1 0; } }
+/* Buscador de la tienda */
+.buscador { display: flex; align-items: center; gap: 8px; height: 40px; padding: 0 14px; margin-bottom: 8px; border-radius: 999px; border: 1px solid var(--linea); background: var(--carbon-2); color: var(--hueso-2); cursor: text; }
+.buscador:focus-within { border-color: var(--hueso); color: var(--hueso); }
+.buscador svg { width: 17px; height: 17px; flex: none; }
+.buscador input { flex: 1; min-width: 0; height: 100%; border: 0; background: none; color: var(--hueso); font: inherit; font-size: 16px; outline: none; color-scheme: dark; }
+.buscador input::placeholder { color: var(--hueso-2); opacity: .8; }
+.aviso-g5 { margin: -8px 0 18px; font-size: 14px; color: var(--hueso-2); }
+.aviso-g5 button { margin-left: 4px; padding: 0; border: 0; background: none; color: var(--hueso); font: inherit; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 .sin-resultados { text-align: center; padding: 40px 0 8px; }
 .sin-resultados p { margin: 0 0 16px; color: var(--hueso-2); }
 

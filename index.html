@@ -18,7 +18,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,62..125,100..900;1,62..125,100..900&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="estilos.css?v=88">
+  <link rel="stylesheet" href="estilos.css?v=89">
 </head>
 <body>
 
@@ -155,6 +155,10 @@
         </div>
         <!-- Se queda fija arriba mientras bajas por la tienda -->
         <div class="filtros-barra">
+          <label class="buscador">
+            <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="m20 20-4-4" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+            <input type="search" id="f-q" placeholder="Buscar prenda, marca o color" autocomplete="off" enterkeyhint="search" aria-label="Buscar en la tienda">
+          </label>
           <div class="filtros" role="group" aria-label="Categoría">
             <button class="filtro activo" data-cat="todo" aria-pressed="true">Todo</button>
             <button class="filtro" data-cat="compresion" aria-pressed="false">Compresión</button>
@@ -178,6 +182,7 @@
             <span class="filtros2__n" id="f-n" aria-live="polite"></span>
           </div>
         </div>
+        <p class="aviso-g5" id="f-g5" hidden>También hay <span></span> en G5 con esa búsqueda. <button type="button">Ver en G5</button></p>
         <div class="rejilla" id="rejilla"></div>
         <div class="sin-resultados" id="sin-resultados" hidden>
           <p>No hay prendas con esos filtros.</p>
@@ -319,7 +324,7 @@
     <button class="ficha__cerrar" aria-label="Cerrar"><svg><use href="#i-cerrar"/></svg></button>
   </dialog>
 
-  <script src="productos.js?v=88"></script>
-  <script src="app.js?v=88"></script>
+  <script src="productos.js?v=89"></script>
+  <script src="app.js?v=89"></script>
 </body>
 </html>
