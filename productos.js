@@ -1840,6 +1840,24 @@ window.ONYX_PRODUCTOS = [
     ]
   },
   {
+    "id": "nike-nike-hoddie",
+    "marca": "Nike",
+    "nombre": "Nike Hoddie",
+    "precio": 500,
+    "categoria": "hoodies",
+    "g5": true,
+    "oculto": true,
+    "colores": [
+      {
+        "nombre": "Negro",
+        "tono": "#1c1c1c",
+        "fotos": [
+          "nike-nike-hoddie-negro-mxgpjfey"
+        ]
+      }
+    ]
+  },
+  {
     "id": "nike-nike-jogger",
     "marca": "Nike",
     "nombre": "Nike Jogger",
