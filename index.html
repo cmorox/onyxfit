@@ -18,7 +18,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,62..125,100..900;1,62..125,100..900&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="estilos.css?v=92">
+  <link rel="stylesheet" href="estilos.css?v=93">
 </head>
 <body>
 
@@ -30,7 +30,8 @@
     <symbol id="i-arrow" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M5 12h14M13 6l6 6-6 6"/></symbol>
     <symbol id="i-compartir" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M12 3v12M7 8l5-5 5 5M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></symbol>
     <!-- Murciélago: dibujo propio (no es el logo oficial de DC) -->
-    <symbol id="i-bat" viewBox="-100 -43 200 91"><path fill="currentColor" d="M0.0 -5.9 L3.5 -9.9 L5.5 -33.5 L9.5 -11.8 L15.0 -13.8 L28.0 -29.6 L50.0 -41.4 L76.0 -42.4 L100.0 -29.6 L91.0 -13.8 L87.0 3.9 L75.0 -3.9 L65.0 15.8 L53.0 4.9 L41.0 27.6 L28.0 11.8 L13.0 32.5 L0.0 47.3 L-13.0 32.5 L-28.0 11.8 L-41.0 27.6 L-53.0 4.9 L-65.0 15.8 L-75.0 -3.9 L-87.0 3.9 L-91.0 -13.8 L-100.0 -29.6 L-76.0 -42.4 L-50.0 -41.4 L-28.0 -29.6 L-15.0 -13.8 L-9.5 -11.8 L-5.5 -33.5 L-3.5 -9.9Z"/></symbol>
+    <symbol id="i-bat" viewBox="12 19 176 70"><path fill="currentColor" d="M 100 38 L 103.5 38 L 107 21 L 110.5 39 Q 115 42 121 41 C 142 40 162 30 185 35 Q 169 39 166 57 Q 155 50 140 62 Q 126 58 117 74 Q 106 72 100 87 Q 94 72 83 74 Q 74 58 60 62 Q 45 50 34 57 Q 31 39 15 35 C 38 30 58 40 79 41 Q 85 42 89.5 39 L 93 21 L 96.5 38 L 100 38 Z"/></symbol>
+    <symbol id="i-batlogo" viewBox="0 0 200 110"><ellipse cx="100" cy="55" rx="99" ry="53" fill="#111315"/><ellipse cx="100" cy="55" rx="94" ry="48" fill="#f2c230"/><path fill="#111315" d="M 100 38 L 103.5 38 L 107 21 L 110.5 39 Q 115 42 121 41 C 142 40 162 30 185 35 Q 169 39 166 57 Q 155 50 140 62 Q 126 58 117 74 Q 106 72 100 87 Q 94 72 83 74 Q 74 58 60 62 Q 45 50 34 57 Q 31 39 15 35 C 38 30 58 40 79 41 Q 85 42 89.5 39 L 93 21 L 96.5 38 L 100 38 Z"/></symbol>
     <symbol id="i-reloj" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></g></symbol>
     <symbol id="i-cerrar" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M6 6l12 12M18 6L6 18"/></symbol>
   </svg>
@@ -200,7 +201,7 @@
       <!-- Preventa Batman (temporal): se quita sola al cerrar; fecha y prendas en PREVENTA (app.js). Link para historias: onyxfitmx.com/batman -->
       <div class="bat" id="batman" role="tabpanel" aria-labelledby="t-bat" hidden>
         <div class="bat__cartel">
-          <svg class="bat__logo" aria-hidden="true"><use href="#i-bat"/></svg>
+          <svg class="bat__logo" viewBox="0 0 200 110" aria-hidden="true"><use href="#i-batlogo"/></svg>
           <p class="etiqueta">YoungLA × Batman Classics</p>
           <h2 id="t-bat" class="titulo">Preventa <em>Batman</em></h2>
           <ul class="bat__pasos">
@@ -346,7 +347,7 @@
     <button class="ficha__cerrar" aria-label="Cerrar"><svg><use href="#i-cerrar"/></svg></button>
   </dialog>
 
-  <script src="productos.js?v=92"></script>
-  <script src="app.js?v=92"></script>
+  <script src="productos.js?v=93"></script>
+  <script src="app.js?v=93"></script>
 </body>
 </html>
