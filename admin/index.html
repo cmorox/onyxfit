@@ -176,6 +176,16 @@ button.stat[aria-pressed="true"] { border-color: var(--rojo); }
 .filtro { flex: none; background: var(--carbon-2); border: 1px solid var(--linea); border-radius: 99px; padding: 6px 12px; font-size: 13px; font-weight: 600; color: var(--hueso-2); }
 .filtro[aria-pressed="true"] { background: var(--hueso); color: var(--carbon); border-color: var(--hueso); }
 .filtro .n { opacity: .65; margin-left: 4px; }
+/* Inventario: filas «Tipo» y «Talla» */
+.filtros--sub { align-items: center; margin-bottom: 8px; }
+.filtros__t { flex: none; font-size: 12px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--hueso-3); min-width: 42px; }
+.res-talla { margin: 0 0 12px; padding: 12px 14px; border-radius: 10px; background: rgba(120,200,140,.12); border: 1px solid rgba(120,200,140,.35); }
+.res-talla__cab { display: flex; gap: 10px; align-items: center; justify-content: space-between; flex-wrap: wrap; margin-bottom: 8px; font-size: 15px; }
+.res-talla ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; font-size: 14px; }
+.res-talla li { display: flex; justify-content: space-between; gap: 10px; padding: 4px 0; border-top: 1px solid var(--linea); }
+.res-talla li:first-child { border-top: 0; }
+.res-talla li b { white-space: nowrap; }
+.ts.ts--sel { outline: 2px solid var(--hueso); outline-offset: 1px; }
 .estado { font-size: 12.5px; color: var(--hueso-3); margin-left: auto; align-self: center; }
 .tarjeta { background: var(--carbon-2); border: 1px solid var(--linea); border-radius: 14px; padding: 14px; min-width: 0; }
 .tarjeta__cab { display: flex; justify-content: space-between; gap: 10px; align-items: flex-start; }
@@ -621,6 +631,9 @@ button.stat:hover { border-color: var(--hueso-3); }
         <button class="btn" id="conteo">Conteo rápido</button>
       </div>
       <div class="filtros" id="f-inv"></div>
+      <div class="filtros filtros--sub" id="f-inv-tipo"></div>
+      <div class="filtros filtros--sub" id="f-inv-talla"></div>
+      <div id="res-talla"></div>
       <div class="aviso aviso--amarillo" id="aviso-tallas" hidden><p id="aviso-tallas-t"></p><button type="button" class="btn btn--chico" id="btn-tallas">Ver qué cambia</button></div>
       <p class="ayuda-g5" style="margin-top:0">Toca <b>+</b> y <b>−</b> para contar tus piezas. Para cambiar nombre, precio o fotos toca <b>Editar</b> en la prenda. <span class="estado" data-estado></span></p>
       <div class="lista" id="list-inv"><div class="vacio"><b>Cargando inventario…</b></div></div>
@@ -1665,12 +1678,13 @@ function prendasTxt(items) {
 function mensajeEnc(e) {
   var nom = String(e.cliente || "").trim().split(/\s+/)[0], hola = "Hola" + (nom ? " " + nom : "") + ", ";
   var tot = totalDe(e.items), ant = num(e.anticipo), resta = Math.max(0, tot - ant), pr = prendasTxt(e.items);
+  if (e.estado === "llego" && e.deInventario) return hola + "ya tengo apartado tu pedido: " + pr + ". " + (resta ? "Te resta " + money(resta) + ". " : "Ya está pagado. ") + "¿Cuándo te lo entrego?";
   if (e.estado === "llego") return hola + "ya llegó tu pedido: " + pr + ". " + (resta ? "Te resta " + money(resta) + ". " : "Ya está pagado. ") + "¿Cuándo te lo entrego?";
   if (e.estado === "pedido") return hola + "ya pedí tu encargo: " + pr + ". Te aviso en cuanto llegue.";
   if (e.estado === "pendiente") return hola + "quedó anotado tu encargo: " + pr + ". Total " + money(tot) + (ant ? ", anticipo " + money(ant) + ", resta " + money(resta) : "") + ".";
   return "";
 }
-function waBtnTxt(e) { return e.estado === "llego" ? "Avisar que llegó" : e.estado === "pedido" ? "Avisar que ya lo pedí" : e.estado === "pendiente" ? "Confirmar por WhatsApp" : "WhatsApp"; }
+function waBtnTxt(e) { return e.estado === "llego" ? (e.deInventario ? "Avisar que está listo" : "Avisar que llegó") : e.estado === "pedido" ? "Avisar que ya lo pedí" : e.estado === "pendiente" ? "Confirmar por WhatsApp" : "WhatsApp"; }
 function fmtTel(t) { var d = digitos(t); return d.length === 10 ? d.slice(0, 3) + " " + d.slice(3, 6) + " " + d.slice(6) : (t || ""); }
 function nuevoId() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
 function totalDe(items) { return (items || []).reduce(function (s, i) { return s + num(i.precio); }, 0); }
@@ -1684,6 +1698,8 @@ var ESTADOS = {
   cancelado: { t: "Cancelado" }
 };
 var ACTIVOS = ["pendiente", "pedido", "llego"];
+// Un encargo que se surtió con piezas que ya tenías (deInventario) no «llegó»: ya está apartado
+function estadoTxt(e) { return e.estado === "llego" && e.deInventario ? "En inventario · por entregar" : (ESTADOS[e.estado] || ESTADOS.pendiente).t; }
 // Cada encargo tiene un folio consecutivo (#1, #2…) para reconocerlo al registrar su venta
 function folioNuevo(l) { return l.reduce(function (m, x) { return Math.max(m, Number(x.folio) || 0); }, 0) + 1; }
 function folioTxt(e) { return e && e.folio ? "#" + e.folio : ""; }
@@ -1698,7 +1714,7 @@ function segOpc(id, ops, val) { return segHTML(id, ops, val || "").replace('<div
 function segPoner(id, val) { $$("#" + id + " button").forEach(function (b) { b.setAttribute("aria-pressed", String(!!val && b.dataset.v === val)); }); }
 
 var D = { enc: [], ven: [], inv: { productos: {} }, mov: [], cli: {}, enr: [] }, SHA = {}, OK = false, SIN_ACCESO = false, cargadoEn = 0;
-var UI = { encF: "activos", invF: "todos", movF: "todo", enrF: "todo", mes: hoy().slice(0, 7) };
+var UI = { encF: "activos", invF: "todos", invTipo: "", invTalla: "", movF: "todo", enrF: "todo", mes: hoy().slice(0, 7) };
 
 /* ---------- GitHub (repositorio privado) ---------- */
 function gh2(ruta, op) {
@@ -2160,7 +2176,7 @@ function pintarEnc() {
     var st = ESTADOS[e.estado] || ESTADOS.pendiente, tot = totalDe(e.items), ant = num(e.anticipo), resta = Math.max(0, tot - ant), wa = waMsg(e.tel, mensajeEnc(e));
     return '<article class="tarjeta" data-id="' + esc(e.id) + '"><div class="tarjeta__cab"><div class="tarjeta__quien"><h3>' + (e.folio ? '<span style="color:var(--hueso-3);font-weight:600">' + folioTxt(e) + "</span> " : "") + esc(e.cliente || "Sin nombre") + "</h3><p>" +
       (e.tel ? esc(fmtTel(e.tel)) + " · " : "") + esc(fdate(e.creado)) + " (" + hace(e.creado) + ")</p></div>" +
-      '<span class="pildora st-' + esc(e.estado) + '">' + st.t + "</span></div>" + renglonesHTML(e.items) +
+      '<span class="pildora st-' + esc(e.estado) + '">' + estadoTxt(e) + "</span></div>" + renglonesHTML(e.items) +
       '<div class="cuentas"><span>Total <b>' + money(tot) + "</b></span><span>Anticipo <b>" + money(ant) + '</b></span><span class="' + (resta && ACTIVOS.indexOf(e.estado) >= 0 ? "debe" : "") + '">Resta <b>' + money(resta) + "</b></span></div>" +
       (e.notas ? '<p class="nota">' + esc(e.notas) + "</p>" : "") +
       (e.cancelado && e.cancelado.anticipo ? '<p class="nota"><span class="aviso-r' + (e.cancelado.destino === "saldo" && !e.cancelado.usado ? " aviso-r--verde" : "") + '">' + esc(textoCancelado(e)) + "</span></p>" : "") +
@@ -2237,6 +2253,65 @@ var FILTROS_INV = {
   agotado: function (p) { return piezasDe(p.id) === 0 && !p.sobrePedido; },
   sobrepedido: function (p) { return !!p.sobrePedido; }
 };
+/* Filtros por tipo de prenda y por talla (para contestar rápido «¿qué tienes en M?») */
+var ORDEN_TALLAS = ["XXS", "XS", "S", "M", "L", "XL", "2XL", "3XL", "4XL", "5XL", "Única"];
+function ordenTallas(a, b) {
+  var i = ORDEN_TALLAS.indexOf(a), j = ORDEN_TALLAS.indexOf(b); if (i < 0) i = 99; if (j < 0) j = 99;
+  return i - j || String(a).localeCompare(String(b), "es", { numeric: true });
+}
+function tipoDe(p) { return p.categoria || "otras"; }
+function nomTipo(k) { var c = (P.CATEGORIAS || []).find(function (x) { return x[0] === k; }); return c ? c[1] : k === "otras" ? "Otras" : k; }
+function deTipo(p) { return !UI.invTipo || tipoDe(p) === UI.invTipo; }
+// Piezas que hay de una talla, por color: {color: n}; null si no hay ninguna
+function enTalla(p, t) {
+  var st = stockVisible(p.id), r = {}, n = 0;
+  Object.keys(st).forEach(function (c) { var k = Number((st[c] || {})[t]) || 0; if (k > 0) { r[c] = k; n += k; } });
+  return n ? r : null;
+}
+function conTalla(p) { return !UI.invTalla || !!enTalla(p, UI.invTalla); }
+function buscaInv(p, q) { return !q || norm(p.marca + " " + p.nombre + " " + (p.colores || []).map(function (c) { return c.nombre; }).join(" ")).indexOf(q) >= 0; }
+function pintarFiltrosInv(cat, q) {
+  var est = FILTROS_INV[UI.invF] || FILTROS_INV.todos;
+  var base = cat.filter(function (p) { return est(p) && buscaInv(p, q); });
+  // Tipo: solo los que hay en el catálogo, en el orden de CATEGORIAS
+  var tipos = (P.CATEGORIAS || []).map(function (c) { return c[0]; });
+  cat.forEach(function (p) { if (tipos.indexOf(tipoDe(p)) < 0) tipos.push(tipoDe(p)); });
+  tipos = tipos.filter(function (k) { return cat.some(function (p) { return tipoDe(p) === k; }); });
+  if (UI.invTipo && tipos.indexOf(UI.invTipo) < 0) UI.invTipo = "";
+  var cuentaTipo = function (k) { return base.filter(function (p) { return (!k || tipoDe(p) === k) && conTalla(p); }).length; };
+  $("#f-inv-tipo").innerHTML = '<span class="filtros__t">Tipo</span>' + [["", "Todo"]].concat(tipos.map(function (k) { return [k, nomTipo(k)]; })).map(function (c) {
+    return '<button class="filtro" data-tipo="' + esc(c[0]) + '" aria-pressed="' + (UI.invTipo === c[0]) + '">' + esc(c[1]) + '<span class="n">' + cuentaTipo(c[0]) + "</span></button>";
+  }).join("");
+  // Talla: las que tienen piezas (dentro del tipo elegido), con cuántas piezas hay
+  var porT = {};
+  base.filter(deTipo).forEach(function (p) {
+    var st = stockVisible(p.id);
+    Object.keys(st).forEach(function (c) { Object.keys(st[c] || {}).forEach(function (t) { var k = Number(st[c][t]) || 0; if (k > 0) porT[t] = (porT[t] || 0) + k; }); });
+  });
+  var ts = Object.keys(porT); if (UI.invTalla && ts.indexOf(UI.invTalla) < 0) ts.push(UI.invTalla);
+  ts.sort(ordenTallas);
+  $("#f-inv-talla").innerHTML = ts.length ? '<span class="filtros__t">Talla</span>' + [["", "Todas"]].concat(ts.map(function (t) { return [t, t]; })).map(function (c) {
+    return '<button class="filtro" data-talla="' + esc(c[0]) + '" aria-pressed="' + (UI.invTalla === c[0]) + '">' + esc(c[1]) + (c[0] ? '<span class="n">' + (porT[c[0]] || 0) + "</span>" : "") + "</button>";
+  }).join("") : "";
+}
+// Resumen de la talla elegida: lista corta y botón para copiarla y mandarla al cliente
+function pintarResTalla(l) {
+  var t = UI.invTalla, box = $("#res-talla");
+  if (!t || !OK) { box.innerHTML = ""; return; }
+  var filas = [], piezas = 0;
+  l.forEach(function (p) {
+    var r = enTalla(p, t); if (!r) return;
+    Object.keys(r).forEach(function (c) { filas.push({ p: p, c: c, n: r[c] }); piezas += r[c]; });
+  });
+  var donde = UI.invTipo ? " de " + nomTipo(UI.invTipo).toLowerCase() : "";
+  if (!filas.length) { box.innerHTML = '<div class="res-talla"><div class="res-talla__cab"><b>No tienes nada en talla ' + esc(t) + esc(donde) + '</b><button class="btn btn--chico btn--linea" data-act="quitar">Quitar filtro</button></div></div>'; return; }
+  box.innerHTML = '<div class="res-talla"><div class="res-talla__cab"><span><b>Talla ' + esc(t) + "</b>" + esc(donde) + ": " + piezas + (piezas === 1 ? " pieza" : " piezas") + " en " + l.length + (l.length === 1 ? " prenda" : " prendas") + "</span>" +
+    '<span style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn btn--chico" data-act="copiar">Copiar para WhatsApp</button><button class="btn btn--chico btn--linea" data-act="quitar">Quitar filtro</button></span></div><ul>' +
+    filas.map(function (f) { return "<li><span>" + esc(nombreDe(f.p)) + (f.c ? ' <span style="color:var(--hueso-3)">· ' + esc(f.c) + "</span>" : "") + "</span><b>" + f.n + (f.n === 1 ? " pieza" : " piezas") + "</b></li>"; }).join("") + "</ul></div>";
+  UI.resTalla = "Lo que tengo en talla " + t + donde + ":\n" + filas.map(function (f) {
+    return "• " + f.p.marca + " " + nombreDe(f.p) + (f.c ? " – " + f.c : "") + (f.p.precio != null ? " · " + money(f.p.precio) : "");
+  }).join("\n");
+}
 function pintarInv() {
   var cat = catalogo(), piezas = 0, valor = 0, sinContar = 0, conPiezas = 0;
   cat.forEach(function (p) { var n = piezasDe(p.id); if (n == null) { if (!p.sobrePedido) sinContar++; } else { piezas += n; valor += n * num(p.precio); if (n > 0) conPiezas++; } });
@@ -2250,11 +2325,13 @@ function pintarInv() {
   $$("[data-invf]").forEach(function (x) { x.setAttribute("aria-pressed", String(UI.invF === x.dataset.invf)); });
   $("#f-inv").innerHTML = [["todos", "Todas"], ["existencia", "Con piezas"], ["sincontar", "Sin contar"], ["agotado", "Agotadas"], ["sobrepedido", "Sobre pedido"]]
     .map(function (c) { return '<button class="filtro" data-f="' + c[0] + '" aria-pressed="' + (UI.invF === c[0]) + '">' + c[1] + '<span class="n">' + cat.filter(FILTROS_INV[c[0]]).length + "</span></button>"; }).join("");
-  if (!OK) return;
   var q = norm($("#q-inv").value);
-  var l = cat.filter(FILTROS_INV[UI.invF] || FILTROS_INV.todos);
-  if (q) l = l.filter(function (p) { return norm(p.marca + " " + p.nombre + " " + (p.colores || []).map(function (c) { return c.nombre; }).join(" ")).indexOf(q) >= 0; });
+  pintarFiltrosInv(cat, q);
+  if (!OK) return;
+  var l = cat.filter(FILTROS_INV[UI.invF] || FILTROS_INV.todos).filter(function (p) { return deTipo(p) && conTalla(p) && buscaInv(p, q); });
+  pintarResTalla(l);
   if (!l.length) { $("#list-inv").innerHTML = cat.length ? vacioHTML("Nada por aquí", "Prueba otro filtro o búsqueda.") : vacioHTML("Tu catálogo está vacío", "Agrega prendas en Tienda o G5."); return; }
+  var tSel = UI.invTalla;
   var camP = enCamino();
   $("#list-inv").innerHTML = l.map(function (p) {
     var n = piezasDe(p.id), st = stockVisible(p.id), chips = [];
@@ -2267,6 +2344,7 @@ function pintarInv() {
     var colores = (p.colores || []).map(function (c) { return c.nombre; });
     Object.keys(st).forEach(function (c) { if (colores.indexOf(c) < 0) colores.push(c); }); // color que ya no está en el catálogo
     var varios = colores.length > 1;
+    if (tSel) { var et = enTalla(p, tSel) || {}; colores = colores.filter(function (c) { return et[c]; }); } // con talla elegida, solo los colores que la tienen
     var cols = colores.map(function (cn) {
       var enCat = (p.colores || []).some(function (c) { return c.nombre === cn; });
       var cm = (camP[p.id] || {})[cn] || {}, cmT = Object.keys(cm).filter(function (t) { return cm[t] > 0; });
@@ -2279,7 +2357,7 @@ function pintarInv() {
       var tot = tallas.reduce(function (s, t) { return s + (Number(st[cn][t]) || 0); }, 0);
       return '<div class="inv-color"><div class="inv-color__n">' + tit + "<b>" + tot + '</b></div><div class="tallas-stock">' + tallas.map(function (t) {
         var k = Number(st[cn][t]) || 0, dt = dc + ' data-talla="' + esc(t) + '"';
-        return '<div class="ts' + (k ? " hay" : "") + '"><button data-act="menos"' + dt + ' aria-label="Quitar una ' + esc(t) + '">−</button><span><i>' + esc(t) + "</i><b>" + k + '</b></span><button data-act="mas"' + dt + ' aria-label="Agregar una ' + esc(t) + '">+</button></div>';
+        return '<div class="ts' + (k ? " hay" : "") + (tSel === t ? " ts--sel" : "") + '"><button data-act="menos"' + dt + ' aria-label="Quitar una ' + esc(t) + '">−</button><span><i>' + esc(t) + "</i><b>" + k + '</b></span><button data-act="mas"' + dt + ' aria-label="Agregar una ' + esc(t) + '">+</button></div>';
       }).join("") + "</div></div>";
     }).join("");
     var costo = costoDe(p.id), margen = costo != null && num(p.precio) ? Math.round((num(p.precio) - costo) / num(p.precio) * 100) : null;
@@ -2295,6 +2373,13 @@ function pintarInv() {
 /* ---------- eventos de las listas ---------- */
 $("#f-enc").addEventListener("click", function (e) { var b = e.target.closest("[data-f]"); if (b) { UI.encF = b.dataset.f; pintarEnc(); } });
 $("#f-inv").addEventListener("click", function (e) { var b = e.target.closest("[data-f]"); if (b) { UI.invF = b.dataset.f; pintarInv(); } });
+$("#f-inv-tipo").addEventListener("click", function (e) { var b = e.target.closest("[data-tipo]"); if (b) { UI.invTipo = b.dataset.tipo; pintarInv(); } });
+$("#f-inv-talla").addEventListener("click", function (e) { var b = e.target.closest("[data-talla]"); if (b) { UI.invTalla = b.dataset.talla; pintarInv(); } });
+$("#res-talla").addEventListener("click", function (e) {
+  var b = e.target.closest("[data-act]"); if (!b) return;
+  if (b.dataset.act === "copiar") copiar(UI.resTalla || "", "Lista copiada. Pégala en el chat del cliente.");
+  else if (b.dataset.act === "quitar") { UI.invTalla = ""; pintarInv(); }
+});
 $$("[data-encf]").forEach(function (b) { b.addEventListener("click", function () { UI.encF = UI.encF === b.dataset.encf ? "activos" : b.dataset.encf; pintarEnc(); }); });
 $$("[data-invf]").forEach(function (b) { b.addEventListener("click", function () { UI.invF = UI.invF === b.dataset.invf ? "todos" : b.dataset.invf; pintarInv(); }); });
 $("#q-enc").addEventListener("input", pintarEnc);
@@ -2479,8 +2564,7 @@ $("#list-inv").addEventListener("click", function (e) {
 var CR = null;
 function prendasConteo() {
   var q = norm($("#q-inv").value);
-  var l = catalogo().filter(FILTROS_INV[UI.invF] || FILTROS_INV.todos).filter(function (p) { return !p.sobrePedido || piezasDe(p.id) != null; });
-  if (q) l = l.filter(function (p) { return norm(p.marca + " " + p.nombre + " " + (p.colores || []).map(function (c) { return c.nombre; }).join(" ")).indexOf(q) >= 0; });
+  var l = catalogo().filter(FILTROS_INV[UI.invF] || FILTROS_INV.todos).filter(function (p) { return (!p.sobrePedido || piezasDe(p.id) != null) && deTipo(p) && buscaInv(p, q); });
   return l;
 }
 function filasConteo(p) {
@@ -2846,7 +2930,8 @@ function abrirEncargo(enc, pre) {
     '<div class="dos"><div class="campo"><label for="f-ant">Anticipo</label><input id="f-ant" inputmode="numeric" value="' + (e.anticipo ? esc(e.anticipo) : "") + '" placeholder="$0">' +
       '<div id="f-antm"' + (num(e.anticipo) ? "" : " hidden") + '><small>¿Cómo te lo pagó?</small>' + segHTML("f-antmet", METODOS, e.anticipoMetodo || "Transferencia").replace('class="seg"', 'class="seg seg--wrap seg--pago"') + "</div></div>" +
     '<div class="campo"><label for="f-est">Estado</label><select id="f-est"' + (ACTIVOS.indexOf(e.estado) < 0 ? " disabled" : "") + ">" +
-      (ACTIVOS.indexOf(e.estado) < 0 ? [e.estado] : ACTIVOS).map(function (k) { return '<option value="' + k + '"' + (k === e.estado ? " selected" : "") + ">" + ESTADOS[k].t + "</option>"; }).join("") + "</select>" +
+      (ACTIVOS.indexOf(e.estado) < 0 ? [e.estado] : ACTIVOS).map(function (k) { return '<option value="' + k + '"' + (k === e.estado ? " selected" : "") + ">" + (k === e.estado ? estadoTxt(e) : ESTADOS[k].t) + "</option>"; }).join("") + "</select>" +
+      '<div id="f-estp"></div>' +
       (ACTIVOS.indexOf(e.estado) < 0 ? "" : "<small>Para entregarlo, registra su venta. Para cancelarlo, usa el botón de abajo.</small>") + "</div></div>" +
     '<div class="campo"><span class="lbl">Por dónde llegó (opcional)</span>' + segOpc("f-canal", CANALES, e.canal) + "</div>" +
     '<div class="campo"><span class="lbl">Entrega (opcional)</span>' + segOpc("f-ciudad", CIUDADES, e.ciudad) + "</div>" +
@@ -2859,7 +2944,26 @@ function abrirEncargo(enc, pre) {
   if (enc) caja.dataset.enc = enc.id;
   conectarCliente("f", enc);
   $("#f-ant").addEventListener("input", function () { $("#f-antm").hidden = !num($("#f-ant").value); });
-  function upd() { $("#f-total").textContent = money(totalDe(leerRenglones(caja))); }
+  // «Ya lo tengo · por entregar»: en un encargo nuevo o por pedir, solo se puede elegir si TODAS sus prendas
+  // (con color y talla) están libres en tu inventario. Queda como «Por entregar» y aparta esas piezas.
+  var estOrig = e.estado, porInv = estOrig === "pendiente";
+  function revisarInv() {
+    var sel = $("#f-est"), op = sel.querySelector('option[value="llego"]'), hp = $("#f-estp");
+    if (!porInv || !op) { hp.innerHTML = ""; return; }
+    var items = leerRenglones(caja), d = piezasLibres(), falta = [];
+    items.forEach(function (i) { if (!d.tomar(kPieza(i), "stock")) falta.push(i); });
+    var ok = items.length > 0 && !falta.length;
+    op.disabled = !ok;
+    op.textContent = ok ? "Ya lo tengo · por entregar" : "Ya lo tengo (no está en inventario)";
+    if (!ok && sel.value === "llego") sel.value = estOrig;
+    if (!items.length) { hp.innerHTML = ""; return; }
+    if (ok) { hp.innerHTML = '<span class="aviso-r aviso-r--verde" style="margin-top:6px">✓ Lo tienes en inventario: puedes elegir «Ya lo tengo · por entregar»</span>'; return; }
+    var f = falta[0], que = [f.prod, f.color, f.talla ? "talla " + f.talla : ""].filter(Boolean).join(" ");
+    var porque = !f.invId ? "no está en el catálogo" : !f.color ? "falta elegir el color" : !f.talla ? "falta elegir la talla"
+      : (Number((stockVisible(f.invId)[f.color] || {})[f.talla]) || 0) > 0 ? "la que tienes ya está apartada para otro encargo por entregar" : "no la tienes en tu inventario";
+    hp.innerHTML = '<small style="display:block;margin-top:6px">«Ya lo tengo» se activa cuando todo lo del encargo está en tu inventario. ' + esc(que) + ": " + porque + (falta.length > 1 ? " (y " + (falta.length - 1) + " más)" : "") + ".</small>";
+  }
+  function upd() { $("#f-total").textContent = money(totalDe(leerRenglones(caja))); revisarInv(); }
   conectarRenglones(caja, "encargo", upd);
   (e.items && e.items.length ? agrupar(e.items) : [{}]).forEach(function (it) { agregarRenglon(caja, it, "encargo"); });
   upd();
@@ -2878,6 +2982,8 @@ function abrirEncargo(enc, pre) {
     if (dato.anticipo) dato.anticipoMetodo = segVal("f-antmet") || "Transferencia";
     if (enc && enc.entregado) dato.entregado = enc.entregado;
     if (enc && enc.cancelado) dato.cancelado = enc.cancelado;
+    // Surtido con lo que ya tenías: al avisar al cliente dice «ya tengo apartado», no «ya llegó»
+    if (dato.estado === "llego" && (porInv || (enc && enc.deInventario))) dato.deInventario = true;
     ev.target.disabled = true;
     cambiar("enc", function (l) { var i = l.findIndex(function (x) { return x.id === dato.id; }); if (!dato.folio) dato.folio = i >= 0 && l[i].folio ? l[i].folio : folioNuevo(l); if (i >= 0) l[i] = dato; else l.push(dato); }, enc ? "Actualiza encargo" : "Encargo nuevo")
       .then(function () {
@@ -4122,7 +4228,7 @@ function abrirCliente(k) {
       var r = x.r;
       if (x.t === "enc") {
         var st = ESTADOS[r.estado] || ESTADOS.pendiente, tot = totalDe(r.items), resta = Math.max(0, tot - num(r.anticipo));
-        return '<article class="tarjeta"><div class="tarjeta__cab"><div class="tarjeta__quien"><h3>Encargo</h3><p>' + esc(fdate(r.creado)) + '</p></div><span class="pildora st-' + esc(r.estado) + '">' + st.t + "</span></div>" +
+        return '<article class="tarjeta"><div class="tarjeta__cab"><div class="tarjeta__quien"><h3>Encargo</h3><p>' + esc(fdate(r.creado)) + '</p></div><span class="pildora st-' + esc(r.estado) + '">' + estadoTxt(r) + "</span></div>" +
           renglonesHTML(r.items) + '<div class="cuentas"><span>Total <b>' + money(tot) + "</b></span><span>Anticipo <b>" + money(r.anticipo) + '</b></span><span class="' + (resta && ACTIVOS.indexOf(r.estado) >= 0 ? "debe" : "") + '">Resta <b>' + money(resta) + "</b></span></div>" +
           '<div class="acciones"><button type="button" class="btn btn--chico btn--linea" data-h="eenc" data-id="' + esc(r.id) + '">Editar</button></div></article>';
       }
