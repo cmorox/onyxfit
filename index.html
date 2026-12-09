@@ -18,7 +18,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,62..125,100..900;1,62..125,100..900&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="estilos.css?v=90">
+  <link rel="stylesheet" href="estilos.css?v=91">
 </head>
 <body>
 
@@ -29,6 +29,8 @@
     <symbol id="i-x" viewBox="150 254 928 736"><path fill="currentColor" d="M250 334 L520 334 L626 510 L756 310 L1078 254 L850 610 L392 610 Z M150 990 L406 638 L842 638 L1004 920 L734 920 L634 746 L512 928 Z"/></symbol>
     <symbol id="i-arrow" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M5 12h14M13 6l6 6-6 6"/></symbol>
     <symbol id="i-compartir" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M12 3v12M7 8l5-5 5 5M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></symbol>
+    <!-- Murciélago: dibujo propio (no es el logo oficial de DC) -->
+    <symbol id="i-bat" viewBox="-100 -43 200 91"><path fill="currentColor" d="M0.0 -5.9 L3.5 -9.9 L5.5 -33.5 L9.5 -11.8 L15.0 -13.8 L28.0 -29.6 L50.0 -41.4 L76.0 -42.4 L100.0 -29.6 L91.0 -13.8 L87.0 3.9 L75.0 -3.9 L65.0 15.8 L53.0 4.9 L41.0 27.6 L28.0 11.8 L13.0 32.5 L0.0 47.3 L-13.0 32.5 L-28.0 11.8 L-41.0 27.6 L-53.0 4.9 L-65.0 15.8 L-75.0 -3.9 L-87.0 3.9 L-91.0 -13.8 L-100.0 -29.6 L-76.0 -42.4 L-50.0 -41.4 L-28.0 -29.6 L-15.0 -13.8 L-9.5 -11.8 L-5.5 -33.5 L-3.5 -9.9Z"/></symbol>
     <symbol id="i-reloj" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></g></symbol>
     <symbol id="i-cerrar" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M6 6l12 12M18 6L6 18"/></symbol>
   </svg>
@@ -43,11 +45,13 @@
       <span>Encargos de YoungLA</span>
       <span>Sin aduana ni impuestos de importación</span>
       <span>Pedidos por WhatsApp o DM</span>
+      <span data-preventa hidden>Preventa Batman: aparta con $200</span>
       <span aria-hidden="true">Entregas en Pachuca y Xicotepec</span>
       <span aria-hidden="true">Envíos a todo México</span>
       <span aria-hidden="true">Encargos de YoungLA</span>
       <span aria-hidden="true">Sin aduana ni impuestos de importación</span>
       <span aria-hidden="true">Pedidos por WhatsApp o DM</span>
+      <span aria-hidden="true" data-preventa hidden>Preventa Batman: aparta con $200</span>
     </div>
   </div>
 
@@ -57,6 +61,7 @@
       <a href="#inicio" class="menu__logo" aria-label="ONYX FIT, inicio"><img src="img/logo.svg" alt="ONYX FIT" width="160" height="48"></a>
       <nav class="menu__links" aria-label="Principal">
         <a href="#tienda">Tienda</a>
+        <a href="#batman" data-preventa hidden>Batman</a>
         <a href="#g5" data-g5 hidden>G5</a>
         <a href="#marcas">Marcas</a>
         <a href="#encargos">Encargos</a>
@@ -70,6 +75,7 @@
     </div>
     <nav class="menu-movil" id="menu-movil" aria-label="Menú móvil" hidden>
       <a href="#tienda">Tienda</a>
+      <a href="#batman" data-preventa hidden>Batman</a>
       <a href="#g5" data-g5 hidden>G5</a>
       <a href="#marcas">Marcas</a>
       <a href="#encargos">Encargos</a>
@@ -143,10 +149,11 @@
 
     <!-- Tienda -->
     <section class="seccion contenedor" id="tienda" aria-labelledby="t-tienda">
-      <!-- Selector Tienda | G5 (sale solo si hay prendas con «g5: true» en productos.js) -->
-      <div class="vistas" role="tablist" aria-label="Sección" data-g5 hidden>
+      <!-- Selector Tienda | Batman | G5 (sale si hay prendas en G5 o una preventa abierta; ver PREVENTA en app.js) -->
+      <div class="vistas" id="vistas" role="tablist" aria-label="Sección" hidden>
         <button class="vista activa" data-vista="tienda" role="tab" aria-selected="true" aria-controls="panel-tienda">Tienda<small data-n="tienda"></small></button>
-        <button class="vista vista--g5" data-vista="g5" role="tab" aria-selected="false" aria-controls="g5">G5<small data-n="g5"></small></button>
+        <button class="vista vista--bat" data-vista="batman" role="tab" aria-selected="false" aria-controls="batman" data-preventa hidden><svg aria-hidden="true"><use href="#i-bat"/></svg>Batman<small data-n="batman"></small></button>
+        <button class="vista vista--g5" data-vista="g5" role="tab" aria-selected="false" aria-controls="g5" data-g5 hidden>G5<small data-n="g5"></small></button>
       </div>
       <div id="panel-tienda" role="tabpanel">
         <div class="seccion__cabeza seccion__cabeza--tienda">
@@ -189,6 +196,21 @@
           <button class="btn btn--linea" id="quitar-filtros" type="button">Quitar filtros</button>
         </div>
         <p class="nota-tallas">Las tallas cambian rápido: al pedir por WhatsApp te confirmamos cuáles quedan. Las prendas <b>sobre pedido</b> se piden a la tienda oficial de cada marca y llegan en 2 a 3 semanas.</p>
+      </div>
+      <!-- Preventa Batman (temporal): se quita sola al cerrar; fecha y prendas en PREVENTA (app.js). Link para historias: onyxfitmx.com/batman -->
+      <div class="bat" id="batman" role="tabpanel" aria-labelledby="t-bat" hidden>
+        <div class="bat__cartel">
+          <svg class="bat__logo" aria-hidden="true"><use href="#i-bat"/></svg>
+          <p class="etiqueta">YoungLA × Batman Classics</p>
+          <h2 id="t-bat" class="titulo">Preventa <em>Batman</em></h2>
+          <ul class="bat__pasos">
+            <li><b>Aparta con $200</b> cualquier prenda</li>
+            <li><b>Liquidas</b> cuando te la entregamos</li>
+            <li><b>Último día:</b> viernes 11 de diciembre, 11:00 am</li>
+          </ul>
+          <p class="bat__cuenta" id="bat-cuenta" aria-live="polite"></p>
+        </div>
+        <div class="rejilla" id="rejilla-bat"></div>
       </div>
       <div class="g5" id="g5" role="tabpanel" hidden>
         <div class="seccion__cabeza">
@@ -324,7 +346,7 @@
     <button class="ficha__cerrar" aria-label="Cerrar"><svg><use href="#i-cerrar"/></svg></button>
   </dialog>
 
-  <script src="productos.js?v=90"></script>
-  <script src="app.js?v=90"></script>
+  <script src="productos.js?v=91"></script>
+  <script src="app.js?v=91"></script>
 </body>
 </html>
