@@ -3455,20 +3455,45 @@ function exportarEnr() {
 }
 $("#enr-export").addEventListener("click", function () { if (listo()) exportarEnr(); });
 // En el celular abre «Compartir» (WhatsApp, Fotos…); en la compu la descarga
+function entregarArchivo(blob, nombre, titulo) {
+  var f = typeof File === "function" ? new File([blob], nombre, { type: blob.type }) : null;
+  if (f && matchMedia("(pointer: coarse)").matches && navigator.canShare && navigator.canShare({ files: [f] })) {
+    navigator.share({ files: [f], title: titulo }).catch(function () {});
+  } else {
+    var a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = nombre;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000);
+    toast("Descargado: " + nombre);
+  }
+}
 function entregarImagen(cv, nombre, titulo, b) {
   cv.toBlob(function (blob) {
     if (b) b.disabled = false;
     if (!blob) return toast("No se pudo crear la imagen", true);
-    var f = typeof File === "function" ? new File([blob], nombre, { type: "image/png" }) : null;
-    if (f && matchMedia("(pointer: coarse)").matches && navigator.canShare && navigator.canShare({ files: [f] })) {
-      navigator.share({ files: [f], title: titulo }).catch(function () {});
-    } else {
-      var a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = nombre;
-      document.body.appendChild(a); a.click(); a.remove();
-      setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000);
-      toast("Imagen descargada: " + nombre);
-    }
+    entregarArchivo(blob, nombre, titulo);
   }, "image/png");
+}
+// PDF de una sola página con la imagen del canvas (ancho de hoja carta/A4, alto según la nota)
+function pdfDeCanvas(cv) {
+  var bin = atob(cv.toDataURL("image/jpeg", 0.92).split(",")[1]), jpg = new Uint8Array(bin.length);
+  for (var i = 0; i < bin.length; i++) jpg[i] = bin.charCodeAt(i);
+  var pw = 595.28, ph = Math.round(pw * cv.height / cv.width * 100) / 100, te = new TextEncoder();
+  var partes = [], len = 0, off = [];
+  function add(x) { if (typeof x === "string") x = te.encode(x); partes.push(x); len += x.length; }
+  function obj(n, txt) { off[n] = len; add(n + " 0 obj\n" + txt + "\nendobj\n"); }
+  var cont = "q " + pw + " 0 0 " + ph + " 0 0 cm /Im0 Do Q";
+  add("%PDF-1.4\n%âãÏÓ\n");
+  obj(1, "<< /Type /Catalog /Pages 2 0 R >>");
+  obj(2, "<< /Type /Pages /Kids [3 0 R] /Count 1 >>");
+  obj(3, "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 " + pw + " " + ph + "] /Resources << /XObject << /Im0 4 0 R >> >> /Contents 5 0 R >>");
+  off[4] = len;
+  add("4 0 obj\n<< /Type /XObject /Subtype /Image /Width " + cv.width + " /Height " + cv.height + " /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length " + jpg.length + " >>\nstream\n");
+  add(jpg); add("\nendstream\nendobj\n");
+  obj(5, "<< /Length " + cont.length + " >>\nstream\n" + cont + "\nendstream");
+  var xref = len, x = "xref\n0 6\n0000000000 65535 f \n";
+  for (var n = 1; n <= 5; n++) x += String(off[n]).padStart(10, "0") + " 00000 n \n";
+  add(x + "trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n" + xref + "\n%%EOF\n");
+  return new Blob(partes, { type: "application/pdf" });
 }
 
 /* Nota para el cliente (encargo o venta) como imagen: prendas, total, anticipo y lo que resta.
@@ -3572,7 +3597,20 @@ function notaImagen(tipo, x, b) {
     c.textAlign = "center"; c.fillStyle = HUESO; c.font = "800 34px " + F; c.fillText("¡Gracias por tu compra!", W / 2, y);
     c.fillStyle = GRIS; c.font = "600 24px " + F; c.fillText("@onyxfit.mx · onyxfitmx.com", W / 2, y + 48);
     var nom = norm(x.cliente || "cliente").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "") || "cliente";
-    entregarImagen(cv, "nota-" + (folio ? folio.slice(1) + "-" : "") + nom + "-" + diaLocal(esEnc ? x.creado : x.fecha) + ".png", "Nota ONYX FIT", b);
+    var base = "nota-" + (folio ? folio.slice(1) + "-" : "") + nom + "-" + diaLocal(esEnc ? x.creado : x.fecha);
+    // Se ve la nota y eliges cómo mandarla: imagen o PDF (los dos se preparan antes para que «Compartir» abra al instante)
+    cv.toBlob(function (png) {
+      if (b) b.disabled = false;
+      if (!png) return toast("No se pudo crear la nota", true);
+      var pdf = pdfDeCanvas(cv), url = URL.createObjectURL(png);
+      abrirHoja(esEnc ? "Nota de encargo" : "Nota de compra",
+        '<img src="' + url + '" alt="Nota de ' + esc(x.cliente || "cliente") + '" style="display:block;width:100%;max-width:360px;margin:0 auto;border-radius:12px">' +
+        '<p class="pista" style="text-align:center;margin:12px 0 0">Mándasela a tu cliente como imagen o como PDF.</p>',
+        '<button type="button" class="btn btn--linea" id="nota-pdf">PDF</button><button type="button" class="btn btn--rojo" id="nota-img">Imagen</button>');
+      $("#nota-img").addEventListener("click", function () { entregarArchivo(png, base + ".png", "Nota ONYX FIT"); });
+      $("#nota-pdf").addEventListener("click", function () { entregarArchivo(pdf, base + ".pdf", "Nota ONYX FIT"); });
+      hoja.addEventListener("close", function () { URL.revokeObjectURL(url); }, { once: true });
+    }, "image/png");
   }).catch(function (er) { if (b) b.disabled = false; fallo(er); });
 }
 // Gasto pagado desde la cuenta de Enrique: personal (solo baja tu saldo) o del negocio (también cuenta en Inversión)
