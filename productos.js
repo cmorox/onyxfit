@@ -163,6 +163,16 @@ window.ONYX_PRODUCTOS = [
         "enExistencia": [
           "M"
         ]
+      },
+      {
+        "nombre": "Gris Oscuro",
+        "tono": "#1c1c1c",
+        "fotos": [
+          "batman-compression-gris-oscuro-mxh0241z"
+        ],
+        "enExistencia": [
+          "M"
+        ]
       }
     ]
   },
@@ -182,9 +192,7 @@ window.ONYX_PRODUCTOS = [
           "yla-batman-longsleeve-all-black-1",
           "yla-batman-longsleeve-all-black-2"
         ],
-        "enExistencia": [
-          "S"
-        ]
+        "enExistencia": []
       },
       {
         "nombre": "Vino",
