@@ -168,7 +168,8 @@ window.ONYX_PRODUCTOS = [
         "nombre": "Gris Oscuro",
         "tono": "#1c1c1c",
         "fotos": [
-          "batman-compression-gris-oscuro-mxh0241z"
+          "batman-compression-gris-oscuro-mxh0p63n",
+          "batman-compression-gris-oscuro-mxh0p4rj"
         ],
         "enExistencia": [
           "M"
