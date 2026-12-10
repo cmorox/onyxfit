@@ -670,7 +670,7 @@ button.stat:hover { border-color: var(--hueso-3); }
         <button class="stat" data-enrf="entra"><small>Entró</small><strong id="e-entro">–</strong><em>anticipos, ventas y depósitos</em></button>
         <button class="stat" data-enrf="sale"><small>Salió</small><strong id="e-salio">–</strong><em>gastos y lo que te pasó</em></button>
       </div>
-      <div class="barra" style="margin-top:0"><button class="btn btn--rojo" id="enr-gasto">+ Gasto</button><button class="btn" id="enr-entro">+ Entró dinero</button><button class="btn" id="enr-paso">+ Te pasó dinero</button><span class="estado" data-estado></span></div>
+      <div class="barra" style="margin-top:0"><button class="btn btn--rojo" id="enr-gasto">+ Gasto</button><button class="btn" id="enr-entro">+ Entró dinero</button><button class="btn" id="enr-paso">+ Te pasó dinero</button><button class="btn" id="enr-export">Exportar imagen</button><span class="estado" data-estado></span></div>
       <p class="pista" style="margin:0 0 10px">Para que un cobro cuente aquí, en el anticipo o la venta elige <b>«Cuenta Enrique»</b>. En compras y gastos de Inversión elige <b>«Lo pagó: Cuenta Enrique»</b>.</p>
       <div class="barra"><input class="buscar" id="q-enr" type="search" placeholder="Buscar movimiento" autocomplete="off"></div>
       <div class="filtros" id="f-enr"></div>
@@ -737,7 +737,7 @@ var PRUEBA = /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname) || loc
 var K_LLAVE = "onyx-panel-llave", K_BORRADOR = "onyx-panel-borrador", K_VENCE = "onyx-panel-vence";
 var TALLAS_STD = ["S", "M", "L", "XL"];
 var ORDEN_TALLAS = ["XS", "S", "M", "L", "XL", "2XL", "3XL"]; // «XXL» se escribe 2XL (es la misma talla)
-var CATEGORIAS = [["compresion", "Compresión"], ["hoodies", "Hoodies y zip-ups"], ["baggy", "Baggy y sweats"], ["shorts", "Shorts"], ["playeras", "Playeras"], ["tanks", "Tanks"], ["accesorios", "Accesorios"]];
+var CATEGORIAS = [["compresion", "Compresión"], ["hoodies", "Hoodies y zip-ups"], ["baggy", "Baggy y sweats"], ["conjuntos", "Conjuntos"], ["shorts", "Shorts"], ["playeras", "Playeras"], ["tanks", "Tanks"], ["accesorios", "Accesorios"]];
 
 function $(s, el) { return (el || document).querySelector(s); }
 function $$(s, el) { return Array.prototype.slice.call((el || document).querySelectorAll(s)); }
@@ -814,7 +814,7 @@ var CABECERA = "/*\n" +
 "  Se edita desde el panel (onyxfitmx.com/admin) o a mano. Si lo editas a mano, respeta el formato.\n\n" +
 "  - precio: número sin signo ni comas (1200). null = «Consultar».\n" +
 "  - precioAntes: opcional; precio anterior que sale tachado.\n" +
-"  - categoria: \"compresion\", \"hoodies\", \"baggy\", \"shorts\", \"playeras\", \"tanks\" o \"accesorios\".\n" +
+"  - categoria: \"compresion\", \"hoodies\", \"baggy\", \"conjuntos\", \"shorts\", \"playeras\", \"tanks\" o \"accesorios\".\n" +
 "  - g5: true = va en la sección G5 en lugar de la tienda.\n" +
 "  - colores: cada color con nombre, tono (bolita) y fotos (nombres en img/productos/; sin extensión = .webp).\n" +
 "  - original: true SOLO si la prenda está confirmada como original.\n" +
@@ -1706,6 +1706,17 @@ function folioTxt(e) { return e && e.folio ? "#" + e.folio : ""; }
 // «Cuenta Enrique»: el cliente pagó a la cuenta de tu papá (se lleva en la sección Enrique)
 var ENRIQUE = "Cuenta Enrique";
 var METODOS = ["Efectivo", "Transferencia", "Tarjeta", ENRIQUE];
+// Venta pagada una parte a la cuenta de Enrique y otra a ti
+var DIVIDIDO = "Dividido", MIS_METODOS = ["Efectivo", "Transferencia", "Tarjeta"];
+// Pagos que no se tocan al editar una venta: el anticipo del encargo y el saldo a favor
+function pagosFijos(pg) { return (pg || []).filter(function (p) { return p.anticipo || p.metodo === "Saldo a favor"; }); }
+// { enr, met } si la venta se dividió entre la cuenta de Enrique y tú
+function ventaDividida(v) {
+  if (!v || v.metodo !== DIVIDIDO) return null;
+  var r = (v.pagos || []).filter(function (p) { return !p.anticipo && p.metodo !== "Saldo a favor"; });
+  var en = r.find(function (p) { return p.metodo === ENRIQUE; }), yo = r.find(function (p) { return p.metodo !== ENRIQUE; });
+  return { enr: en ? num(en.monto) : "", met: yo ? yo.metodo : "Efectivo" };
+}
 // De dónde llegó el cliente y dónde se entregó: para saber qué anuncio vende (opcionales)
 var CANALES = ["WhatsApp", "Instagram", "Marketplace", "En persona"];
 var CIUDADES = ["Pachuca", "Xicotepec", "Envío"];
@@ -3358,6 +3369,101 @@ $("#enr-gasto").addEventListener("click", function () { if (listo()) elegirGasto
 
 $("#enr-entro").addEventListener("click", function () { if (listo()) abrirEnr(null, "deposito"); });
 $("#enr-paso").addEventListener("click", function () { if (listo()) abrirEnr(null, "retiro"); });
+
+/* Exportar la cuenta como imagen (para mandársela a Enrique): entradas en verde, gastos en rojo */
+function cortaTxt(c, t, max) {
+  t = String(t || "");
+  if (c.measureText(t).width <= max) return t;
+  while (t.length && c.measureText(t + "…").width > max) t = t.slice(0, -1);
+  return t + "…";
+}
+function cargarImg(src) {
+  return new Promise(function (ok) { var im = new Image(); im.onload = function () { ok(im); }; im.onerror = function () { ok(null); }; im.src = src; });
+}
+function exportarEnr() {
+  var l = movsEnrique();
+  if (!l.length) return toast("Aún no hay movimientos para exportar", true);
+  var ent = l.filter(function (x) { return x.monto > 0; }).reduce(function (s, x) { return s + x.monto; }, 0);
+  var sal = l.filter(function (x) { return x.monto < 0; }).reduce(function (s, x) { return s - x.monto; }, 0);
+  var saldo = ent - sal;
+  var VERDE = "#3ccf8a", ROJO = "#ff5c5c", HUESO = "#f4f4ef", GRIS = "#a3a6ab", LINEA = "rgba(255,255,255,.09)";
+  var F = '"Archivo", "Segoe UI", system-ui, sans-serif';
+  var W = 1080, M = 60, FILA = 104, CAB_MES = 76;
+  var meses = []; l.forEach(function (x) { var m = String(x.fecha || "").slice(0, 7); if (meses.indexOf(m) < 0) meses.push(m); });
+  var H = 470 + meses.length * CAB_MES + l.length * FILA + 130;
+  var cv = document.createElement("canvas"); cv.width = W; cv.height = H;
+  var c = cv.getContext("2d");
+  var b = $("#enr-export"); b.disabled = true;
+  Promise.all([cargarImg("../img/logo.svg"), document.fonts ? document.fonts.ready : null]).then(function (r) {
+    var logo = r[0];
+    c.fillStyle = "#111315"; c.fillRect(0, 0, W, H);
+    // Cabecera
+    if (logo) { var lh = 64, lw = logo.width && logo.height ? lh * logo.width / logo.height : 200; c.drawImage(logo, M, 44, lw, lh); }
+    c.textBaseline = "alphabetic"; c.textAlign = "left";
+    c.fillStyle = HUESO; c.font = "800 58px " + F; c.fillText("Cuenta de Enrique", M, 172);
+    c.fillStyle = GRIS; c.font = "500 26px " + F;
+    c.fillText("Al " + new Date().toLocaleDateString("es-MX", { day: "numeric", month: "long", year: "numeric" }) + " · " + l.length + (l.length === 1 ? " movimiento" : " movimientos"), M, 214);
+    // Totales
+    var cw = (W - 2 * M - 2 * 22) / 3, cy = 254, ch = 150;
+    [["Entró", "+" + money(ent), VERDE], ["Salió", "−" + money(sal), ROJO], ["Saldo", (saldo < 0 ? "−" : "") + money(Math.abs(saldo)), saldo < 0 ? ROJO : HUESO]].forEach(function (k, i) {
+      var x = M + i * (cw + 22);
+      c.fillStyle = i === 0 ? "rgba(60,207,138,.12)" : i === 1 ? "rgba(255,92,92,.12)" : "rgba(255,255,255,.06)";
+      c.beginPath(); c.roundRect ? c.roundRect(x, cy, cw, ch, 18) : c.rect(x, cy, cw, ch); c.fill();
+      c.fillStyle = GRIS; c.font = "700 24px " + F; c.fillText(k[0].toUpperCase(), x + 26, cy + 50);
+      c.fillStyle = k[2]; c.font = "800 " + (k[1].length > 10 ? 36 : 42) + "px " + F; c.fillText(cortaTxt(c, k[1], cw - 40), x + 26, cy + 112);
+    });
+    // Leyenda
+    var y = cy + ch + 52;
+    c.font = "600 22px " + F;
+    c.fillStyle = VERDE; c.fillText("●", M, y); c.fillStyle = GRIS; c.fillText("Entradas de dinero", M + 30, y);
+    c.fillStyle = ROJO; c.fillText("●", M + 290, y); c.fillStyle = GRIS; c.fillText("Gastos y retiros", M + 320, y);
+    y += 34;
+    // Movimientos, del más viejo al más nuevo, por mes
+    var mesAct = "";
+    l.forEach(function (x) {
+      var mm = String(x.fecha || "").slice(0, 7);
+      if (mm !== mesAct) {
+        mesAct = mm;
+        var delMes = l.filter(function (z) { return String(z.fecha || "").indexOf(mm) === 0; }).reduce(function (s, z) { return s + z.monto; }, 0);
+        y += 26;
+        c.fillStyle = "rgba(255,255,255,.05)"; c.fillRect(M - 16, y, W - 2 * M + 32, 46);
+        c.font = "800 22px " + F; c.fillStyle = HUESO; c.textAlign = "left"; c.fillText(fmes(mm).toUpperCase(), M, y + 31);
+        c.textAlign = "right"; c.fillStyle = delMes < 0 ? ROJO : VERDE; c.fillText(conSigno(delMes), W - M, y + 31);
+        y += CAB_MES - 26;
+      }
+      var mas = x.monto > 0, col = mas ? VERDE : ROJO;
+      c.fillStyle = col; c.fillRect(M - 16, y + 18, 5, FILA - 36);
+      c.textAlign = "left";
+      c.fillStyle = GRIS; c.font = "600 22px " + F; c.fillText(fdate(x.fecha), M + 6, y + 44);
+      c.fillStyle = HUESO; c.font = "700 28px " + F; c.fillText(cortaTxt(c, x.t, 560), M + 140, y + 44);
+      c.fillStyle = GRIS; c.font = "500 21px " + F; c.fillText(cortaTxt(c, x.d, 560), M + 140, y + 76);
+      c.textAlign = "right";
+      c.fillStyle = col; c.font = "800 32px " + F; c.fillText(conSigno(x.monto), W - M, y + 46);
+      c.fillStyle = GRIS; c.font = "600 20px " + F; c.fillText("Saldo " + (x.saldo < 0 ? "−" : "") + money(Math.abs(x.saldo)), W - M, y + 77);
+      y += FILA;
+      c.fillStyle = LINEA; c.fillRect(M, y - 1, W - 2 * M, 1);
+    });
+    // Pie
+    c.textAlign = "center"; c.fillStyle = GRIS; c.font = "600 22px " + F;
+    c.fillText("Saldo final: " + (saldo < 0 ? "−" : "") + money(Math.abs(saldo)) + " · ONYX FIT", W / 2, y + 70);
+    cv.toBlob(function (blob) {
+      b.disabled = false;
+      if (!blob) return toast("No se pudo crear la imagen", true);
+      var nombre = "cuenta-enrique-" + hoy() + ".png";
+      var f = typeof File === "function" ? new File([blob], nombre, { type: "image/png" }) : null;
+      // En el celular abre «Compartir» (WhatsApp, Fotos…); en la compu la descarga
+      if (f && matchMedia("(pointer: coarse)").matches && navigator.canShare && navigator.canShare({ files: [f] })) {
+        navigator.share({ files: [f], title: "Cuenta de Enrique" }).catch(function () {});
+      } else {
+        var a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = nombre;
+        document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000);
+        toast("Imagen descargada: " + nombre);
+      }
+    }, "image/png");
+  }).catch(function (er) { b.disabled = false; fallo(er); });
+}
+$("#enr-export").addEventListener("click", function () { if (listo()) exportarEnr(); });
 // Gasto pagado desde la cuenta de Enrique: personal (solo baja tu saldo) o del negocio (también cuenta en Inversión)
 function elegirGastoEnr() {
   abrirHoja("¿De qué fue el gasto?",
@@ -3437,6 +3543,7 @@ function encargosParaVenta() {
 }
 function abrirVenta(v, pre) {
   var e = v || Object.assign({ fecha: hoy(), metodo: "Efectivo", items: [{}] }, pre || {});
+  var divV = ventaDividida(e);
   var opEnc = v ? [] : encargosParaVenta(), encSel = null;
   abrirHoja(v ? "Editar venta" : "Nueva venta",
     (opEnc.length ? '<div class="campo"><label for="v-enc">Usar un encargo (opcional)</label><select id="v-enc"><option value="">— Ninguno: la anoto desde cero —</option>' +
@@ -3451,7 +3558,11 @@ function abrirVenta(v, pre) {
     '<div class="campo"><label for="v-env">Envío que pagaste tú</label><input id="v-env" inputmode="numeric" value="' + (num(e.envio) || "") + '" placeholder="$0 (opcional)" autocomplete="off"></div></div>' +
     '<p class="pista" style="margin:-6px 0 0">El descuento baja lo que te pagaron. El envío que pagas tú (paquetería) se resta de tu ganancia: no lo anotes también como gasto.</p>' +
     '<div class="total"><span id="v-totl">Total</span><b id="v-total">$0</b></div>' +
-    '<div class="campo"><span class="lbl" id="v-metl">Pago</span>' + segHTML("v-met", METODOS, e.metodo || "Efectivo").replace('class="seg"', 'class="seg seg--wrap seg--pago"') + "</div>" +
+    '<div class="campo"><span class="lbl" id="v-metl">Pago</span>' + segHTML("v-met", METODOS.concat(DIVIDIDO), divV ? DIVIDIDO : e.metodo || "Efectivo").replace('class="seg"', 'class="seg seg--wrap seg--pago"') + "</div>" +
+    '<div class="campo quien-parte" id="v-div"' + (divV ? "" : " hidden") + '><p class="pista" style="margin:0">Una parte entró a la cuenta de Enrique y otra te la pagaron a ti.</p>' +
+    '<div class="dos"><div class="campo"><label for="v-denr">Entró a Cuenta Enrique</label><input id="v-denr" inputmode="numeric" placeholder="$0" value="' + (divV ? esc(divV.enr) : "") + '" autocomplete="off"></div>' +
+    '<div class="campo"><span class="lbl">Lo tuyo</span><b class="quien-yo" id="v-dyo">$0</b></div></div>' +
+    '<small>¿Cómo te pagó lo tuyo?</small>' + segHTML("v-dmet", MIS_METODOS, divV ? divV.met : "Efectivo").replace('class="seg"', 'class="seg seg--wrap"') + "</div>" +
     '<div class="campo"><span class="lbl">Por dónde llegó (opcional)</span>' + segOpc("v-canal", CANALES, e.canal) + "</div>" +
     '<div class="campo"><span class="lbl">Entrega (opcional)</span>' + segOpc("v-ciudad", CIUDADES, e.ciudad) + "</div>" +
     '<div class="dos"><div class="campo"><label for="v-cli">Cliente (opcional)</label><input id="v-cli" value="' + esc(e.cliente || "") + '" placeholder="Nombre" autocomplete="off"></div>' +
@@ -3482,10 +3593,22 @@ function abrirVenta(v, pre) {
     $("#v-total").textContent = money(tot);
     $("#v-totl").textContent = des ? "Total (" + money(sub) + " − " + money(des) + " de descuento)" : "Total";
     $("#v-total").className = des > sub ? "debe" : "";
+    var div = segVal("v-met") === DIVIDIDO, resto = restoVenta(tot);
+    $("#v-div").hidden = !div;
+    if (div) { var en = num($("#v-denr").value), yo = $("#v-dyo"); yo.textContent = en > resto ? "Enrique no puede recibir más de " + money(resto) : money(resto - en); yo.classList.toggle("debe", en > resto); }
     var info = $("#v-encinfo"); if (!info) return;
     info.innerHTML = encSel ? "Quita las prendas que no se llevó y agrega las que sí: solo se descuenta del inventario lo que quede aquí." +
       (num(encSel.anticipo) ? "<br><b>Anticipo de " + esc(folioTxt(encSel) || "este encargo") + ": " + money(encSel.anticipo) + " (" + esc(encSel.anticipoMetodo || "sin método") + ") · te falta cobrar " + money(Math.max(0, tot - num(encSel.anticipo))) + "</b>" : "") : "";
   }
+  function restoVenta(tot) {
+    if (v) return Math.max(0, tot - pagosFijos(v.pagos).reduce(function (s, p) { return s + num(p.monto); }, 0));
+    var ant = encSel ? Math.min(num(encSel.anticipo), tot) : 0;
+    var sal = saldoV.total && $("#v-usarsaldo") && $("#v-usarsaldo").checked ? Math.min(saldoV.total, tot - ant) : 0;
+    return Math.max(0, tot - ant - sal);
+  }
+  $("#v-met").addEventListener("click", function () { setTimeout(upd, 0); });
+  $("#v-denr").addEventListener("input", upd);
+  $("#v-saldo").addEventListener("change", upd);
   conectarRenglones(caja, "venta", upd);
   if (!v) (e.items && e.items.length ? agrupar(e.items) : [{}]).forEach(function (it) { agregarRenglon(caja, it, "venta"); });
   // Al elegir un encargo se llenan sus prendas y el cliente; después ajustas lo que al final se llevó
@@ -3530,15 +3653,24 @@ function abrirVenta(v, pre) {
     var yaHabia = null, usarSaldo = !v && saldoV.total && $("#v-usarsaldo") && $("#v-usarsaldo").checked, saldoIds = saldoV.encs.map(function (e) { return e.id; });
     if (usarSaldo) dato.saldoUsado = saldoV.total; else if (v && v.saldoUsado) dato.saldoUsado = v.saldoUsado;
     // Pagos separados: el anticipo (con su método), el saldo a favor y el resto con el método elegido
-    if (v) { if (v.pagos) { var otros = v.pagos.slice(0, -1).reduce(function (s, p) { return s + num(p.monto); }, 0); dato.pagos = v.pagos.map(function (p, k, l) { return k === l.length - 1 && !p.anticipo && p.metodo !== "Saldo a favor" ? { metodo: dato.metodo, monto: Math.max(0, dato.total - otros) } : p; }); } }
+    var pg = [], falta = dato.total;
+    if (v) { pg = clon(pagosFijos(v.pagos)); falta -= pg.reduce(function (s, p) { return s + num(p.monto); }, 0); }
     else {
-      var pg = [], falta = dato.total;
       var ant = encSel ? Math.min(num(encSel.anticipo), falta) : 0;
       if (ant) { pg.push({ metodo: encSel.anticipoMetodo || "Sin anotar", monto: ant, anticipo: true }); falta -= ant; }
       var sal = usarSaldo ? Math.min(saldoV.total, falta) : 0;
       if (sal) { pg.push({ metodo: "Saldo a favor", monto: sal }); falta -= sal; }
-      if (pg.length) { if (falta > 0) pg.push({ metodo: dato.metodo, monto: falta }); dato.pagos = pg; }
     }
+    falta = Math.max(0, falta);
+    // Dividido: una parte a la cuenta de Enrique y lo demás con tu método
+    if (dato.metodo === DIVIDIDO) {
+      var enr = num($("#v-denr").value), miMet = segVal("v-dmet") || "Efectivo";
+      if (!enr) { toast("Anota cuánto entró a la cuenta de Enrique"); $("#v-denr").focus(); return; }
+      if (enr > falta) { toast("A la cuenta de Enrique no puede entrar más de " + money(falta), true); $("#v-denr").focus(); return; }
+      if (enr === falta) { dato.metodo = ENRIQUE; pg.push({ metodo: ENRIQUE, monto: enr }); }
+      else { pg.push({ metodo: ENRIQUE, monto: enr }); pg.push({ metodo: miMet, monto: falta - enr }); }
+      dato.pagos = pg;
+    } else if (pg.length) { if (falta > 0) pg.push({ metodo: dato.metodo, monto: falta }); dato.pagos = pg; }
     ev.target.disabled = true;
     cambiar("ven", function (l) {
       // Un encargo tiene una sola venta: si un intento anterior ya la guardó (se cayó el internet), no se repite
@@ -3582,7 +3714,7 @@ function corregirVenta(v) {
   confirmar("¿Corregir las prendas?", "Esta venta se anula" + (vuelven ? " y " + (vuelven === 1 ? "la pieza que se descontó regresa" : "las " + vuelven + " piezas que se descontaron regresan") + " al inventario" : "") +
     ". Enseguida se abre una venta nueva con los mismos datos: corrige las prendas y toca «Guardar venta». Si la cierras sin guardar, la venta queda anulada.", "Corregir", function () {
     borrarVenta(v).then(function () {
-      abrirVenta(null, { cliente: v.cliente, tel: v.tel, fecha: v.fecha, metodo: v.metodo, canal: v.canal, ciudad: v.ciudad, notas: v.notas, encargoId: v.encargoId || null, descuento: v.descuento, envio: v.envio,
+      abrirVenta(null, { cliente: v.cliente, tel: v.tel, fecha: v.fecha, metodo: v.metodo, pagos: v.pagos, canal: v.canal, ciudad: v.ciudad, notas: v.notas, encargoId: v.encargoId || null, descuento: v.descuento, envio: v.envio,
         items: (v.items || []).map(function (i) { return { prod: i.prod, invId: i.invId, color: i.color, talla: i.talla, precio: i.precio }; }) });
       toast("Venta anulada: corrige las prendas y guarda");
     }, fallo);
@@ -3964,6 +4096,7 @@ function quitarMarca(nombre) {
 function categoriaDe(nombre) {
   var t = norm(nombre);
   if (/\b(belt|beanie|hat|bag)s?\b|cintur|gorro|gorra|mochila/.test(t)) return "accesorios";
+  if (/conjunto|tracksuit|chandal|\bset\b|two.?piece/.test(t)) return "conjuntos";
   if (/compres/.test(t)) return "compresion";
   if (/hoodie|zip|sudadera|jacket|chamarra/.test(t)) return "hoodies";
   if (/tank|sleeveless|sin manga|stringer/.test(t)) return "tanks";

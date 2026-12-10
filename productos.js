@@ -5,7 +5,7 @@
 
   - precio: número sin signo ni comas (1200). null = «Consultar».
   - precioAntes: opcional; precio anterior que sale tachado.
-  - categoria: "compresion", "hoodies", "baggy", "shorts", "playeras", "tanks" o "accesorios".
+  - categoria: "compresion", "hoodies", "baggy", "conjuntos", "shorts", "playeras", "tanks" o "accesorios".
   - g5: true = va en la sección G5 en lugar de la tienda.
   - colores: cada color con nombre, tono (bolita) y fotos (nombres en img/productos/; sin extensión = .webp).
   - original: true SOLO si la prenda está confirmada como original.
@@ -1867,7 +1867,7 @@ window.ONYX_PRODUCTOS = [
     "marca": "Nike",
     "nombre": "Nike Set",
     "precio": 700,
-    "categoria": "baggy",
+    "categoria": "conjuntos",
     "g5": true,
     "oculto": true,
     "tallas": [

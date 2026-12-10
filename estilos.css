@@ -564,3 +564,4 @@ html.ficha-abierta { overflow: hidden; }
 .producto__chip--g5 { background: var(--rojo); color: #fff; }
 .producto__precio s, .ficha__precio s { color: var(--hueso-3); font-weight: 600; font-size: 0.7em; margin-right: 6px; text-decoration-thickness: 2px; }
 .ficha__g5 { background: var(--rojo); color: #fff; }
+.filtro[hidden] { display: none; }

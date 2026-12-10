@@ -141,6 +141,7 @@
     compresion: "compresion compression",
     hoodies: "hoodie hoodies sudadera zip-up zip up chamarra",
     baggy: "baggy sweats pants pantalon jogger",
+    conjuntos: "conjunto conjuntos set tracksuit pants sudadera",
     shorts: "short shorts",
     playeras: "playera playeras tee camiseta",
     tanks: "tank tanks top",
@@ -356,6 +357,8 @@
   /* Filtros: categoría + disponibilidad + marca, combinados */
   var F = { cat: "todo", disp: "todo", marca: "", q: "" };
   var filtros = document.querySelectorAll(".filtro");
+  // Sin prendas de esa categoría en la tienda, su filtro no sale (p. ej. Conjuntos mientras no haya)
+  filtros.forEach(function (b) { if (b.dataset.cat !== "todo" && !productos.some(function (p) { return !p.g5 && p.categoria === b.dataset.cat; })) b.hidden = true; });
   var inputQ = document.getElementById("f-q");
   var avisoG5 = document.getElementById("f-g5");
   function coincide(el) {
