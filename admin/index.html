@@ -2195,6 +2195,7 @@ function pintarEnc() {
       (wa ? '<a class="btn btn--chico" href="' + wa + '" target="_blank" rel="noopener">' + waBtnTxt(e) + "</a>" : "") +
       (e.tel ? '<button class="btn btn--chico btn--linea" data-act="tel">Copiar número</button>' : "") +
       (claveCliente(e.cliente, e.tel) ? '<button class="btn btn--chico btn--linea" data-act="cliente">Cliente</button>' : "") +
+      (e.estado !== "cancelado" ? '<button class="btn btn--chico btn--linea" data-act="nota">Nota</button>' : "") +
       '<button class="btn btn--chico btn--linea" data-act="editar">Editar</button></div></article>';
   }).join("");
 }
@@ -2252,6 +2253,7 @@ function pintarVen() {
       (v.notas ? '<p class="nota">' + esc(v.notas) + "</p>" : "") +
       '<div class="acciones">' + (wa ? '<a class="btn btn--chico" href="' + wa + '" target="_blank" rel="noopener">WhatsApp</a>' : "") +
       (claveCliente(v.cliente, v.tel) ? '<button class="btn btn--chico btn--linea" data-act="cliente">Cliente</button>' : "") +
+      '<button class="btn btn--chico btn--linea" data-act="nota">Nota</button>' +
       '<button class="btn btn--chico btn--linea" data-act="editar">Editar</button></div></article>';
   });
   $("#list-ven").innerHTML = html;
@@ -2552,6 +2554,7 @@ $("#list-enc").addEventListener("click", function (e) {
   if (act === "editar") return abrirEncargo(enc);
   if (act === "cliente") return abrirCliente(claveDe(enc));
   if (act === "tel") return copiar(digitos(enc.tel), "Número copiado");
+  if (act === "nota") return notaImagen("enc", enc, b);
   if (act === "sig") {
     var sig = ESTADOS[enc.estado].sig;
     if (sig === "entregado") return abrirVenta(null, { encargoId: enc.id });
@@ -2570,6 +2573,7 @@ $("#list-ven").addEventListener("click", function (e) {
   var b = e.target.closest("[data-act]"); if (!b || !listo()) return;
   var v = D.ven.find(function (x) { return x.id === b.closest(".tarjeta").dataset.id; }); if (!v) return;
   if (b.dataset.act === "cliente") return abrirCliente(claveDe(v));
+  if (b.dataset.act === "nota") return notaImagen("ven", v, b);
   abrirVenta(v);
 });
 $("#list-inv").addEventListener("click", function (e) {
@@ -3446,24 +3450,131 @@ function exportarEnr() {
     // Pie
     c.textAlign = "center"; c.fillStyle = GRIS; c.font = "600 22px " + F;
     c.fillText("Saldo final: " + (saldo < 0 ? "−" : "") + money(Math.abs(saldo)) + " · ONYX FIT", W / 2, y + 70);
-    cv.toBlob(function (blob) {
-      b.disabled = false;
-      if (!blob) return toast("No se pudo crear la imagen", true);
-      var nombre = "cuenta-enrique-" + hoy() + ".png";
-      var f = typeof File === "function" ? new File([blob], nombre, { type: "image/png" }) : null;
-      // En el celular abre «Compartir» (WhatsApp, Fotos…); en la compu la descarga
-      if (f && matchMedia("(pointer: coarse)").matches && navigator.canShare && navigator.canShare({ files: [f] })) {
-        navigator.share({ files: [f], title: "Cuenta de Enrique" }).catch(function () {});
-      } else {
-        var a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = nombre;
-        document.body.appendChild(a); a.click(); a.remove();
-        setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000);
-        toast("Imagen descargada: " + nombre);
-      }
-    }, "image/png");
+    entregarImagen(cv, "cuenta-enrique-" + hoy() + ".png", "Cuenta de Enrique", b);
   }).catch(function (er) { b.disabled = false; fallo(er); });
 }
 $("#enr-export").addEventListener("click", function () { if (listo()) exportarEnr(); });
+// En el celular abre «Compartir» (WhatsApp, Fotos…); en la compu la descarga
+function entregarImagen(cv, nombre, titulo, b) {
+  cv.toBlob(function (blob) {
+    if (b) b.disabled = false;
+    if (!blob) return toast("No se pudo crear la imagen", true);
+    var f = typeof File === "function" ? new File([blob], nombre, { type: "image/png" }) : null;
+    if (f && matchMedia("(pointer: coarse)").matches && navigator.canShare && navigator.canShare({ files: [f] })) {
+      navigator.share({ files: [f], title: titulo }).catch(function () {});
+    } else {
+      var a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = nombre;
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000);
+      toast("Imagen descargada: " + nombre);
+    }
+  }, "image/png");
+}
+
+/* Nota para el cliente (encargo o venta) como imagen: prendas, total, anticipo y lo que resta.
+   No lleva tus notas internas, costos ni el envío que pagaste; «Cuenta Enrique» sale como «Transferencia». */
+var EDO_CLIENTE = { pendiente: "Anotado · por pedir", pedido: "Pedido a tienda", llego: "Listo para entregar", entregado: "Entregado", cancelado: "Cancelado" };
+function metodoCliente(m) { return m === ENRIQUE ? "Transferencia" : m === DIVIDIDO ? "" : m || ""; }
+function fechaLarga(iso) { var p = diaLocal(iso || hoy()).split("-"); return Number(p[2]) + " de " + MESES_L[Number(p[1]) - 1] + " de " + p[0]; }
+function rrect(c, x, y, w, h, r) { c.beginPath(); if (c.roundRect) c.roundRect(x, y, w, h, r); else c.rect(x, y, w, h); }
+function notaImagen(tipo, x, b) {
+  var esEnc = tipo === "enc", items = agrupar(x.items || []);
+  if (!items.length) return toast("No tiene prendas para hacer la nota", true);
+  var VERDE = "#3ccf8a", ROJO = "#f04444", AMARILLO = "#f2b33d", HUESO = "#f4f4ef", GRIS = "#a3a6ab", LINEA = "rgba(255,255,255,.09)";
+  var F = '"Archivo", "Segoe UI", system-ui, sans-serif';
+  var enc = esEnc ? x : x.encargoId ? D.enc.find(function (e) { return e.id === x.encargoId; }) : null, folio = folioTxt(enc);
+  var sub = totalDe(x.items), lineas = [], fin;
+  if (esEnc) {
+    var ant = num(x.anticipo), resta = Math.max(0, sub - ant);
+    lineas.push(["Total", money(sub), HUESO]);
+    if (ant) lineas.push(["Anticipo", "−" + money(ant), VERDE]);
+    fin = resta ? ["Resta por pagar", money(resta), ROJO] : ["Pagado", money(sub), VERDE];
+  } else {
+    var des = num(x.descuento);
+    if (des) { lineas.push(["Subtotal", money(sub), HUESO]); lineas.push(["Descuento", "−" + money(des), VERDE]); }
+    // Pagos juntados por cómo se pagaron (el anticipo va aparte)
+    var pg = {}, orden = [];
+    (x.pagos && x.pagos.length ? x.pagos : [{ metodo: x.metodo, monto: x.total }]).forEach(function (p) {
+      var m = metodoCliente(p.metodo), k = (p.anticipo ? "Anticipo" : "Pagado") + (m ? " · " + m : "");
+      if (!(k in pg)) { pg[k] = 0; orden.push(k); }
+      pg[k] += num(p.monto);
+    });
+    orden.forEach(function (k) { lineas.push([k, money(pg[k]), GRIS]); });
+    fin = ["Total", money(x.total), HUESO];
+  }
+  var edo = esEnc ? (x.estado === "llego" && x.deInventario ? "Apartado · listo para entregar" : EDO_CLIENTE[x.estado] || EDO_CLIENTE.pendiente) : "Pagado";
+  var edoCol = !esEnc || x.estado === "llego" || x.estado === "entregado" ? VERDE : x.estado === "cancelado" ? ROJO : AMARILLO;
+  var W = 1080, M = 64, FILA = 156, LIN = 58;
+  var yItems = 520, cajaH = 44 + lineas.length * LIN + (lineas.length ? 24 : 0) + 64;
+  var H = yItems + 40 + items.length * FILA + 44 + cajaH + 230;
+  var cv = document.createElement("canvas"); cv.width = W; cv.height = H;
+  var c = cv.getContext("2d");
+  if (b) b.disabled = true;
+  var fotos = items.map(function (i) { return fotoDe(i.invId ? porId(i.invId) : porNombre(i.prod), i.color); });
+  Promise.all([cargarImg("../img/logo.svg"), document.fonts ? document.fonts.ready : null].concat(fotos.map(function (s) { return s ? cargarImg(s) : null; }))).then(function (r) {
+    var logo = r[0], imgs = r.slice(2);
+    c.fillStyle = "#111315"; c.fillRect(0, 0, W, H);
+    c.fillStyle = ROJO; c.fillRect(0, 0, W, 8);
+    c.textBaseline = "alphabetic";
+    // Cabecera: logo y folio
+    if (logo) { var lh = 64, lw = logo.width && logo.height ? lh * logo.width / logo.height : 200; c.drawImage(logo, M, 64, lw, lh); }
+    if (folio) {
+      c.textAlign = "right"; c.fillStyle = GRIS; c.font = "700 22px " + F; c.fillText("FOLIO", W - M, 84);
+      c.fillStyle = HUESO; c.font = "800 46px " + F; c.fillText(folio, W - M, 132);
+    }
+    c.textAlign = "left";
+    c.fillStyle = HUESO; c.font = "800 60px " + F; c.fillText(esEnc ? "Nota de encargo" : "Nota de compra", M, 236);
+    c.fillStyle = GRIS; c.font = "500 26px " + F; c.fillText(fechaLarga(esEnc ? x.creado : x.fecha), M, 280);
+    // Cliente y estado
+    var cy = 322, ch = 140;
+    c.fillStyle = "rgba(255,255,255,.06)"; rrect(c, M, cy, W - 2 * M, ch, 18); c.fill();
+    c.font = "700 22px " + F; var pw = c.measureText(edo.toUpperCase()).width + 44;
+    c.fillStyle = edoCol === VERDE ? "rgba(60,207,138,.15)" : edoCol === ROJO ? "rgba(240,68,68,.15)" : "rgba(242,179,61,.15)";
+    rrect(c, W - M - 28 - pw, cy + 46, pw, 48, 24); c.fill();
+    c.fillStyle = edoCol; c.textAlign = "center"; c.fillText(edo.toUpperCase(), W - M - 28 - pw / 2, cy + 78);
+    c.textAlign = "left"; c.fillStyle = GRIS; c.fillText("CLIENTE", M + 32, cy + 52);
+    c.fillStyle = HUESO; c.font = "800 38px " + F; c.fillText(cortaTxt(c, x.cliente || "Cliente", W - 2 * M - pw - 100), M + 32, cy + 104);
+    // Prendas
+    var y = yItems, piezas = items.reduce(function (s, i) { return s + i.cant; }, 0);
+    c.font = "700 22px " + F; c.fillStyle = GRIS; c.fillText("PRENDAS", M, y);
+    c.textAlign = "right"; c.fillText(piezas + (piezas === 1 ? " pieza" : " piezas"), W - M, y);
+    y += 40; c.fillStyle = LINEA; c.fillRect(M, y - 14, W - 2 * M, 1);
+    items.forEach(function (i, k) {
+      var fw = 112, fh = Math.round(fw * 812 / 720), fy = y + (FILA - fh) / 2 - 6, im = imgs[k];
+      c.save(); rrect(c, M, fy, fw, fh, 14); c.clip();
+      c.fillStyle = "#22262a"; c.fillRect(M, fy, fw, fh);
+      if (im) { var s = Math.max(fw / im.width, fh / im.height), dw = im.width * s, dh = im.height * s; c.drawImage(im, M + (fw - dw) / 2, fy + (fh - dh) / 2, dw, dh); }
+      c.restore();
+      var tx = M + fw + 30, pre = num(i.precio);
+      c.textAlign = "right"; c.fillStyle = HUESO; c.font = "800 32px " + F; c.fillText(pre ? money(pre * i.cant) : "", W - M, y + 66);
+      if (i.cant > 1 && pre) { c.fillStyle = GRIS; c.font = "600 22px " + F; c.fillText(i.cant + " × " + money(pre), W - M, y + 102); }
+      c.textAlign = "left";
+      c.fillStyle = HUESO; c.font = "700 30px " + F; c.fillText(cortaTxt(c, (i.cant > 1 ? i.cant + "× " : "") + (i.prod || "Prenda"), W - M - tx - 210), tx, y + 66);
+      c.fillStyle = GRIS; c.font = "500 24px " + F; c.fillText(cortaTxt(c, [i.color, i.talla ? "Talla " + i.talla : ""].filter(Boolean).join(" · "), W - M - tx - 210), tx, y + 102);
+      y += FILA;
+      c.fillStyle = LINEA; c.fillRect(M, y - 14, W - 2 * M, 1);
+    });
+    // Cuentas
+    y += 30;
+    c.fillStyle = "rgba(255,255,255,.06)"; rrect(c, M, y, W - 2 * M, cajaH, 18); c.fill();
+    var ly = y + 22;
+    lineas.forEach(function (l) {
+      ly += LIN;
+      c.font = "600 28px " + F; c.textAlign = "left"; c.fillStyle = GRIS; c.fillText(l[0], M + 32, ly);
+      c.textAlign = "right"; c.fillStyle = l[2]; c.font = "700 30px " + F; c.fillText(l[1], W - M - 32, ly);
+    });
+    if (lineas.length) { ly += 30; c.fillStyle = LINEA; c.fillRect(M + 32, ly - 4, W - 2 * M - 64, 1); }
+    ly += 60;
+    c.textAlign = "left"; c.fillStyle = HUESO; c.font = "800 34px " + F; c.fillText(fin[0], M + 32, ly);
+    c.textAlign = "right"; c.fillStyle = fin[2]; c.font = "800 46px " + F; c.fillText(fin[1], W - M - 32, ly + 4);
+    // Pie
+    y += cajaH + 100;
+    c.textAlign = "center"; c.fillStyle = HUESO; c.font = "800 34px " + F; c.fillText("¡Gracias por tu compra!", W / 2, y);
+    c.fillStyle = GRIS; c.font = "600 24px " + F; c.fillText("@onyxfit.mx · onyxfitmx.com", W / 2, y + 48);
+    var nom = norm(x.cliente || "cliente").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "") || "cliente";
+    entregarImagen(cv, "nota-" + (folio ? folio.slice(1) + "-" : "") + nom + "-" + diaLocal(esEnc ? x.creado : x.fecha) + ".png", "Nota ONYX FIT", b);
+  }).catch(function (er) { if (b) b.disabled = false; fallo(er); });
+}
 // Gasto pagado desde la cuenta de Enrique: personal (solo baja tu saldo) o del negocio (también cuenta en Inversión)
 function elegirGastoEnr() {
   abrirHoja("¿De qué fue el gasto?",
