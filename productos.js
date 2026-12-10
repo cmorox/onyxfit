@@ -479,20 +479,6 @@ window.ONYX_PRODUCTOS = [
     "sobrePedido": true,
     "colores": [
       {
-        "nombre": "Black Wash",
-        "tono": "#2a2c30",
-        "fotos": [
-          "yla-ghost-zip-black-1",
-          "yla-ghost-zip-black-2"
-        ],
-        "enExistencia": [
-          "S",
-          "M",
-          "L",
-          "XL"
-        ]
-      },
-      {
         "nombre": "Café deslavado",
         "tono": "#4b3a42",
         "fotos": [
