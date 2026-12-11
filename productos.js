@@ -344,9 +344,7 @@ window.ONYX_PRODUCTOS = [
           "yla-golds-hoodie-black-1",
           "yla-golds-hoodie-black-2"
         ],
-        "enExistencia": [
-          "M"
-        ]
+        "enExistencia": []
       },
       {
         "nombre": "Gris jaspeado",
