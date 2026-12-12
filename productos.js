@@ -23,6 +23,7 @@ window.ONYX_PRODUCTOS = [
     "precio": 1250,
     "categoria": "compresion",
     "original": true,
+    "sobrePedido": true,
     "colores": [
       {
         "nombre": "Midnight",
@@ -30,6 +31,9 @@ window.ONYX_PRODUCTOS = [
         "fotos": [
           "youngla-color-mxdtyyub",
           "youngla-color-mxdtyy2s"
+        ],
+        "enExistencia": [
+          "M"
         ]
       },
       {
@@ -38,6 +42,9 @@ window.ONYX_PRODUCTOS = [
         "fotos": [
           "gymshark-onyx-v5-red-compression-tee-color-mxdtwd0w",
           "gymshark-onyx-v5-red-compression-tee-color-mxdtwcgv"
+        ],
+        "enExistencia": [
+          "S"
         ]
       }
     ]
@@ -49,6 +56,7 @@ window.ONYX_PRODUCTOS = [
     "precio": 1300,
     "categoria": "compresion",
     "original": true,
+    "sobrePedido": true,
     "colores": [
       {
         "nombre": "Rojo",
@@ -56,6 +64,9 @@ window.ONYX_PRODUCTOS = [
         "fotos": [
           "gymshark-onyx-v5-compression-longsleeve-color-mxdty0g0",
           "gymshark-onyx-v5-compression-longsleeve-color-mxdty009"
+        ],
+        "enExistencia": [
+          "S"
         ]
       }
     ]
@@ -67,6 +78,7 @@ window.ONYX_PRODUCTOS = [
     "precio": 1250,
     "categoria": "compresion",
     "original": true,
+    "sobrePedido": true,
     "colores": [
       {
         "nombre": "Negro",
@@ -74,6 +86,9 @@ window.ONYX_PRODUCTOS = [
         "fotos": [
           "gymshark-onyx-v1-black-compression-tee-negro-mxdtucgu",
           "gymshark-onyx-v1-black-compression-tee-negro-mxdtud1g"
+        ],
+        "enExistencia": [
+          "M"
         ]
       },
       {
@@ -83,6 +98,9 @@ window.ONYX_PRODUCTOS = [
           "youngla-onyx-v1-red-compression-tee-rojo-mxdtsnaw",
           "youngla-onyx-v1-red-compression-tee-rojo-mxdtsmcx",
           "youngla-onyx-v1-red-compression-tee-rojo-mxdtslet"
+        ],
+        "enExistencia": [
+          "M"
         ]
       },
       {
@@ -91,6 +109,9 @@ window.ONYX_PRODUCTOS = [
         "fotos": [
           "gymshark-onyx-v1-blue-compression-tee-azul-mxdtrqpy",
           "gymshark-onyx-v1-blue-compression-tee-azul-mxdtrr4x"
+        ],
+        "enExistencia": [
+          "M"
         ]
       }
     ]
