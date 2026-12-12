@@ -1759,17 +1759,19 @@ function prendasTxt(items) {
 // Mensaje según cómo va el encargo
 function mensajeEnc(e) {
   var nom = String(e.cliente || "").trim().split(/\s+/)[0], hola = "Hola" + (nom ? " " + nom : "") + ", ";
-  var tot = totalDe(e.items), ant = num(e.anticipo), resta = Math.max(0, tot - ant), pr = prendasTxt(e.items);
+  var tot = totalEnc(e), ant = num(e.anticipo), resta = Math.max(0, tot - ant), pr = prendasTxt(e.items), des = num(e.descuento);
   if (e.estado === "llego" && e.deInventario) return hola + "ya tengo apartado tu pedido: " + pr + ". " + (resta ? "Te resta " + money(resta) + ". " : "Ya está pagado. ") + "¿Cuándo te lo entrego?";
   if (e.estado === "llego") return hola + "ya llegó tu pedido: " + pr + ". " + (resta ? "Te resta " + money(resta) + ". " : "Ya está pagado. ") + "¿Cuándo te lo entrego?";
   if (e.estado === "pedido") return hola + "ya pedí tu encargo: " + pr + ". Te aviso en cuanto llegue.";
-  if (e.estado === "pendiente") return hola + "quedó anotado tu encargo: " + pr + ". Total " + money(tot) + (ant ? ", anticipo " + money(ant) + ", resta " + money(resta) : "") + ".";
+  if (e.estado === "pendiente") return hola + "quedó anotado tu encargo: " + pr + ". Total " + money(tot) + (des ? " (ya con " + money(des) + " de descuento)" : "") + (ant ? ", anticipo " + money(ant) + ", resta " + money(resta) : "") + ".";
   return "";
 }
 function waBtnTxt(e) { return e.estado === "llego" ? (e.deInventario ? "Avisar que está listo" : "Avisar que llegó") : e.estado === "pedido" ? "Avisar que ya lo pedí" : e.estado === "pendiente" ? "Confirmar por WhatsApp" : "WhatsApp"; }
 function fmtTel(t) { var d = digitos(t); return d.length === 10 ? d.slice(0, 3) + " " + d.slice(3, 6) + " " + d.slice(6) : (t || ""); }
 function nuevoId() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
 function totalDe(items) { return (items || []).reduce(function (s, i) { return s + num(i.precio); }, 0); }
+// Total de un encargo: la suma de sus prendas menos su descuento (lo que el cliente va a pagar)
+function totalEnc(e) { return Math.max(0, totalDe(e.items) - num(e.descuento)); }
 function clon(o) { return JSON.parse(JSON.stringify(o)); }
 
 var ESTADOS = {
@@ -2171,7 +2173,7 @@ function pintarHoy() {
   var act = D.enc.filter(function (e) { return ACTIVOS.indexOf(e.estado) >= 0; });
   var entregar = D.enc.filter(function (e) { return e.estado === "llego"; });
   var pedir = D.enc.filter(function (e) { return e.estado === "pendiente"; }), nPedir = pedir.reduce(function (s, e) { return s + (e.items || []).length; }, 0);
-  var cobrar = act.reduce(function (s, e) { return s + Math.max(0, totalDe(e.items) - num(e.anticipo)); }, 0);
+  var cobrar = act.reduce(function (s, e) { return s + Math.max(0, totalEnc(e) - num(e.anticipo)); }, 0);
   $("#h-entregar").textContent = OK ? entregar.length : "–";
   $("#h-cobrar").textContent = OK ? money(cobrar) : "–";
   $("#h-pedir").textContent = OK ? nPedir : "–";
@@ -2188,7 +2190,7 @@ function pintarHoy() {
     algo = true;
     html += '<div class="hoy__sec"><h3>Por entregar</h3><button type="button" class="mini" data-hoy="ver-entregar">Ver en Encargos</button></div>';
     html += entregar.slice().sort(function (a, b) { return String(a.actualizado || a.creado).localeCompare(String(b.actualizado || b.creado)); }).map(function (e) {
-      var tot = totalDe(e.items), resta = Math.max(0, tot - num(e.anticipo)), wa = waMsg(e.tel, mensajeEnc(e)), n = (e.items || []).length;
+      var tot = totalEnc(e), resta = Math.max(0, tot - num(e.anticipo)), wa = waMsg(e.tel, mensajeEnc(e)), n = (e.items || []).length;
       return '<article class="tarjeta" data-enc="' + esc(e.id) + '"><div class="tarjeta__cab"><div class="tarjeta__quien"><h3>' + (e.folio ? '<span style="color:var(--hueso-3);font-weight:600">' + folioTxt(e) + "</span> " : "") + esc(e.cliente || "Sin nombre") + "</h3><p>" +
         n + (n === 1 ? " prenda" : " prendas") + " · llegó " + esc(hace(e.actualizado || e.creado)) + "</p></div>" +
         '<span class="prod__precio"><b class="' + (resta ? "debe" : "") + '">' + (resta ? "Resta " + money(resta) : "Pagado") + "</b></span></div>" +
@@ -2262,7 +2264,7 @@ function pintarEnc() {
   var act = D.enc.filter(function (e) { return ACTIVOS.indexOf(e.estado) >= 0; });
   $("#s-porpedir").textContent = OK ? D.enc.filter(function (e) { return e.estado === "pendiente"; }).reduce(function (s, e) { return s + (e.items || []).length; }, 0) : "–";
   $("#s-porentregar").textContent = OK ? D.enc.filter(function (e) { return e.estado === "llego"; }).length : "–";
-  $("#s-porcobrar").textContent = OK ? money(act.reduce(function (s, e) { return s + Math.max(0, totalDe(e.items) - num(e.anticipo)); }, 0)) : "–";
+  $("#s-porcobrar").textContent = OK ? money(act.reduce(function (s, e) { return s + Math.max(0, totalEnc(e) - num(e.anticipo)); }, 0)) : "–";
   $$("[data-encf]").forEach(function (x) { x.setAttribute("aria-pressed", String(UI.encF === x.dataset.encf)); });
   var cuenta = { activos: act.length, todos: D.enc.length };
   Object.keys(ESTADOS).forEach(function (k) { cuenta[k] = D.enc.filter(function (e) { return e.estado === k; }).length; });
@@ -2280,10 +2282,11 @@ function pintarEnc() {
     return;
   }
   $("#list-enc").innerHTML = l.map(function (e) {
-    var st = ESTADOS[e.estado] || ESTADOS.pendiente, tot = totalDe(e.items), ant = num(e.anticipo), resta = Math.max(0, tot - ant), wa = waMsg(e.tel, mensajeEnc(e));
+    var st = ESTADOS[e.estado] || ESTADOS.pendiente, tot = totalEnc(e), ant = num(e.anticipo), resta = Math.max(0, tot - ant), wa = waMsg(e.tel, mensajeEnc(e));
     return '<article class="tarjeta" data-id="' + esc(e.id) + '"><div class="tarjeta__cab"><div class="tarjeta__quien"><h3>' + (e.folio ? '<span style="color:var(--hueso-3);font-weight:600">' + folioTxt(e) + "</span> " : "") + esc(e.cliente || "Sin nombre") + "</h3><p>" +
       (e.tel ? esc(fmtTel(e.tel)) + " · " : "") + esc(fdate(e.creado)) + " (" + hace(e.creado) + ")</p></div>" +
       '<span class="pildora st-' + esc(e.estado) + '">' + estadoTxt(e) + "</span></div>" + renglonesHTML(e.items) +
+      (num(e.descuento) ? '<p class="pista" style="margin:6px 0 0">Descuento ' + money(e.descuento) + " (ya restado del total)</p>" : "") +
       '<div class="cuentas"><span>Total <b>' + money(tot) + "</b></span><span>Anticipo <b>" + money(ant) + '</b></span><span class="' + (resta && ACTIVOS.indexOf(e.estado) >= 0 ? "debe" : "") + '">Resta <b>' + money(resta) + "</b></span></div>" +
       (e.notas ? '<p class="nota">' + esc(e.notas) + "</p>" : "") +
       (e.cancelado && e.cancelado.anticipo ? '<p class="nota"><span class="aviso-r' + (e.cancelado.destino === "saldo" && !e.cancelado.usado ? " aviso-r--verde" : "") + '">' + esc(textoCancelado(e)) + "</span></p>" : "") +
@@ -3056,7 +3059,8 @@ function abrirEncargo(enc, pre) {
     '<div class="campo"><label for="f-tel">WhatsApp</label><input id="f-tel" inputmode="tel" value="' + esc(e.tel || "") + '" placeholder="10 dígitos" autocomplete="off"></div></div>' +
     '<div class="sug sug--cli" id="f-csug" hidden></div><div class="cli-pista" id="f-cpista"></div>' +
     '<div class="campo"><span class="lbl">Qué pidió</span><div id="f-items" style="display:flex;flex-direction:column;gap:8px"></div><button type="button" class="btn btn--chico" id="f-add" style="align-self:flex-start">+ Otra prenda</button></div>' +
-    '<div class="total"><span>Total</span><b id="f-total">$0</b></div>' +
+    '<div class="dos"><div class="campo"><label for="f-desc">Descuento (opcional)</label><input id="f-desc" inputmode="numeric" value="' + (num(e.descuento) || "") + '" placeholder="$0" autocomplete="off"><small>Se resta del total. Al registrar la venta pasa solo.</small></div><div></div></div>' +
+    '<div class="total"><span id="f-totl">Total</span><b id="f-total">$0</b></div>' +
     '<div class="dos"><div class="campo"><label for="f-ant">Anticipo</label><input id="f-ant" inputmode="numeric" value="' + (e.anticipo ? esc(e.anticipo) : "") + '" placeholder="$0">' +
       '<div id="f-antm"' + (num(e.anticipo) ? "" : " hidden") + '><small>¿Cómo te lo pagó?</small>' + segHTML("f-antmet", METODOS, e.anticipoMetodo || "Transferencia").replace('class="seg"', 'class="seg seg--wrap seg--pago"') + "</div></div>" +
     '<div class="campo"><label for="f-est">Estado</label><select id="f-est"' + (ACTIVOS.indexOf(e.estado) < 0 ? " disabled" : "") + ">" +
@@ -3093,7 +3097,14 @@ function abrirEncargo(enc, pre) {
       : (Number((stockVisible(f.invId)[f.color] || {})[f.talla]) || 0) > 0 ? "la que tienes ya está apartada para otro encargo por entregar" : "no la tienes en tu inventario";
     hp.innerHTML = '<small style="display:block;margin-top:6px">«Ya lo tengo» se activa cuando todo lo del encargo está en tu inventario. ' + esc(que) + ": " + porque + (falta.length > 1 ? " (y " + (falta.length - 1) + " más)" : "") + ".</small>";
   }
-  function upd() { $("#f-total").textContent = money(totalDe(leerRenglones(caja))); revisarInv(); }
+  function upd() {
+    var sub = totalDe(leerRenglones(caja)), des = num($("#f-desc").value);
+    $("#f-total").textContent = money(Math.max(0, sub - des));
+    $("#f-totl").textContent = des ? "Total (" + money(sub) + " − " + money(des) + " de descuento)" : "Total";
+    $("#f-total").className = des > sub ? "debe" : "";
+    revisarInv();
+  }
+  $("#f-desc").addEventListener("input", upd);
   conectarRenglones(caja, "encargo", upd);
   (e.items && e.items.length ? agrupar(e.items) : [{}]).forEach(function (it) { agregarRenglon(caja, it, "encargo"); });
   upd();
@@ -3103,13 +3114,15 @@ function abrirEncargo(enc, pre) {
     var items = leerRenglones(caja), cliente = $("#f-cli").value.trim(), tel = $("#f-tel").value.trim();
     if (!cliente && !tel) { toast("Pon al menos el nombre o el número"); return; }
     if (!items.length) { toast("Anota qué prenda pidió"); return; }
-    var totF = totalDe(items), antF = num($("#f-ant").value);
+    var subF = totalDe(items), desF = num($("#f-desc").value), totF = subF - desF, antF = num($("#f-ant").value);
+    if (desF && desF > subF) { toast("El descuento (" + money(desF) + ") es mayor que el total de las prendas (" + money(subF) + ")", true); $("#f-desc").focus(); return; }
     if (totF && antF > totF) { toast("El anticipo (" + money(antF) + ") es mayor que el total del encargo (" + money(totF) + "). Revisa los precios o el anticipo.", true); $("#f-ant").focus(); return; }
     var ahora = new Date().toISOString();
     var dato = { id: enc ? enc.id : nuevoId(), cliente: cliente, tel: tel, items: items, anticipo: num($("#f-ant").value), estado: $("#f-est").disabled && enc ? enc.estado : $("#f-est").value, notas: $("#f-not").value.trim(),
       creado: enc ? enc.creado : ahora, actualizado: ahora, ventaId: enc ? (enc.ventaId || null) : null, folio: enc ? (enc.folio || null) : null,
       canal: segVal("f-canal") || null, ciudad: segVal("f-ciudad") || null };
     if (dato.anticipo) dato.anticipoMetodo = segVal("f-antmet") || "Transferencia";
+    if (desF) dato.descuento = desF;
     if (enc && enc.entregado) dato.entregado = enc.entregado;
     if (enc && enc.cancelado) dato.cancelado = enc.cancelado;
     // Surtido con lo que ya tenías: al avisar al cliente dice «ya tengo apartado», no «ya llegó»
@@ -3607,10 +3620,11 @@ function notaImagen(tipo, x, b) {
   var enc = esEnc ? x : x.encargoId ? D.enc.find(function (e) { return e.id === x.encargoId; }) : null, folio = folioTxt(enc);
   var sub = totalDe(x.items), lineas = [], fin;
   if (esEnc) {
-    var ant = num(x.anticipo), resta = Math.max(0, sub - ant);
-    lineas.push(["Total", money(sub), HUESO]);
+    var ant = num(x.anticipo), desE = Math.min(num(x.descuento), sub), totE = sub - desE, resta = Math.max(0, totE - ant);
+    if (desE) { lineas.push(["Subtotal", money(sub), HUESO]); lineas.push(["Descuento", "−" + money(desE), VERDE]); }
+    lineas.push(["Total", money(totE), HUESO]);
     if (ant) lineas.push(["Anticipo", "−" + money(ant), VERDE]);
-    fin = resta ? ["Resta por pagar", money(resta), ROJO] : ["Pagado", money(sub), VERDE];
+    fin = resta ? ["Resta por pagar", money(resta), ROJO] : ["Pagado", money(totE), VERDE];
   } else {
     var des = num(x.descuento);
     if (des) { lineas.push(["Subtotal", money(sub), HUESO]); lineas.push(["Descuento", "−" + money(des), VERDE]); }
@@ -3864,6 +3878,8 @@ function abrirVenta(v, pre) {
     var its = encSel ? (encSel.items || []).map(function (i) { return { prod: i.prod, invId: i.invId, color: i.color, talla: i.talla, precio: i.precio }; }) : [{}];
     (its.length ? agrupar(its) : [{}]).forEach(function (it) { agregarRenglon(caja, it, "venta"); });
     $("#v-metl").textContent = encSel && num(encSel.anticipo) ? "¿Cómo te pagó el resto?" : "Pago";
+    // El descuento que le diste en el encargo pasa a la venta (lo puedes cambiar)
+    $("#v-desc").value = encSel && num(encSel.descuento) ? num(encSel.descuento) : "";
     if (encSel) {
       segPoner("v-canal", encSel.canal); segPoner("v-ciudad", encSel.ciudad);
       $("#v-cli").value = encSel.cliente || ""; $("#v-tel").value = encSel.tel || "";
@@ -4488,7 +4504,7 @@ function clientes() {
     var c = m[k];
     c.comprado = c.ven.reduce(function (s, v) { return s + num(v.total); }, 0);
     c.activos = c.enc.filter(function (e) { return ACTIVOS.indexOf(e.estado) >= 0; });
-    c.debe = c.activos.reduce(function (s, e) { return s + Math.max(0, totalDe(e.items) - num(e.anticipo)); }, 0);
+    c.debe = c.activos.reduce(function (s, e) { return s + Math.max(0, totalEnc(e) - num(e.anticipo)); }, 0);
     c.nombreReal = c.nombre;
     if (!c.nombre) c.nombre = c.tel ? fmtTel(c.tel) : "Sin nombre";
     c.ficha = fichaDe(c);
@@ -4624,7 +4640,7 @@ function abrirCliente(k) {
     '<div class="hist">' + regs.map(function (x) {
       var r = x.r;
       if (x.t === "enc") {
-        var st = ESTADOS[r.estado] || ESTADOS.pendiente, tot = totalDe(r.items), resta = Math.max(0, tot - num(r.anticipo));
+        var st = ESTADOS[r.estado] || ESTADOS.pendiente, tot = totalEnc(r), resta = Math.max(0, tot - num(r.anticipo));
         return '<article class="tarjeta"><div class="tarjeta__cab"><div class="tarjeta__quien"><h3>Encargo</h3><p>' + esc(fdate(r.creado)) + '</p></div><span class="pildora st-' + esc(r.estado) + '">' + estadoTxt(r) + "</span></div>" +
           renglonesHTML(r.items) + '<div class="cuentas"><span>Total <b>' + money(tot) + "</b></span><span>Anticipo <b>" + money(r.anticipo) + '</b></span><span class="' + (resta && ACTIVOS.indexOf(r.estado) >= 0 ? "debe" : "") + '">Resta <b>' + money(resta) + "</b></span></div>" +
           '<div class="acciones"><button type="button" class="btn btn--chico btn--linea" data-h="eenc" data-id="' + esc(r.id) + '">Editar</button></div></article>';
