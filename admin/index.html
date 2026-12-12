@@ -634,6 +634,7 @@ button.stat:hover { border-color: var(--hueso-3); }
       <div class="barra">
         <input class="buscar" id="q-inv" type="search" placeholder="Buscar prenda" autocomplete="off">
         <button class="btn" id="conteo">Conteo rápido</button>
+        <button class="btn" id="inv-pdf" title="Elige prendas y manda un PDF con foto, precio y link">PDF</button>
       </div>
       <div class="filtros" id="f-inv"></div>
       <div class="filtros filtros--sub" id="f-inv-tipo"></div>
@@ -2434,7 +2435,7 @@ function pintarResTalla(l) {
   var donde = UI.invTipo ? " de " + nomTipo(UI.invTipo).toLowerCase() : "";
   if (!filas.length) { box.innerHTML = '<div class="res-talla"><div class="res-talla__cab"><b>No tienes nada en talla ' + esc(t) + esc(donde) + '</b><button class="btn btn--chico btn--linea" data-act="quitar">Quitar filtro</button></div></div>'; return; }
   box.innerHTML = '<div class="res-talla"><div class="res-talla__cab"><span><b>Talla ' + esc(t) + "</b>" + esc(donde) + ": " + piezas + (piezas === 1 ? " pieza" : " piezas") + " en " + l.length + (l.length === 1 ? " prenda" : " prendas") + "</span>" +
-    '<span style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn btn--chico" data-act="copiar">Copiar para WhatsApp</button><button class="btn btn--chico btn--linea" data-act="quitar">Quitar filtro</button></span></div><ul>' +
+    '<span style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn btn--chico btn--rojo" data-act="pdf">Armar PDF</button><button class="btn btn--chico" data-act="copiar">Copiar para WhatsApp</button><button class="btn btn--chico btn--linea" data-act="quitar">Quitar filtro</button></span></div><ul>' +
     filas.map(function (f) { return "<li><span>" + esc(nombreDe(f.p)) + (f.c ? ' <span style="color:var(--hueso-3)">· ' + esc(f.c) + "</span>" : "") + "</span><b>" + f.n + (f.n === 1 ? " pieza" : " piezas") + "</b></li>"; }).join("") + "</ul></div>";
   UI.resTalla = "Lo que tengo en talla " + t + donde + ":\n" + filas.map(function (f) {
     return "• " + f.p.marca + " " + nombreDe(f.p) + (f.c ? " – " + f.c : "") + (f.p.precio != null ? " · " + money(f.p.precio) : "");
@@ -2508,6 +2509,7 @@ $("#f-inv-talla").addEventListener("click", function (e) { var b = e.target.clos
 $("#res-talla").addEventListener("click", function (e) {
   var b = e.target.closest("[data-act]"); if (!b) return;
   if (b.dataset.act === "copiar") copiar(UI.resTalla || "", "Lista copiada. Pégala en el chat del cliente.");
+  else if (b.dataset.act === "pdf") abrirPdfCliente();
   else if (b.dataset.act === "quitar") { UI.invTalla = ""; pintarInv(); }
 });
 $$("[data-encf]").forEach(function (b) { b.addEventListener("click", function () { UI.encF = UI.encF === b.dataset.encf ? "activos" : b.dataset.encf; pintarEnc(); }); });
@@ -2515,6 +2517,7 @@ $$("[data-invf]").forEach(function (b) { b.addEventListener("click", function ()
 $("#q-enc").addEventListener("input", pintarEnc);
 $("#q-ven").addEventListener("input", pintarVen);
 $("#q-inv").addEventListener("input", pintarInv);
+$("#inv-pdf").addEventListener("click", abrirPdfCliente);
 /* ---------- respaldo y Excel ----------
    El respaldo es un archivo con TODO (para guardarlo en tu compu o en Drive). El Excel son las ventas que estás viendo. */
 var K_RESP = "onyx-panel-respaldo";
@@ -3583,27 +3586,164 @@ function entregarImagen(cv, nombre, titulo, b) {
     entregarArchivo(blob, nombre, titulo);
   }, "image/png");
 }
-// PDF de una sola página con la imagen del canvas (ancho de hoja carta/A4, alto según la nota)
-function pdfDeCanvas(cv) {
-  var bin = atob(cv.toDataURL("image/jpeg", 0.92).split(",")[1]), jpg = new Uint8Array(bin.length);
-  for (var i = 0; i < bin.length; i++) jpg[i] = bin.charCodeAt(i);
-  var pw = 595.28, ph = Math.round(pw * cv.height / cv.width * 100) / 100, te = new TextEncoder();
-  var partes = [], len = 0, off = [];
+// PDF de varias páginas: cada página es la imagen de un canvas. «links» son zonas (en pixeles del canvas) que abren una URL al tocarlas.
+function pdfDePaginas(pags) {
+  var te = new TextEncoder(), partes = [], len = 0, off = [], n = 2, pw = 595.28, kids = [];
   function add(x) { if (typeof x === "string") x = te.encode(x); partes.push(x); len += x.length; }
-  function obj(n, txt) { off[n] = len; add(n + " 0 obj\n" + txt + "\nendobj\n"); }
-  var cont = "q " + pw + " 0 0 " + ph + " 0 0 cm /Im0 Do Q";
+  function obj(k, txt) { off[k] = len; add(k + " 0 obj\n" + txt + "\nendobj\n"); }
+  var plan = pags.map(function (pg) {
+    var o = { page: ++n, img: ++n, cont: ++n, annots: (pg.links || []).map(function () { return ++n; }) };
+    kids.push(o.page + " 0 R"); return o;
+  });
   add("%PDF-1.4\n%âãÏÓ\n");
   obj(1, "<< /Type /Catalog /Pages 2 0 R >>");
-  obj(2, "<< /Type /Pages /Kids [3 0 R] /Count 1 >>");
-  obj(3, "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 " + pw + " " + ph + "] /Resources << /XObject << /Im0 4 0 R >> >> /Contents 5 0 R >>");
-  off[4] = len;
-  add("4 0 obj\n<< /Type /XObject /Subtype /Image /Width " + cv.width + " /Height " + cv.height + " /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length " + jpg.length + " >>\nstream\n");
-  add(jpg); add("\nendstream\nendobj\n");
-  obj(5, "<< /Length " + cont.length + " >>\nstream\n" + cont + "\nendstream");
-  var xref = len, x = "xref\n0 6\n0000000000 65535 f \n";
-  for (var n = 1; n <= 5; n++) x += String(off[n]).padStart(10, "0") + " 00000 n \n";
-  add(x + "trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n" + xref + "\n%%EOF\n");
+  obj(2, "<< /Type /Pages /Kids [" + kids.join(" ") + "] /Count " + pags.length + " >>");
+  pags.forEach(function (pg, i) {
+    var cv = pg.cv, o = plan[i], s = pw / cv.width, ph = Math.round(cv.height * s * 100) / 100;
+    var bin = atob(cv.toDataURL("image/jpeg", pg.calidad || 0.92).split(",")[1]), jpg = new Uint8Array(bin.length);
+    for (var k = 0; k < bin.length; k++) jpg[k] = bin.charCodeAt(k);
+    obj(o.page, "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 " + pw + " " + ph + "] /Resources << /XObject << /Im0 " + o.img + " 0 R >> >> /Contents " + o.cont + " 0 R" +
+      (o.annots.length ? " /Annots [" + o.annots.map(function (a) { return a + " 0 R"; }).join(" ") + "]" : "") + " >>");
+    off[o.img] = len;
+    add(o.img + " 0 obj\n<< /Type /XObject /Subtype /Image /Width " + cv.width + " /Height " + cv.height + " /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length " + jpg.length + " >>\nstream\n");
+    add(jpg); add("\nendstream\nendobj\n");
+    var cont = "q " + pw + " 0 0 " + ph + " 0 0 cm /Im0 Do Q";
+    obj(o.cont, "<< /Length " + cont.length + " >>\nstream\n" + cont + "\nendstream");
+    (pg.links || []).forEach(function (l, j) {
+      var r = [l.x * s, ph - (l.y + l.h) * s, (l.x + l.w) * s, ph - l.y * s].map(function (v) { return Math.round(v * 100) / 100; });
+      obj(o.annots[j], "<< /Type /Annot /Subtype /Link /Rect [" + r.join(" ") + "] /Border [0 0 0] /A << /Type /Action /S /URI /URI (" + String(l.url).replace(/[\\()]/g, "\\$&") + ") >> >>");
+    });
+  });
+  var xref = len, x = "xref\n0 " + (n + 1) + "\n0000000000 65535 f \n";
+  for (var k = 1; k <= n; k++) x += String(off[k]).padStart(10, "0") + " 00000 n \n";
+  add(x + "trailer\n<< /Size " + (n + 1) + " /Root 1 0 R >>\nstartxref\n" + xref + "\n%%EOF\n");
   return new Blob(partes, { type: "application/pdf" });
+}
+// PDF de una sola página (la nota): ancho de hoja, alto según la imagen
+function pdfDeCanvas(cv) { return pdfDePaginas([{ cv: cv }]); }
+
+/* ---------- PDF para un cliente ----------
+   «¿Qué tienes en M?»: de lo que estás viendo en Inventario (búsqueda, tipo y talla) eliges prendas y sale un PDF
+   con foto, precio y tallas de cada una. Al tocar una prenda se abre su link en la página (onyxfitmx.com/p/…).
+   No lleva cuántas piezas tienes ni costos. */
+var WA_NEGOCIO = "527641144007"; // el mismo de la página (app.js)
+function vistaInv() {
+  var q = norm($("#q-inv").value);
+  return catalogo().filter(FILTROS_INV[UI.invF] || FILTROS_INV.todos).filter(function (p) { return deTipo(p) && conTalla(p) && buscaInv(p, q); });
+}
+// Un renglón por color con piezas (en la talla elegida, o en cualquiera si no elegiste talla)
+function opcionesPdf() {
+  var t = UI.invTalla, r = [];
+  vistaInv().forEach(function (p) {
+    var st = stockVisible(p.id);
+    (p.colores || []).forEach(function (c, ci) {
+      var s = st[c.nombre] || {};
+      var ts = t ? (Number(s[t]) > 0 ? [t] : []) : Object.keys(s).filter(function (k) { return Number(s[k]) > 0; }).sort(ordenTallas);
+      if (!ts.length) return;
+      r.push({ p: p, ci: ci, color: c.nombre, tallas: ts, link: p.oculto ? "" : linkPrenda(p, ci), nueva: !p.oculto && P.sinPublicar(p.id) });
+    });
+  });
+  return r;
+}
+function abrirPdfCliente() {
+  if (!listo()) return;
+  var ops = opcionesPdf(), t = UI.invTalla;
+  if (!ops.length) return toast(t ? "No tienes nada en talla " + t + " en lo que estás viendo" : "No hay prendas con piezas en lo que estás viendo. Cuenta tus piezas o quita filtros.", true);
+  abrirHoja("PDF para tu cliente",
+    '<p class="pista" style="margin:0">Palomea lo que le quieres mostrar. Cada prenda sale con foto, precio, tallas y su link a la página. No sale cuántas piezas tienes.</p>' +
+    '<div class="dos"><div class="campo"><label for="pc-cli">Para (opcional)</label><input id="pc-cli" placeholder="Nombre del cliente" autocomplete="off"></div>' +
+    '<div class="campo"><label for="pc-tit">Título</label><input id="pc-tit" value="' + esc(t ? "Lo que tengo en talla " + t : "Lo que tengo disponible") + '" autocomplete="off"></div></div>' +
+    '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><b id="pc-n"></b><span style="display:flex;gap:6px">' +
+      '<button type="button" class="btn btn--chico btn--linea" data-pc="todas">Todas</button><button type="button" class="btn btn--chico btn--linea" data-pc="ninguna">Ninguna</button></span></div>' +
+    '<ul class="elegir" id="pc-l" style="margin:0;max-height:none">' + ops.map(function (o, i) {
+      var f = fotoDe(o.p, o.color);
+      return '<li><label><input type="checkbox" data-i="' + i + '" checked>' + (f ? '<img src="' + esc(f) + '" alt="" loading="lazy">' : '<span class="sinfoto"></span>') +
+        '<span style="flex:1;min-width:0">' + esc(o.p.marca + " " + nombreDe(o.p)) + ((o.p.colores || []).length > 1 ? ' <span style="color:var(--hueso-3)">· ' + esc(o.color) + "</span>" : "") +
+        "<small>" + esc((o.tallas.length === 1 ? "Talla " : "Tallas ") + o.tallas.join(" · ")) + (o.p.precio != null ? " · " + money(o.p.precio) : "") + "</small>" +
+        (!o.link ? '<small style="color:var(--amarillo)">Sin link: está oculta en la página</small>' : o.nueva ? '<small style="color:var(--amarillo)">Aún no está en la página: toca «Publicar» antes de mandarlo</small>' : "") +
+        "</span></label></li>";
+    }).join("") + "</ul>",
+    '<button type="button" class="btn btn--linea" data-cerrar2>Cancelar</button><button type="button" class="btn btn--rojo" id="pc-ok">Crear PDF</button>');
+  function cuenta() {
+    var n = $$("#pc-l input:checked").length;
+    $("#pc-n").textContent = n + (n === 1 ? " prenda elegida" : " prendas elegidas");
+    $("#pc-ok").disabled = !n; $("#pc-ok").textContent = n ? "Crear PDF (" + n + ")" : "Crear PDF";
+  }
+  $("#pc-l").addEventListener("change", cuenta);
+  $$("[data-pc]").forEach(function (b) { b.addEventListener("click", function () { var v = b.dataset.pc === "todas"; $$("#pc-l input").forEach(function (x) { x.checked = v; }); cuenta(); }); });
+  cuenta();
+  $("#pc-ok").addEventListener("click", function (ev) {
+    var sel = $$("#pc-l input:checked").map(function (x) { return ops[Number(x.dataset.i)]; });
+    crearPdfCliente(sel, $("#pc-tit").value.trim() || "Lo que tengo disponible", $("#pc-cli").value.trim(), ev.target);
+  });
+}
+// 4 prendas por hoja (2 × 2), tamaño carta/A4 vertical
+function crearPdfCliente(sel, titulo, cliente, b) {
+  var W = 1240, H = 1754, M = 70, GAP = 40, CW = (W - 2 * M - GAP) / 2, FH = 500, CH = 664, Y0 = 296, POR = 4;
+  var HUESO = "#f4f4ef", GRIS = "#a3a6ab", ROJO = "#f04444", F = '"Archivo", "Segoe UI", system-ui, sans-serif';
+  var nPag = Math.ceil(sel.length / POR), fecha = fechaLarga(hoy()), txtB = b.textContent;
+  b.disabled = true; b.textContent = "Creando PDF…";
+  Promise.all([cargarImg("../img/logo.svg"), document.fonts ? document.fonts.ready : null].concat(sel.map(function (o) { var f = fotoDe(o.p, o.color); return f ? cargarImg(f) : null; }))).then(function (r) {
+    var logo = r[0], imgs = r.slice(2), pags = [];
+    for (var pi = 0; pi < nPag; pi++) {
+      var cv = document.createElement("canvas"); cv.width = W; cv.height = H;
+      var c = cv.getContext("2d"), links = [];
+      c.fillStyle = "#111315"; c.fillRect(0, 0, W, H);
+      c.fillStyle = ROJO; c.fillRect(0, 0, W, 8);
+      c.textBaseline = "alphabetic";
+      // Cabecera
+      if (logo) { var lh = 56, lw = logo.width && logo.height ? lh * logo.width / logo.height : 180; c.drawImage(logo, M, 54, lw, lh); }
+      c.textAlign = "right"; c.fillStyle = GRIS; c.font = "600 24px " + F;
+      c.fillText(fecha, W - M, 80);
+      if (nPag > 1) c.fillText("Página " + (pi + 1) + " de " + nPag, W - M, 114);
+      c.textAlign = "left"; c.fillStyle = HUESO; c.font = "800 58px " + F; c.fillText(cortaTxt(c, titulo, W - 2 * M), M, 200);
+      c.fillStyle = GRIS; c.font = "500 27px " + F;
+      c.fillText(cortaTxt(c, [cliente ? "Para " + cliente : "", sel.length + (sel.length === 1 ? " prenda" : " prendas"), "toca una para ver más fotos"].filter(Boolean).join(" · "), W - 2 * M), M, 246);
+      // Prendas
+      sel.slice(pi * POR, pi * POR + POR).forEach(function (o, k) {
+        var x = M + (k % 2) * (CW + GAP), y = Y0 + Math.floor(k / 2) * (CH + 32), im = imgs[pi * POR + k], p = o.p;
+        c.save(); rrect(c, x, y, CW, CH, 22); c.clip();
+        c.fillStyle = "#1c1f22"; c.fillRect(x, y, CW, CH);
+        c.fillStyle = "#22262a"; c.fillRect(x, y, CW, FH);
+        c.beginPath(); c.rect(x, y, CW, FH); c.clip(); // la foto no se mete en la zona del texto
+        if (im) { var s = Math.max(CW / im.width, FH / im.height), dw = im.width * s, dh = im.height * s; c.drawImage(im, x + (CW - dw) / 2, y + (FH - dh) / 2, dw, dh); }
+        c.restore();
+        var tx = x + 28, ancho = CW - 56, pre = p.precio != null ? money(p.precio) : "Consultar";
+        // Precio (con el de antes tachado si tiene)
+        c.textAlign = "right"; c.fillStyle = HUESO; c.font = "800 36px " + F; c.fillText(pre, x + CW - 28, y + FH + 54);
+        var wPre = c.measureText(pre).width;
+        if (p.precioAntes && p.precio != null && p.precioAntes > p.precio) {
+          var an = money(p.precioAntes); c.fillStyle = GRIS; c.font = "600 24px " + F; c.fillText(an, x + CW - 40 - wPre, y + FH + 52);
+          var wa = c.measureText(an).width; c.fillRect(x + CW - 40 - wPre - wa, y + FH + 44, wa, 2); wPre += wa + 12;
+        }
+        c.textAlign = "left"; c.fillStyle = GRIS; c.font = "700 21px " + F; c.fillText(cortaTxt(c, String(p.marca || "").toUpperCase(), ancho - wPre - 16), tx, y + FH + 50);
+        c.fillStyle = HUESO; c.font = "700 31px " + F; c.fillText(cortaTxt(c, nombreDe(p), ancho), tx, y + FH + 96);
+        c.fillStyle = GRIS; c.font = "500 24px " + F;
+        var det = [(p.colores || []).length > 1 ? o.color : "", (o.tallas.length === 1 ? "Talla " : "Tallas ") + o.tallas.join(" · ")].filter(Boolean).join(" · ");
+        var ver = o.link ? "VER PRENDA ›" : "";
+        c.font = "800 21px " + F; var wVer = ver ? c.measureText(ver).width + 16 : 0;
+        c.font = "500 24px " + F; c.fillText(cortaTxt(c, det, ancho - wVer), tx, y + FH + 136);
+        if (ver) { c.textAlign = "right"; c.fillStyle = HUESO; c.font = "800 21px " + F; c.fillText(ver, x + CW - 28, y + FH + 136); links.push({ x: x, y: y, w: CW, h: CH, url: o.link }); }
+      });
+      // Pie: WhatsApp del negocio (también se puede tocar)
+      c.textAlign = "center"; c.fillStyle = GRIS; c.font = "600 24px " + F;
+      c.fillText("Pídela por WhatsApp: 764 114 4007 · @onyxfit.mx · onyxfitmx.com", W / 2, H - 52);
+      links.push({ x: M, y: H - 96, w: W - 2 * M, h: 66, url: "https://wa.me/" + WA_NEGOCIO });
+      pags.push({ cv: cv, links: links, calidad: 0.86 });
+    }
+    var pdf = pdfDePaginas(pags);
+    var nom = norm(cliente).replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
+    var nombre = "onyx-fit-" + (UI.invTalla ? "talla-" + norm(UI.invTalla).replace(/[^a-z0-9]+/g, "") : "disponible") + (nom ? "-" + nom : "") + ".pdf";
+    pags[0].cv.toBlob(function (png) {
+      var url = png ? URL.createObjectURL(png) : "";
+      abrirHoja("PDF listo",
+        (url ? '<img src="' + url + '" alt="Primera hoja del PDF" style="display:block;width:100%;max-width:360px;margin:0 auto;border-radius:12px">' : "") +
+        '<p class="pista" style="text-align:center;margin:12px 0 0">' + sel.length + (sel.length === 1 ? " prenda" : " prendas") + " en " + nPag + (nPag === 1 ? " hoja" : " hojas") + ". Al tocar una prenda en el PDF se abre en la página con sus fotos.</p>",
+        '<button type="button" class="btn btn--linea" data-cerrar2>Cerrar</button><button type="button" class="btn btn--rojo" id="pc-mandar">Mandar PDF</button>');
+      $("#pc-mandar").addEventListener("click", function () { entregarArchivo(pdf, nombre, titulo); });
+      if (url) hoja.addEventListener("close", function () { URL.revokeObjectURL(url); }, { once: true });
+    }, "image/jpeg", 0.8);
+  }).catch(function (er) { b.disabled = false; b.textContent = txtB; fallo(er); });
 }
 
 /* Nota para el cliente (encargo o venta) como imagen: prendas, total, anticipo y lo que resta.
