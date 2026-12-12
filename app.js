@@ -30,20 +30,8 @@
   /* ---------- Tienda ---------- */
   var rejilla = document.getElementById("rejilla");
   var rejillaG5 = document.getElementById("rejilla-g5");
-  var rejillaBat = document.getElementById("rejilla-bat");
-  var rejillas = [rejilla, rejillaG5, rejillaBat].filter(Boolean);
+  var rejillas = [rejilla, rejillaG5].filter(Boolean);
 
-  /* Preventa (temporal): su propia pestaña junto a Tienda y G5, que se abre con onyxfitmx.com/batman.
-     Se quita sola a la hora de cierre. Para alargarla, cambia «hasta»; para otra preventa, cambia nombre e ids. */
-  var PREVENTA = {
-    nombre: "Batman",
-    hasta: new Date("2026-12-11T11:00:00-06:00"), // viernes 11 de diciembre, 11:00 am (hora del centro de México)
-    ids: ["batman-classics-hoodie", "batman-graphic-zip-up", "batman-origins-zip-up", "batman-armored-hoodie-v2",
-      "batman-face-tee", "batman-classics-tee", "batman-beaters-3-pack", "batman-face-sweats", "batman-armored-sweats-v2",
-      "batman-sketch-sweats", "batman-baggy-sweats", "batman-weightlifting-belt", "batman-beanie"]
-  };
-  function preventaAbierta() { return Date.now() < PREVENTA.hasta.getTime(); }
-  function enPreventa(p) { return preventaAbierta() && PREVENTA.ids.indexOf((p._base || p).id) >= 0 && !p.g5 && !p.agotado; }
   function enRejillas(tipo, fn, opciones) {
     rejillas.forEach(function (r) { r.addEventListener(tipo, fn, opciones); });
   }
@@ -97,7 +85,6 @@
   }
   function mensajeTexto(p, color) {
     var titulo = p.marca + " " + p.nombre;
-    if (enPreventa(p)) return "Hola ONYX FIT, quiero apartar con $200 la " + titulo + " en color " + color + " de la preventa " + PREVENTA.nombre + ". ¿Qué tallas hay?";
     var ex = existencia(p, color);
     if (ex && ex.length && !p.agotado) return "Hola ONYX FIT, me interesa la " + titulo + " en color " + color + " que vi en su página. ¿Qué tallas tienen?";
     if (p.sobrePedido) return "Hola ONYX FIT, quiero pedir la " + titulo + " en color " + color + " (sobre pedido) que vi en su página. ¿Qué tallas puedo pedir?";
@@ -162,7 +149,6 @@
       var pedido = !p.sobrePedido ? "no" : !ex.length ? "si" : ofrecidas.some(function (t) { return ex.indexOf(t) < 0; }) ? "mixto" : "no";
       // Con alguna talla en existencia no lleva etiqueta: las demás tallas salen con reloj en la ficha
       var chip = p.agotado ? '<span class="producto__chip producto__chip--agotado">Agotado</span>'
-        : enPreventa(p) ? '<span class="producto__chip producto__chip--preventa"><svg><use href="#i-bat"/></svg>Preventa</span>'
         : p.g5 ? '<span class="producto__chip producto__chip--g5">G5</span>'
         : pedido === "si" ? '<span class="producto__chip producto__chip--pedido"><svg><use href="#i-reloj"/></svg>Sobre pedido</span>' : "";
       var precio = precioHTML(p, "Consultar");
@@ -210,24 +196,8 @@
     document.querySelectorAll("[data-n=g5]").forEach(function (s) { s.textContent = nG5; });
   }
 
-  /* Pestaña de la preventa: sus prendas (cada color, en el orden del catálogo) y la cuenta regresiva */
-  var hayPreventa = false;
-  if (rejillaBat) {
-    rejillaBat.innerHTML = productos.map(function (p, idx) { return enPreventa(p) ? tarjeta(p, idx) : ""; }).join("");
-    hayPreventa = rejillaBat.children.length > 0;
-    document.querySelectorAll("[data-n=batman]").forEach(function (s) { s.textContent = rejillaBat.children.length; });
-    var cuentaBat = document.getElementById("bat-cuenta");
-    var pintarCuenta = function () {
-      var ms = PREVENTA.hasta.getTime() - Date.now();
-      if (ms <= 0) { cuentaBat.textContent = "La preventa ya cerró."; return; }
-      var min = Math.floor(ms / 60000), d = Math.floor(min / 1440), h = Math.floor(min % 1440 / 60), m = min % 60;
-      cuentaBat.innerHTML = "Cierra en <b>" + (d ? d + (d === 1 ? " día " : " días ") : "") + (d || h ? h + " h " : "") + (d ? "" : m + " min") + "</b>";
-    };
-    if (cuentaBat && hayPreventa) { pintarCuenta(); setInterval(pintarCuenta, 30000); }
-  }
-  document.querySelectorAll("[data-preventa]").forEach(function (a) { a.hidden = !hayPreventa; });
   var selVistas = document.getElementById("vistas");
-  if (selVistas) selVistas.hidden = !(hayPreventa || (rejillaG5 && rejillaG5.children.length));
+  if (selVistas) selVistas.hidden = !(rejillaG5 && rejillaG5.children.length);
 
   /* «Recién llegado» (celular): una tarjeta por prenda, en el orden del catálogo (las nuevas van primero) */
   var filaRecien = document.getElementById("recien-fila");
@@ -249,20 +219,14 @@
   var vistas = document.querySelectorAll(".vista");
   var panelTienda = document.getElementById("panel-tienda");
   var panelG5 = document.getElementById("g5");
-  var panelBat = document.getElementById("batman");
   function verVista(v, subir) {
     if (v === "g5" && (!panelG5 || !rejillaG5 || !rejillaG5.children.length)) v = "tienda";
-    if (v === "batman" && (!panelBat || !hayPreventa)) v = "tienda";
     vistas.forEach(function (b) {
       var activo = b.dataset.vista === v;
       b.classList.toggle("activa", activo);
       b.setAttribute("aria-selected", activo ? "true" : "false");
     });
     if (panelTienda) panelTienda.hidden = v !== "tienda";
-    if (panelBat) {
-      panelBat.hidden = v !== "batman";
-      if (v === "batman") panelBat.querySelectorAll(".producto").forEach(function (el) { el.classList.add("visible"); });
-    }
     if (panelG5) {
       panelG5.hidden = v !== "g5";
       if (v === "g5") panelG5.querySelectorAll(".producto").forEach(function (el) { el.classList.add("visible"); });
@@ -279,13 +243,10 @@
   document.querySelectorAll('a[href="#tienda"], [data-ir-filtro]').forEach(function (a) {
     a.addEventListener("click", function () { verVista("tienda"); });
   });
-  document.querySelectorAll('a[href="#batman"]').forEach(function (a) {
-    a.addEventListener("click", function (e) { e.preventDefault(); verVista("batman", true); });
-  });
   if (location.hash === "#g5") verVista("g5", true);
-  // onyxfitmx.com/batman (el link de las historias) llega aquí como /#batman
+  // onyxfitmx.com/batman (link viejo de las historias de la preventa) llega aquí como /#batman: abre la Tienda
   if (location.hash === "#batman") {
-    verVista("batman", true);
+    verVista("tienda", true);
     history.replaceState(null, "", location.pathname + location.search);
   }
 
@@ -473,7 +434,6 @@
     var titulo = base.marca + " " + base.nombre;
     var ex = existencia(base, color);
     var hay = ex && ex.indexOf(talla) >= 0;
-    if (talla && enPreventa(base)) return conEnlace("Hola ONYX FIT, quiero apartar con $200 la " + titulo + " en color " + color + ", talla " + talla + ", de la preventa " + PREVENTA.nombre + ".", base, color);
     if (talla && base.sobrePedido && !hay) return conEnlace("Hola ONYX FIT, quiero pedir la " + titulo + " en color " + color + ", talla " + talla + " (sobre pedido), que vi en su página.", base, color);
     if (talla) return conEnlace("Hola ONYX FIT, me interesa la " + titulo + " en color " + color + ", talla " + talla + ", que vi en su página. ¿La tienen disponible?", base, color);
     return mensaje(base, color);
@@ -514,7 +474,6 @@
     fInfo.innerHTML =
       '<span class="producto__marca">' + escapar(base.marca) + "</span>" +
       (base.g5 ? '<span class="ficha__pedido ficha__g5">Sección G5</span>' : "") +
-      (enPreventa(base) ? '<span class="ficha__pedido ficha__preventa"><svg><use href="#i-bat"/></svg>Preventa: aparta con $200 y liquidas al recibirla</span>' : "") +
       (todoPedido || mixto ? '<span class="ficha__pedido"><svg><use href="#i-reloj"/></svg>' +
         (mixto ? "Tallas con reloj: sobre pedido, llegan en " + ENTREGA_SOBRE_PEDIDO
           : "Sobre pedido · entrega en " + ENTREGA_SOBRE_PEDIDO) + "</span>" : "") +
@@ -525,14 +484,13 @@
         '<p class="ficha__nota">' + (mixto && actual.talla && !pedirTalla ? "Esta talla la tenemos lista para entregar."
           : pedirTalla ? "Esta talla la pedimos a la tienda oficial de " + escapar(base.marca) + ": llega en " + ENTREGA_SOBRE_PEDIDO + "."
           : mixto ? "Las tallas sin reloj las tenemos listas; las que tienen reloj las pedimos a la tienda oficial de " + escapar(base.marca) + "."
-          : enPreventa(base) ? "Preventa abierta hasta el viernes 11 de diciembre a las 11:00 am. Elige tu talla y apártala con $200."
           : todoPedido ? "La pedimos en tu talla a la tienda oficial de " + escapar(base.marca) + "."
           : base.g5 ? "Quedan pocas tallas de esta pieza. Elige la tuya y te confirmamos si sigue disponible."
           : "Elige tu talla y te confirmamos si está disponible.") + "</p></div>" +
       '<div class="ficha__bloque"><p class="ficha__etiqueta">Color: <b>' + escapar(c.nombre) + "</b></p>" + colores + "</div>" +
       // Sin talla, el botón pide elegirla; con talla, la lleva en el texto y en el mensaje
       (actual.talla
-        ? '<a class="btn btn--rojo ficha__pedir" href="' + enlaceWA(mensajeFicha(base, c.nombre, actual.talla)) + '" target="_blank" rel="noopener"><svg><use href="#i-wa"/></svg>' + (enPreventa(base) ? "Apartar talla " + escapar(actual.talla) + " con $200" : "Pedir talla " + escapar(actual.talla) + (pedirTalla ? " sobre pedido" : " por WhatsApp")) + "</a>"
+        ? '<a class="btn btn--rojo ficha__pedir" href="' + enlaceWA(mensajeFicha(base, c.nombre, actual.talla)) + '" target="_blank" rel="noopener"><svg><use href="#i-wa"/></svg>' + "Pedir talla " + escapar(actual.talla) + (pedirTalla ? " sobre pedido" : " por WhatsApp") + "</a>"
         : '<button type="button" class="btn ficha__pedir ficha__pedir--falta">Elige tu talla</button>') +
       '<ul class="ficha__lista">' +
         (base.original ? "<li>Prenda original " + escapar(base.marca.split(" ")[0]) + "</li>" : "") +

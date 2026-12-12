@@ -18,7 +18,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,62..125,100..900;1,62..125,100..900&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="estilos.css?v=100">
+  <link rel="stylesheet" href="estilos.css?v=101">
 </head>
 <body>
 
@@ -30,8 +30,6 @@
     <symbol id="i-arrow" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M5 12h14M13 6l6 6-6 6"/></symbol>
     <symbol id="i-compartir" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M12 3v12M7 8l5-5 5 5M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></symbol>
     <!-- Murciélago: dibujo propio (no es el logo oficial de DC) -->
-    <symbol id="i-bat" viewBox="12 19 176 70"><path fill="currentColor" d="M 100 38 L 103.5 38 L 107 21 L 110.5 39 Q 115 42 121 41 C 142 40 162 30 185 35 Q 169 39 166 57 Q 155 50 140 62 Q 126 58 117 74 Q 106 72 100 87 Q 94 72 83 74 Q 74 58 60 62 Q 45 50 34 57 Q 31 39 15 35 C 38 30 58 40 79 41 Q 85 42 89.5 39 L 93 21 L 96.5 38 L 100 38 Z"/></symbol>
-    <symbol id="i-batlogo" viewBox="0 0 200 110"><ellipse cx="100" cy="55" rx="99" ry="53" fill="#111315"/><ellipse cx="100" cy="55" rx="94" ry="48" fill="#f2c230"/><path fill="#111315" d="M 100 38 L 103.5 38 L 107 21 L 110.5 39 Q 115 42 121 41 C 142 40 162 30 185 35 Q 169 39 166 57 Q 155 50 140 62 Q 126 58 117 74 Q 106 72 100 87 Q 94 72 83 74 Q 74 58 60 62 Q 45 50 34 57 Q 31 39 15 35 C 38 30 58 40 79 41 Q 85 42 89.5 39 L 93 21 L 96.5 38 L 100 38 Z"/></symbol>
     <symbol id="i-reloj" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></g></symbol>
     <symbol id="i-cerrar" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M6 6l12 12M18 6L6 18"/></symbol>
   </svg>
@@ -46,13 +44,11 @@
       <span>Encargos de YoungLA</span>
       <span>Sin aduana ni impuestos de importación</span>
       <span>Pedidos por WhatsApp o DM</span>
-      <span data-preventa hidden>Preventa Batman: aparta con $200</span>
       <span aria-hidden="true">Entregas en Pachuca y Xicotepec</span>
       <span aria-hidden="true">Envíos a todo México</span>
       <span aria-hidden="true">Encargos de YoungLA</span>
       <span aria-hidden="true">Sin aduana ni impuestos de importación</span>
       <span aria-hidden="true">Pedidos por WhatsApp o DM</span>
-      <span aria-hidden="true" data-preventa hidden>Preventa Batman: aparta con $200</span>
     </div>
   </div>
 
@@ -62,7 +58,6 @@
       <a href="#inicio" class="menu__logo" aria-label="ONYX FIT, inicio"><img src="img/logo.svg" alt="ONYX FIT" width="160" height="48"></a>
       <nav class="menu__links" aria-label="Principal">
         <a href="#tienda">Tienda</a>
-        <a href="#batman" data-preventa hidden>Batman</a>
         <a href="#g5" data-g5 hidden>G5</a>
         <a href="#marcas">Marcas</a>
         <a href="#encargos">Encargos</a>
@@ -76,7 +71,6 @@
     </div>
     <nav class="menu-movil" id="menu-movil" aria-label="Menú móvil" hidden>
       <a href="#tienda">Tienda</a>
-      <a href="#batman" data-preventa hidden>Batman</a>
       <a href="#g5" data-g5 hidden>G5</a>
       <a href="#marcas">Marcas</a>
       <a href="#encargos">Encargos</a>
@@ -150,10 +144,9 @@
 
     <!-- Tienda -->
     <section class="seccion contenedor" id="tienda" aria-labelledby="t-tienda">
-      <!-- Selector Tienda | Batman | G5 (sale si hay prendas en G5 o una preventa abierta; ver PREVENTA en app.js) -->
+      <!-- Selector Tienda | G5 (sale si hay prendas en G5) -->
       <div class="vistas" id="vistas" role="tablist" aria-label="Sección" hidden>
         <button class="vista activa" data-vista="tienda" role="tab" aria-selected="true" aria-controls="panel-tienda">Tienda<small data-n="tienda"></small></button>
-        <button class="vista vista--bat" data-vista="batman" role="tab" aria-selected="false" aria-controls="batman" data-preventa hidden><svg aria-hidden="true"><use href="#i-bat"/></svg>Batman<small data-n="batman"></small></button>
         <button class="vista vista--g5" data-vista="g5" role="tab" aria-selected="false" aria-controls="g5" data-g5 hidden>G5<small data-n="g5"></small></button>
       </div>
       <div id="panel-tienda" role="tabpanel">
@@ -198,21 +191,6 @@
           <button class="btn btn--linea" id="quitar-filtros" type="button">Quitar filtros</button>
         </div>
         <p class="nota-tallas">Las tallas cambian rápido: al pedir por WhatsApp te confirmamos cuáles quedan. Las prendas <b>sobre pedido</b> se piden a la tienda oficial de cada marca y llegan en 2 a 3 semanas.</p>
-      </div>
-      <!-- Preventa Batman (temporal): se quita sola al cerrar; fecha y prendas en PREVENTA (app.js). Link para historias: onyxfitmx.com/batman -->
-      <div class="bat" id="batman" role="tabpanel" aria-labelledby="t-bat" hidden>
-        <div class="bat__cartel">
-          <svg class="bat__logo" viewBox="0 0 200 110" aria-hidden="true"><use href="#i-batlogo"/></svg>
-          <p class="etiqueta">YoungLA × Batman Classics</p>
-          <h2 id="t-bat" class="titulo">Preventa <em>Batman</em></h2>
-          <ul class="bat__pasos">
-            <li><b>Aparta con $200</b> cualquier prenda</li>
-            <li><b>Liquidas</b> cuando te la entregamos</li>
-            <li><b>Último día:</b> viernes 11 de diciembre, 11:00 am</li>
-          </ul>
-          <p class="bat__cuenta" id="bat-cuenta" aria-live="polite"></p>
-        </div>
-        <div class="rejilla" id="rejilla-bat"></div>
       </div>
       <div class="g5" id="g5" role="tabpanel" hidden>
         <div class="seccion__cabeza">
@@ -348,7 +326,7 @@
     <button class="ficha__cerrar" aria-label="Cerrar"><svg><use href="#i-cerrar"/></svg></button>
   </dialog>
 
-  <script src="productos.js?v=100"></script>
-  <script src="app.js?v=100"></script>
+  <script src="productos.js?v=101"></script>
+  <script src="app.js?v=101"></script>
 </body>
 </html>

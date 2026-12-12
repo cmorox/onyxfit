@@ -532,34 +532,7 @@ html.ficha-abierta { overflow: hidden; }
 .vista.activa { background: var(--hueso); color: var(--carbon); }
 .vista--g5.activa { background: var(--rojo); color: #fff; }
 @media (max-width: 640px) { .vistas { display: flex; } .vista { flex: 1; min-width: 0; } }
-/* Preventa Batman (temporal): amarillo de bati-señal solo aquí */
-.vista svg { width: 26px; height: 11px; flex: none; }
-.vista--bat { color: #f2c230; }
-.vista--bat.activa { background: #f2c230; color: #111315; }
-@media (max-width: 640px) {
-  .vista { padding: 0 10px; gap: 5px; font-size: 14px; } .vista svg { width: 20px; height: 9px; }
-  /* Con 3 pestañas no caben los números en el celular */
-  .vistas:has(.vista--bat:not([hidden])) .vista small { display: none; }
-}
-.bat__cartel { position: relative; overflow: hidden; margin-bottom: 26px; padding: clamp(26px, 4vw, 44px); border-radius: 18px; border: 1px solid rgba(242, 194, 48, 0.35);
-  background: radial-gradient(ellipse at 78% 0%, rgba(242, 194, 48, 0.2), transparent 55%), linear-gradient(160deg, #1a1d24, #0c0d10 70%); }
-.bat__logo { display: block; width: 150px; height: auto; aspect-ratio: 200 / 110; margin-bottom: 18px; filter: drop-shadow(0 0 28px rgba(242, 194, 48, 0.35)); }
-@media (min-width: 760px) {
-  .bat__cartel { padding-right: calc(clamp(170px, 22vw, 290px) + 2 * clamp(28px, 5vw, 64px)); }
-  .bat__logo { position: absolute; right: clamp(28px, 5vw, 64px); top: 50%; width: clamp(170px, 22vw, 290px); margin: 0; transform: translateY(-50%); }
-}
-.bat__cartel .etiqueta { color: #f2c230; }
-.bat__cartel .titulo em { color: #f2c230; }
-.bat__pasos { position: relative; list-style: none; margin: 20px 0 0; padding: 0; display: grid; gap: 10px; font-size: 17px; color: var(--hueso-2); }
-.bat__pasos li { padding-left: 26px; position: relative; }
-.bat__pasos li::before { content: ""; position: absolute; left: 0; top: 0.5em; width: 14px; height: 9px; background: #f2c230; clip-path: polygon(30% 0, 100% 0, 70% 100%, 0 100%); }
-.bat__pasos b { color: var(--hueso); }
-.bat__cuenta { position: relative; display: inline-block; margin: 20px 0 0; padding: 8px 14px; border-radius: 999px; background: #f2c230; color: #111315; font-size: 14px; font-weight: 700; }
-.bat__cuenta:empty { display: none; }
-.producto__chip--preventa { display: inline-flex; align-items: center; gap: 6px; background: #f2c230; color: #111315; }
-.producto__chip--preventa svg { width: 18px; height: 9px; }
-.ficha__preventa { border-color: #f2c230; color: #f2c230; }
-.ficha__preventa svg { width: 20px; height: 9px; }
+@media (max-width: 640px) { .vista { padding: 0 10px; gap: 5px; font-size: 14px; } }
 .g5__txt { color: var(--hueso-2); font-size: 17px; max-width: 520px; margin: 16px 0 0; }
 .producto__chip--g5 { background: var(--rojo); color: #fff; }
 .producto__precio s, .ficha__precio s { color: var(--hueso-3); font-weight: 600; font-size: 0.7em; margin-right: 6px; text-decoration-thickness: 2px; }
