@@ -376,7 +376,6 @@ window.ONYX_PRODUCTOS = [
           "yla-batman-stealth-hoodie-grey-2"
         ],
         "enExistencia": [
-          "M",
           "L"
         ]
       }
