@@ -53,6 +53,11 @@ a { color: inherit; }
 .aviso--amarillo { background: rgba(242,179,61,.14); }
 .aviso--rojo { background: var(--rojo-suave); }
 .aviso p { margin: 0; flex: 1 1 220px; }
+/* Lista de cambios sin publicar, en palabras */
+.cambios { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.cambios li { display: grid; gap: 3px; padding: 9px 11px; border: 1px solid var(--linea); border-radius: 10px; font-size: 14px; background: rgba(0,0,0,.18); }
+.cambios li span { color: var(--hueso-2); line-height: 1.45; }
+.aviso .cambios { flex: 1 1 100%; }
 
 .tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--linea); margin-top: 6px; }
 .tab { flex: 1; background: none; border: 0; border-bottom: 3px solid transparent; padding: 12px 6px 10px; font-weight: 800; text-transform: uppercase; letter-spacing: .08em; font-size: 13px; color: var(--hueso-3); }
@@ -862,6 +867,70 @@ function cambios() {
   if (!lista.length && JSON.stringify(ahora) !== S.original) lista.push({ t: "orden" });
   return lista;
 }
+/* ---------- qué cambió, en palabras ----------
+   Compara dos versiones del catálogo y dice, por prenda, qué cambió (precio, fotos, tallas, ocultar…). */
+var BANDERAS = { g5: ["Pasó a G5", "Pasó de G5 a Tienda"], oculto: ["Se ocultó: ya no sale en la página", "Se muestra en la página"], agotado: ["Marcada como agotada", "Ya no está agotada"],
+  sobrePedido: ["Ahora es sobre pedido", "Ya no es sobre pedido"], original: ["Marcada como original", "Ya no dice «original»"] };
+function nomCat(k) { var c = CATEGORIAS.filter(function (x) { return x[0] === k; })[0]; return c ? c[1] : k; }
+function precioTxt(v) { return v == null ? "Consultar" : dinero(v); }
+function tallasTxt(l) { return l && l.length ? l.join(", ") : "ninguna"; }
+function igual(a, b) { return JSON.stringify(a) === JSON.stringify(b); }
+function difPrenda(a, b) {
+  var l = [];
+  if (a.nombre !== b.nombre) l.push("Nombre: «" + a.nombre + "» → «" + b.nombre + "»");
+  if (a.marca !== b.marca) l.push("Marca: " + a.marca + " → " + b.marca);
+  if (a.categoria !== b.categoria) l.push("Categoría: " + nomCat(a.categoria) + " → " + nomCat(b.categoria));
+  if (a.precio !== b.precio) l.push("Precio: " + precioTxt(a.precio) + " → " + precioTxt(b.precio));
+  if ((a.precioAntes || null) !== (b.precioAntes || null)) l.push(b.precioAntes ? "Precio tachado: " + (a.precioAntes ? dinero(a.precioAntes) + " → " : "") + dinero(b.precioAntes) : "Se quitó el precio tachado");
+  Object.keys(BANDERAS).forEach(function (k) { if (!!a[k] !== !!b[k]) l.push(BANDERAS[k][b[k] ? 0 : 1]); });
+  if (!igual(tallasDe(a), tallasDe(b))) l.push("Tallas que se pueden elegir: " + tallasTxt(tallasDe(a)) + " → " + tallasTxt(tallasDe(b)));
+  if (!igual(a.enExistencia || [], b.enExistencia || [])) l.push("Tallas que tienes: " + tallasTxt(a.enExistencia) + " → " + tallasTxt(b.enExistencia));
+  var A = {}, B = {};
+  (a.colores || []).forEach(function (c) { A[c.nombre] = c; }); (b.colores || []).forEach(function (c) { B[c.nombre] = c; });
+  (b.colores || []).forEach(function (c) {
+    var o = A[c.nombre], n = "Color " + c.nombre + ": ";
+    if (!o) return l.push("Color nuevo: " + c.nombre + " (" + c.fotos.length + (c.fotos.length === 1 ? " foto)" : " fotos)"));
+    if (!igual(o.fotos, c.fotos)) l.push(n + (o.fotos.length !== c.fotos.length ? "fotos " + o.fotos.length + " → " + c.fotos.length : "cambiaron las fotos o su orden"));
+    if (!igual(o.tallas || null, c.tallas || null)) l.push(n + "tallas " + tallasTxt(o.tallas || tallasDe(a)) + " → " + tallasTxt(c.tallas || tallasDe(b)));
+    if (!igual(o.enExistencia || [], c.enExistencia || [])) l.push(n + "tallas que tienes " + tallasTxt(o.enExistencia) + " → " + tallasTxt(c.enExistencia));
+    if (String(o.tono || "").toLowerCase() !== String(c.tono || "").toLowerCase()) l.push(n + "cambió el tono de la bolita");
+  });
+  (a.colores || []).forEach(function (c) { if (!B[c.nombre]) l.push("Se quitó el color " + c.nombre); });
+  var oa = (a.colores || []).map(function (c) { return c.nombre; }).filter(function (n) { return B[n]; });
+  var ob = (b.colores || []).map(function (c) { return c.nombre; }).filter(function (n) { return A[n]; });
+  if (!igual(oa, ob)) l.push("Cambió el orden de los colores");
+  // Campos que el editor no muestra (por ejemplo, editados a mano)
+  var vistos = ["id", "nombre", "marca", "categoria", "precio", "precioAntes", "tallas", "enExistencia", "colores"].concat(Object.keys(BANDERAS));
+  Object.keys(Object.assign({}, a, b)).forEach(function (k) { if (vistos.indexOf(k) < 0 && !igual(a[k], b[k])) l.push("Cambió «" + k + "»"); });
+  if (!l.length) l.push("Cambio menor en sus datos");
+  return l;
+}
+function detalleCambios(antes, ahora) {
+  antes = antes.map(limpiar); ahora = ahora.map(limpiar);
+  var A = {}, B = {}, r = [];
+  antes.forEach(function (p) { A[p.id] = p; }); ahora.forEach(function (p) { B[p.id] = p; });
+  ahora.forEach(function (p) {
+    var a = A[p.id];
+    if (!a) r.push({ p: p, l: ["Prenda nueva" + (p.oculto ? " (oculta: no sale en la página)" : "")] });
+    else if (!igual(a, p)) r.push({ p: p, l: difPrenda(a, p) });
+  });
+  antes.forEach(function (p) { if (!B[p.id]) r.push({ p: p, l: ["Se borró la prenda"] }); });
+  var oa = antes.filter(function (p) { return B[p.id]; }).map(function (p) { return p.id; });
+  var ob = ahora.filter(function (p) { return A[p.id]; }).map(function (p) { return p.id; });
+  if (!igual(oa, ob)) r.push({ orden: true, l: ["Cambió el orden de las prendas en la página"] });
+  return r;
+}
+function detalleHTML(r, max) {
+  var ver = max ? r.slice(0, max) : r;
+  return '<ul class="cambios">' + ver.map(function (x) {
+    return "<li><b>" + (x.orden ? "Orden" : esc(x.p.marca + " " + x.p.nombre)) + "</b><span>" + x.l.map(esc).join("<br>") + "</span></li>";
+  }).join("") + "</ul>" + (max && r.length > max ? "<p class='pista' style='margin:6px 0 0'>…y " + (r.length - max) + " más.</p>" : "");
+}
+function verCambios() {
+  var r = detalleCambios(JSON.parse(S.original), S.productos);
+  if (!r.length) return toast("No hay cambios sin publicar");
+  mensaje("Cambios sin publicar", "<p style='margin:0 0 10px'>Esto es lo que va a cambiar en la página cuando toques «Publicar». Si algo no lo quieres, toca «Descartar».</p>" + detalleHTML(r));
+}
 var guardarT;
 function huboCambio() {
   pintar();
@@ -900,7 +969,7 @@ function pintar() {
   var filas = [];
   S.productos.forEach(function (p, i) {
     if (seccion(p) !== S.vista) return;
-    if (q && norm(p.marca + " " + p.nombre + " " + (p.colores || []).map(function (c) { return c.nombre; }).join(" ")).indexOf(q) < 0) return;
+    if (q && norm(p.marca + " " + p.nombre + " " + (p.colores || []).map(function (c) { return c.nombre; }).join(" ") + " " + codigoP(p.id)).indexOf(q) < 0) return;
     filas.push([p, i]);
   });
   var el = $("#lista");
@@ -917,6 +986,7 @@ function pintar() {
       if (p.agotado) chips.push('<span class="chip chip--hueso">Agotado</span>');
       if (p.sobrePedido) chips.push('<span class="chip">Sobre pedido</span>');
       if ((p.colores || []).length > 1) chips.push('<span class="chip">' + p.colores.length + " colores</span>");
+      if (codigoP(p.id)) chips.push('<span class="chip">ID ' + esc(codigoP(p.id)) + "</span>");
       if (editadas[p.id]) chips.push('<span class="chip chip--amarillo">Sin publicar</span>');
       var precio = p.precio != null ? (p.precioAntes && p.precioAntes > p.precio ? "<s>" + dinero(p.precioAntes) + "</s>" : "") + dinero(p.precio) : "Consultar";
       return '<div class="fila' + (editadas[p.id] ? " cambio" : "") + (p.oculto ? " fila--oculta" : "") + '" data-i="' + i + '">' +
@@ -936,7 +1006,7 @@ function pintarPie(n) {
   if (n == null) n = cambios().length;
   var b = $("#sec-n-pagina"); b.textContent = n; b.hidden = !n;
   $("#pie").hidden = !(n && seccionDe(S.vista) === "pagina") && !$("#publicar").disabled;
-  if (!$("#publicar").disabled) $("#pie-txt").innerHTML = n ? "<b>" + n + (n === 1 ? " cambio" : " cambios") + "</b> sin publicar" : "";
+  if (!$("#publicar").disabled) $("#pie-txt").innerHTML = n ? "<b>" + n + (n === 1 ? " cambio" : " cambios") + '</b> sin publicar · <button type="button" class="mini" data-ver-cambios>' + (n === 1 ? "Ver cuál" : "Ver cuáles") + "</button>" : "";
 }
 var SECCIONES = { hoy: ["hoy"], pedidos: ["encargos", "ventas", "clientes"], mercancia: ["inventario", "inversion"], pagina: ["tienda", "g5", "ocultas"], enrique: ["enrique"] };
 function seccionDe(v) { var r = "hoy"; Object.keys(SECCIONES).forEach(function (k) { if (SECCIONES[k].indexOf(v) >= 0) r = k; }); return r; }
@@ -998,6 +1068,8 @@ function abrirEditor(i, alta) {
   S.ed = { i: i, alta: alta || null, costo: alta && alta.costo ? alta.costo : null, p: i >= 0 ? copia(S.productos[i]) : Object.assign({
     id: "", marca: marcas[0] || "YoungLA", nombre: "", precio: null, categoria: "compresion", g5: S.vista === "g5",
     colores: [{ nombre: "", tono: "#1c1c1c", fotos: [] }] }, S.vista === "ocultas" && i < 0 ? { oculto: true } : {}, alta ? copia(alta.p) : {}) };
+  // ID de la tienda: privado, vive en tus datos (inventario.json), nunca en productos.js
+  S.ed.codigo = S.ed.codigo0 = i >= 0 ? codigoP(S.productos[i].id) : "";
   $("#ed-titulo").textContent = alta ? "Dar de alta prenda" : i >= 0 ? "Editar prenda" : "Nueva prenda";
   $("#ed-borrar").hidden = i < 0; $("#ed-duplicar").hidden = i < 0;
   pintarEditor(true);
@@ -1017,6 +1089,9 @@ function marcaCatHTML(p, marcas) {
   return '<div class="dos"><div class="campo"><label for="e-marca">Marca</label><input id="e-marca" data-campo="marca" list="dl-marcas" value="' + esc(p.marca) + '"><datalist id="dl-marcas">' + marcas.map(function (m) { return '<option value="' + esc(m) + '">'; }).join("") + "</datalist></div>" +
     '<div class="campo"><label for="e-cat">Categoría</label><select id="e-cat" data-campo="categoria">' + CATEGORIAS.map(function (c) { return '<option value="' + c[0] + '"' + (c[0] === p.categoria ? " selected" : "") + ">" + c[1] + "</option>"; }).join("") + "</select></div></div>";
 }
+// ID de la tienda (por ejemplo, el código de 4 dígitos de YoungLA). Opcional y privado: nunca sale en la página
+function codigoP(id) { var P_ = window.ONYXPANEL; return P_ && P_.codigoDe ? P_.codigoDe(id) : ""; }
+function idHTML() { return '<div class="campo"><label for="e-codigo">ID de la tienda (opcional)</label><input id="e-codigo" value="' + esc(S.ed.codigo || "") + '" placeholder="Ej. 5385" autocomplete="off"><small>Privado: no sale en la página. Sirve para buscar la prenda en el panel.</small></div>'; }
 function nombreHTML(p) { return '<div class="campo"><label for="e-nombre">Nombre</label><input id="e-nombre" data-campo="nombre" value="' + esc(p.nombre) + '" placeholder="Ej. Batman Compression"></div>'; }
 function precioHTML(p, t) { return '<div class="campo"><label for="e-precio">' + t + '</label><input id="e-precio" data-campo="precio" data-num inputmode="numeric" value="' + (p.precio != null ? esc(p.precio) : "") + '" placeholder="Vacío = Consultar"></div>'; }
 function antesHTML(p, solo) { return (solo ? '<div class="dos">' : "") + '<div class="campo"><label for="e-antes">Precio antes</label><input id="e-antes" data-campo="precioAntes" data-num inputmode="numeric" value="' + (p.precioAntes != null ? esc(p.precioAntes) : "") + '" placeholder="Opcional"><small>Sale tachado junto al precio.</small></div>' + (solo ? "<span></span></div>" : ""); }
@@ -1034,8 +1109,8 @@ function pintarEditor(arriba) {
     (S.ed.alta ? '<div class="campo"><span class="lbl">¿Se ve en la página?</span><div class="seg"><button type="button" data-pagina="si" aria-pressed="' + !p.oculto + '">Sí, publicarla</button><button type="button" data-pagina="no" aria-pressed="' + !!p.oculto + '">No, solo registrarla</button></div>' +
       "<small>" + (p.oculto ? "Se guarda sola en tu catálogo al tocar «Listo» (con sus fotos, si le pones), pero oculta: no sale en la página. Cuando quieras mostrarla, ábrela en «Ocultas» y quita «Ocultar»."
         : "Sale en la página cuando toques «Publicar». Necesita al menos una foto por color.") + "</small></div>" : "") +
-    (S.ed.alta ? nombreHTML(p) + precioCostoHTML(p) + seccionHTML(p) + marcaCatHTML(p, marcas) + (p.g5 || p.precioAntes != null ? antesHTML(p, true) : "")
-      : seccionHTML(p) + marcaCatHTML(p, marcas) + nombreHTML(p) + '<div class="dos">' + precioHTML(p, "Precio") + antesHTML(p) + "</div>") +
+    (S.ed.alta ? nombreHTML(p) + idHTML() + precioCostoHTML(p) + seccionHTML(p) + marcaCatHTML(p, marcas) + (p.g5 || p.precioAntes != null ? antesHTML(p, true) : "")
+      : seccionHTML(p) + marcaCatHTML(p, marcas) + nombreHTML(p) + idHTML() + '<div class="dos">' + precioHTML(p, "Precio") + antesHTML(p) + "</div>") +
     '<div class="interruptores">' +
       inter("agotado", "Agotado", "Se ve con la etiqueta «Agotado».") +
       (S.ed.alta ? "" : inter("oculto", "Ocultar", "No sale en la página, pero se queda guardada.")) +
@@ -1072,6 +1147,7 @@ ed.addEventListener("input", function (e) {
   if (el.dataset.campo) p[el.dataset.campo] = el.hasAttribute("data-num") ? numero(el.value) : el.value;
   if (el.dataset.ccampo) p.colores[Number(el.closest(".color").dataset.ci)][el.dataset.ccampo] = el.value;
   if (el.id === "e-costo") S.ed.costo = numero(el.value);
+  if (el.id === "e-codigo") S.ed.codigo = el.value.trim();
   // Ganancia al momento (solo en el alta)
   var gan = $("#e-gan");
   if (gan && (el.id === "e-costo" || el.id === "e-precio")) {
@@ -1154,6 +1230,8 @@ $("#ed-listo").addEventListener("click", function () {
     S.productos.splice(j < 0 ? S.productos.length : j, 0, p);
   }
   var alta = S.ed.alta, quedarse = !!S.ed.quedarse;
+  // El ID se guarda aparte, en tus datos privados (no hace falta «Publicar»)
+  if ((S.ed.codigo || "") !== (S.ed.codigo0 || "") && window.ONYXPANEL.guardarCodigo) window.ONYXPANEL.guardarCodigo(p.id, S.ed.codigo || "");
   // Ya estaba oculta en tu catálogo y sigue oculta: el cambio no se ve en la página, así que se guarda solo
   var sigueOculta = !alta && S.ed.i >= 0 && p.oculto && JSON.parse(S.original).some(function (x) { return x.id === p.id && x.oculto; });
   if (!alta && !quedarse && S.vista !== seccion(p)) { S.vista = ULTIMA.pagina = seccion(p); }
@@ -1362,6 +1440,7 @@ function resumen(lista) {
   return "Panel: " + (partes.join(", ") || "cambia el orden") + " (prendas)";
 }
 // Antes de publicar: si hay prendas nuevas que saldrían en la página, eliges cuáles. Las demás pasan a «Ocultas».
+$("#pie-txt").addEventListener("click", function (e) { if (e.target.closest("[data-ver-cambios]")) verCambios(); });
 $("#publicar").addEventListener("click", function () {
   var lista = cambios(); if (!lista.length) return;
   var nuevas = {}; lista.forEach(function (c) { if (c.t === "nueva") nuevas[c.id] = 1; });
@@ -1551,10 +1630,11 @@ function textoChoques(ch) {
 function revisarBorrador() {
   var b; try { b = JSON.parse(localStorage.getItem(K_BORRADOR) || "null"); } catch (e) { b = null; }
   if (!b || !b.productos) return;
-  var mismo = b.base === S.original;
+  var mismo = b.base === S.original, det = [];
+  try { det = detalleCambios(JSON.parse(b.base), b.productos); } catch (e) {}
   var av = document.createElement("div"); av.className = "aviso aviso--amarillo";
   av.innerHTML = "<p>Tienes cambios sin publicar (guardados el " + esc(new Date(b.fecha).toLocaleString("es-MX", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })) + ")." +
-    (mismo ? "" : " La página cambió desde entonces (por ejemplo, desde otro dispositivo): al recuperarlos se juntan con lo nuevo.") + '</p><button class="btn btn--chico" data-b="no">Descartar</button><button class="btn btn--chico btn--rojo" data-b="si">Recuperar</button>';
+    (mismo ? "" : " La página cambió desde entonces (por ejemplo, desde otro dispositivo): al recuperarlos se juntan con lo nuevo.") + (det.length ? " Son estos:" : "") + "</p>" + (det.length ? detalleHTML(det, 6) : "") + '<button class="btn btn--chico" data-b="no">Descartar</button><button class="btn btn--chico btn--rojo" data-b="si">Recuperar</button>';
   $("#avisos").appendChild(av);
   av.addEventListener("click", function (e) {
     var x = e.target.closest("[data-b]"); if (!x) return;
@@ -1602,6 +1682,8 @@ window.ONYXPANEL = {
   nuevaPrenda: function (datos, alListo, costo) { abrirEditor(-1, { p: datos, alListo: alListo, costo: costo }); },
   sinPublicar: function (id) { return !JSON.parse(S.original).some(function (p) { return p.id === id; }); },
   cambiosCatalogo: function () { return cambios().length; },
+  verCambios: function () { verCambios(); },
+  pintarLista: function () { pintar(); },
   publicar: function () { $("#publicar").click(); },
   // Abre el editor de la prenda sin salir de donde estás (por ejemplo, desde Inventario)
   editarPrenda: function (id) { var i = S.productos.findIndex(function (x) { return x.id === id; }); if (i < 0) return; abrirEditor(i); S.ed.quedarse = true; },
@@ -1809,7 +1891,7 @@ function cargarDatos() {
     if (!D.cli || typeof D.cli !== "object" || Array.isArray(D.cli)) D.cli = {};
     if (!Array.isArray(D.enc)) D.enc = []; if (!Array.isArray(D.ven)) D.ven = []; if (!Array.isArray(D.mov)) D.mov = []; if (!Array.isArray(D.enr)) D.enr = [];
     if (!D.inv || typeof D.inv.productos !== "object") D.inv = { productos: {} };
-    OK = true; cargadoEn = Date.now(); avisoSinDatos(""); estado(); pintar();
+    OK = true; cargadoEn = Date.now(); avisoSinDatos(""); estado(); pintar(); if (P.pintarLista) P.pintarLista();
     unificarXXL();
     // Encargos de antes de los folios: se numeran una sola vez, del más viejo al más nuevo
     if (D.enc.some(function (e) { return !e.folio; }))
@@ -1968,6 +2050,19 @@ function fotoDe(p, color) {
   return f ? P.rutaFoto(f) : "";
 }
 function mini(src, cls) { return src ? '<img class="mini-foto ' + (cls || "") + '" src="' + esc(src) + '" alt="" loading="lazy">' : '<span class="mini-foto ' + (cls || "") + '"></span>'; }
+// ID de la tienda (p. ej. código de YoungLA): privado, en inventario.json → productos[id].codigo
+function codigoDe(id) { var x = D.inv && D.inv.productos && D.inv.productos[id]; return x && x.codigo ? String(x.codigo) : ""; }
+P.codigoDe = function (id) { return OK ? codigoDe(id) : ""; };
+P.guardarCodigo = function (id, cod) {
+  cod = String(cod || "").trim();
+  if (!listo()) return;
+  cambiar("inv", function (d) {
+    var x = d.productos[id] || (d.productos[id] = {});
+    if ((x.codigo || "") === cod) return false;
+    if (cod) x.codigo = cod; else delete x.codigo;
+    if (!Object.keys(x).length) delete d.productos[id];
+  }, "ID de prenda").then(function () { if (P.pintarLista) P.pintarLista(); }, fallo);
+};
 function costoDe(id) { var x = D.inv.productos[id]; return x && x.costo != null && x.costo !== "" ? Number(x.costo) : null; }
 function costoItem(i) { var p = i.invId ? porId(i.invId) : porNombre(i.prod); return p ? costoDe(p.id) : null; }
 // En una venta vale el costo que tenía la prenda el día que se vendió (si se guardó); si no, el de hoy
@@ -2086,7 +2181,7 @@ function pintarHoy() {
   var html = "", algo = false;
   // Avisos: cambios de la página sin publicar y tallas que cambian por el inventario
   var nCat = P.cambiosCatalogo(), nTallas = cambiosTallas().length;
-  if (nCat) html += '<div class="aviso aviso--amarillo"><p><b>' + nCat + (nCat === 1 ? " cambio" : " cambios") + "</b> de la página sin publicar.</p>" + '<button type="button" class="btn btn--chico" data-hoy="pagina">Ir a Página</button></div>';
+  if (nCat) html += '<div class="aviso aviso--amarillo"><p><b>' + nCat + (nCat === 1 ? " cambio" : " cambios") + "</b> de la página sin publicar.</p>" + '<button type="button" class="btn btn--chico btn--linea" data-hoy="ver-cambios">' + (nCat === 1 ? "Ver cuál" : "Ver cuáles") + '</button><button type="button" class="btn btn--chico" data-hoy="pagina">Ir a Página</button></div>';
   if (nTallas) html += '<div class="aviso aviso--amarillo"><p>Las tallas de <b>' + nTallas + (nTallas === 1 ? " prenda" : " prendas") + "</b> en la página no coinciden con tu inventario.</p>" + '<button type="button" class="btn btn--chico" data-hoy="tallas">Ver qué cambia</button></div>';
   // Por entregar: encargos que ya llegaron
   if (entregar.length) {
@@ -2137,6 +2232,7 @@ function pintarHoy() {
 $("#v-hoy").addEventListener("click", function (e) {
   var b = e.target.closest("[data-hoy]"); if (!b) return;
   var a = b.dataset.hoy;
+  if (a === "ver-cambios") return P.verCambios();
   if (a === "pagina") return $(".sec[data-ir=pagina]").click(); // abre la última pestaña que usaste en Página
   if (!listo()) return;
   if (a === "venta") return abrirVenta(null);
@@ -2298,7 +2394,7 @@ function enTalla(p, t) {
   return n ? r : null;
 }
 function conTalla(p) { return !UI.invTalla || !!enTalla(p, UI.invTalla); }
-function buscaInv(p, q) { return !q || norm(p.marca + " " + p.nombre + " " + (p.colores || []).map(function (c) { return c.nombre; }).join(" ")).indexOf(q) >= 0; }
+function buscaInv(p, q) { return !q || norm(p.marca + " " + p.nombre + " " + (p.colores || []).map(function (c) { return c.nombre; }).join(" ") + " " + codigoDe(p.id)).indexOf(q) >= 0; }
 function pintarFiltrosInv(cat, q) {
   var est = FILTROS_INV[UI.invF] || FILTROS_INV.todos;
   var base = cat.filter(function (p) { return est(p) && buscaInv(p, q); });
@@ -2365,6 +2461,7 @@ function pintarInv() {
   $("#list-inv").innerHTML = l.map(function (p) {
     var n = piezasDe(p.id), st = stockVisible(p.id), chips = [];
     if (p.g5) chips.push('<span class="chip chip--g5">G5</span>');
+    if (codigoDe(p.id)) chips.push('<span class="chip">ID ' + esc(codigoDe(p.id)) + "</span>");
     if (p.oculto) chips.push('<span class="chip">Oculta</span>');
     if (p.sobrePedido) chips.push('<span class="chip">Sobre pedido</span>');
     if (n == null && !p.sobrePedido) chips.push('<span class="chip chip--amarillo">Sin contar</span>');
@@ -2742,7 +2839,7 @@ function buscarPrendas(q) {
   var pal = norm(q).trim().split(/\s+/).filter(Boolean); if (!pal.length) return [];
   var n0 = norm(q).trim();
   return catalogo().map(function (p, i) {
-    var txt = norm(p.marca + " " + nombreDe(p) + " " + (p.colores || []).map(function (c) { return c.nombre; }).join(" ") + (p.g5 ? " g5" : ""));
+    var txt = norm(p.marca + " " + nombreDe(p) + " " + (p.colores || []).map(function (c) { return c.nombre; }).join(" ") + (p.g5 ? " g5" : "") + " " + codigoDe(p.id));
     if (!pal.every(function (w) { return txt.indexOf(w) >= 0; })) return null;
     var nom = norm(nombreDe(p));
     return { p: p, r: nom.indexOf(n0) === 0 ? 0 : nom.indexOf(n0) >= 0 ? 1 : (" " + nom).indexOf(" " + pal[0]) >= 0 ? 2 : 3, i: i };
