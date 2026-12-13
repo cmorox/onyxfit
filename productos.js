@@ -245,9 +245,7 @@ window.ONYX_PRODUCTOS = [
           "yla-apex-compression-black-1",
           "yla-apex-compression-black-2"
         ],
-        "enExistencia": [
-          "M"
-        ]
+        "enExistencia": []
       },
       {
         "nombre": "Azul marino",
@@ -688,8 +686,7 @@ window.ONYX_PRODUCTOS = [
           "yla-tree-camo-green-2"
         ],
         "enExistencia": [
-          "M",
-          "L"
+          "M"
         ]
       },
       {
