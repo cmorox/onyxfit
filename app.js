@@ -38,10 +38,11 @@
   // Prendas que se muestran: «oculto: true» las quita de la página sin borrarlas del catálogo
   var CATALOGO = (window.ONYX_PRODUCTOS || []).filter(function (p) { return !p.oculto && p.colores && p.colores.length; });
   /* Cada color se muestra como una tarjeta aparte (así se ve más surtido y cada foto luce sola).
-     Para volver a una tarjeta por prenda con bolitas de color, cambia CADA_COLOR_APARTE a false. */
+     Para volver a una tarjeta por prenda con bolitas de color, cambia CADA_COLOR_APARTE a false.
+     Las prendas con «agrupado: true» (DFYNE) van siempre en UNA tarjeta por modelo con bolitas de color. */
   var CADA_COLOR_APARTE = true;
   var productos = CATALOGO.reduce(function (lista, p) {
-    if (!CADA_COLOR_APARTE) return lista.concat([Object.assign({}, p, { _base: p, _ci: 0 })]);
+    if (!CADA_COLOR_APARTE || p.agrupado) return lista.concat([Object.assign({}, p, { _base: p, _ci: 0 })]);
     return lista.concat(p.colores.map(function (c, ci) {
       return Object.assign({}, p, { colores: [c], _base: p, _ci: ci });
     }));
@@ -132,7 +133,8 @@
     shorts: "short shorts",
     playeras: "playera playeras tee camiseta",
     tanks: "tank tanks top",
-    accesorios: "accesorio accesorios gorro cinturon"
+    accesorios: "accesorio accesorios gorro cinturon",
+    mujer: "mujer dama set conjunto leggings leggins bodysuit body top short"
   };
   function textoBusqueda(p) {
     return normal([p.marca, p.nombre, p.colores.map(function (c) { return c.nombre; }).join(" "), PALABRAS_CAT[p.categoria] || p.categoria,
