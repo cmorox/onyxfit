@@ -65,9 +65,7 @@ window.ONYX_PRODUCTOS = [
           "gymshark-onyx-v5-compression-longsleeve-color-mxdty0g0",
           "gymshark-onyx-v5-compression-longsleeve-color-mxdty009"
         ],
-        "enExistencia": [
-          "S"
-        ]
+        "enExistencia": []
       }
     ]
   },
@@ -181,9 +179,7 @@ window.ONYX_PRODUCTOS = [
           "batman-compression-color-mxdtp5fd",
           "batman-compression-color-mxdtp5qz"
         ],
-        "enExistencia": [
-          "M"
-        ]
+        "enExistencia": []
       },
       {
         "nombre": "Gris Oscuro",
@@ -255,9 +251,7 @@ window.ONYX_PRODUCTOS = [
           "yla-apex-compression-navy-2",
           "yla-apex-compression-navy-3"
         ],
-        "enExistencia": [
-          "M"
-        ]
+        "enExistencia": []
       }
     ]
   },
