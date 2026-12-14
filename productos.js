@@ -24,6 +24,11 @@ window.ONYX_PRODUCTOS = [
     "precio": 1300,
     "categoria": "mujer",
     "agrupado": true,
+    "tallas": [
+      "S",
+      "M",
+      "L"
+    ],
     "colores": [
       {
         "nombre": "Negro",
@@ -58,6 +63,11 @@ window.ONYX_PRODUCTOS = [
     "precio": 1300,
     "categoria": "mujer",
     "agrupado": true,
+    "tallas": [
+      "S",
+      "M",
+      "L"
+    ],
     "colores": [
       {
         "nombre": "Morado",
@@ -84,6 +94,11 @@ window.ONYX_PRODUCTOS = [
     "precio": 1300,
     "categoria": "mujer",
     "agrupado": true,
+    "tallas": [
+      "S",
+      "M",
+      "L"
+    ],
     "colores": [
       {
         "nombre": "Negro",
@@ -110,6 +125,11 @@ window.ONYX_PRODUCTOS = [
     "precio": 1450,
     "categoria": "mujer",
     "agrupado": true,
+    "tallas": [
+      "S",
+      "M",
+      "L"
+    ],
     "colores": [
       {
         "nombre": "Negro",
@@ -136,6 +156,11 @@ window.ONYX_PRODUCTOS = [
     "precio": 1300,
     "categoria": "mujer",
     "agrupado": true,
+    "tallas": [
+      "S",
+      "M",
+      "L"
+    ],
     "colores": [
       {
         "nombre": "Negro",
@@ -170,6 +195,11 @@ window.ONYX_PRODUCTOS = [
     "precio": 1300,
     "categoria": "mujer",
     "agrupado": true,
+    "tallas": [
+      "S",
+      "M",
+      "L"
+    ],
     "colores": [
       {
         "nombre": "Azul",
@@ -196,6 +226,11 @@ window.ONYX_PRODUCTOS = [
     "precio": 1300,
     "categoria": "mujer",
     "agrupado": true,
+    "tallas": [
+      "S",
+      "M",
+      "L"
+    ],
     "colores": [
       {
         "nombre": "Negro",
@@ -222,6 +257,11 @@ window.ONYX_PRODUCTOS = [
     "precio": 1300,
     "categoria": "mujer",
     "agrupado": true,
+    "tallas": [
+      "S",
+      "M",
+      "L"
+    ],
     "colores": [
       {
         "nombre": "Azul",
@@ -248,6 +288,11 @@ window.ONYX_PRODUCTOS = [
     "precio": 1100,
     "categoria": "mujer",
     "agrupado": true,
+    "tallas": [
+      "S",
+      "M",
+      "L"
+    ],
     "colores": [
       {
         "nombre": "Negro",
@@ -282,6 +327,11 @@ window.ONYX_PRODUCTOS = [
     "precio": 1100,
     "categoria": "mujer",
     "agrupado": true,
+    "tallas": [
+      "S",
+      "M",
+      "L"
+    ],
     "colores": [
       {
         "nombre": "Negro",
@@ -316,6 +366,11 @@ window.ONYX_PRODUCTOS = [
     "precio": 1100,
     "categoria": "mujer",
     "agrupado": true,
+    "tallas": [
+      "S",
+      "M",
+      "L"
+    ],
     "colores": [
       {
         "nombre": "Negro",
