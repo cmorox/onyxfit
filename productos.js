@@ -498,9 +498,7 @@ window.ONYX_PRODUCTOS = [
           "yla-ghost-zip-cafe-propia-2",
           "yla-ghost-zip-cafe-propia-3"
         ],
-        "enExistencia": [
-          "M"
-        ]
+        "enExistencia": []
       }
     ]
   },
