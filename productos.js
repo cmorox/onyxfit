@@ -6,7 +6,6 @@
   - precio: número sin signo ni comas (1200). null = «Consultar».
   - precioAntes: opcional; precio anterior que sale tachado.
   - categoria: "compresion", "hoodies", "baggy", "conjuntos", "shorts", "playeras", "tanks", "accesorios" o "mujer".
-  - agrupado: true = una sola tarjeta por modelo con bolitas de color (DFYNE).
   - g5: true = va en la sección G5 en lugar de la tienda.
   - colores: cada color con nombre, tono (bolita) y fotos (nombres en img/productos/; sin extensión = .webp).
   - original: true SOLO si la prenda está confirmada como original.
@@ -23,12 +22,12 @@ window.ONYX_PRODUCTOS = [
     "nombre": "Set Impact Leggings + Blusa Manga Corta",
     "precio": 1300,
     "categoria": "mujer",
-    "agrupado": true,
     "tallas": [
       "S",
       "M",
       "L"
     ],
+    "agrupado": true,
     "colores": [
       {
         "nombre": "Negro",
@@ -62,12 +61,12 @@ window.ONYX_PRODUCTOS = [
     "nombre": "Set Impact Leggings + Blusa Manga Larga",
     "precio": 1300,
     "categoria": "mujer",
-    "agrupado": true,
     "tallas": [
       "S",
       "M",
       "L"
     ],
+    "agrupado": true,
     "colores": [
       {
         "nombre": "Morado",
@@ -93,12 +92,12 @@ window.ONYX_PRODUCTOS = [
     "nombre": "Set Impact Leggings + Top",
     "precio": 1300,
     "categoria": "mujer",
-    "agrupado": true,
     "tallas": [
       "S",
       "M",
       "L"
     ],
+    "agrupado": true,
     "colores": [
       {
         "nombre": "Negro",
@@ -124,12 +123,12 @@ window.ONYX_PRODUCTOS = [
     "nombre": "Set Impact Flares + Top de Tirantes",
     "precio": 1450,
     "categoria": "mujer",
-    "agrupado": true,
     "tallas": [
       "S",
       "M",
       "L"
     ],
+    "agrupado": true,
     "colores": [
       {
         "nombre": "Negro",
@@ -155,12 +154,12 @@ window.ONYX_PRODUCTOS = [
     "nombre": "Set Impact Short + Blusa Manga Corta",
     "precio": 1300,
     "categoria": "mujer",
-    "agrupado": true,
     "tallas": [
       "S",
       "M",
       "L"
     ],
+    "agrupado": true,
     "colores": [
       {
         "nombre": "Negro",
@@ -194,12 +193,12 @@ window.ONYX_PRODUCTOS = [
     "nombre": "Set Impact Short + Blusa de Tirantes",
     "precio": 1300,
     "categoria": "mujer",
-    "agrupado": true,
     "tallas": [
       "S",
       "M",
       "L"
     ],
+    "agrupado": true,
     "colores": [
       {
         "nombre": "Azul",
@@ -225,12 +224,12 @@ window.ONYX_PRODUCTOS = [
     "nombre": "Set Impact Short + Top",
     "precio": 1300,
     "categoria": "mujer",
-    "agrupado": true,
     "tallas": [
       "S",
       "M",
       "L"
     ],
+    "agrupado": true,
     "colores": [
       {
         "nombre": "Negro",
@@ -256,12 +255,12 @@ window.ONYX_PRODUCTOS = [
     "nombre": "Set Impact Short + Top Crossover",
     "precio": 1300,
     "categoria": "mujer",
-    "agrupado": true,
     "tallas": [
       "S",
       "M",
       "L"
     ],
+    "agrupado": true,
     "colores": [
       {
         "nombre": "Azul",
@@ -287,12 +286,12 @@ window.ONYX_PRODUCTOS = [
     "nombre": "Impact Bodysuit Manga Corta",
     "precio": 1100,
     "categoria": "mujer",
-    "agrupado": true,
     "tallas": [
       "S",
       "M",
       "L"
     ],
+    "agrupado": true,
     "colores": [
       {
         "nombre": "Negro",
@@ -326,12 +325,12 @@ window.ONYX_PRODUCTOS = [
     "nombre": "Impact Bodysuit Manga Larga",
     "precio": 1100,
     "categoria": "mujer",
-    "agrupado": true,
     "tallas": [
       "S",
       "M",
       "L"
     ],
+    "agrupado": true,
     "colores": [
       {
         "nombre": "Negro",
@@ -365,12 +364,12 @@ window.ONYX_PRODUCTOS = [
     "nombre": "Impact Bodysuit Sin Manga",
     "precio": 1100,
     "categoria": "mujer",
-    "agrupado": true,
     "tallas": [
       "S",
       "M",
       "L"
     ],
+    "agrupado": true,
     "colores": [
       {
         "nombre": "Negro",
@@ -459,9 +458,7 @@ window.ONYX_PRODUCTOS = [
           "gymshark-onyx-v1-black-compression-tee-negro-mxdtucgu",
           "gymshark-onyx-v1-black-compression-tee-negro-mxdtud1g"
         ],
-        "enExistencia": [
-          "M"
-        ]
+        "enExistencia": []
       },
       {
         "nombre": "Rojo",
@@ -1063,7 +1060,6 @@ window.ONYX_PRODUCTOS = [
           "yla-tree-camo-tan-2"
         ],
         "enExistencia": [
-          "M",
           "L"
         ]
       }
