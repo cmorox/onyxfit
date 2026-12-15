@@ -441,6 +441,31 @@
     return mensaje(base, color);
   }
 
+  /* «Combínalo con»: si la prenda dice parte "arriba" o "abajo" (DFYNE por pieza), sugiere las piezas de la otra parte,
+     de la misma marca y con un color del mismo nombre (p. ej. short Borgoña -> blusas y tops Borgoña). */
+  function combina(base, color) {
+    if (!base.parte) return [];
+    var otra = base.parte === "arriba" ? "abajo" : "arriba";
+    var k = normal(color);
+    var lista = [];
+    CATALOGO.forEach(function (p) {
+      if (p.parte !== otra || p.marca !== base.marca || p.agotado || p.g5) return;
+      p.colores.forEach(function (c, ci) { if (normal(c.nombre) === k) lista.push({ p: p, c: c, ci: ci }); });
+    });
+    return lista;
+  }
+  function combinaHTML(base, color) {
+    var l = combina(base, color);
+    if (!l.length) return "";
+    return '<div class="ficha__bloque combina"><p class="ficha__etiqueta">Combínalo con · <b>' + escapar(color) + "</b></p>" +
+      '<div class="combina__fila">' + l.map(function (x) {
+        return '<a class="combina__item" href="#prenda/' + x.p.id + "/" + x.ci + '" data-id="' + escapar(x.p.id) + '" data-ci="' + x.ci + '">' +
+          '<img src="' + rutaFoto(x.c.fotos[0]) + '" alt="" width="720" height="812" loading="lazy">' +
+          '<span class="combina__n">' + escapar(x.p.nombre) + "</span>" +
+          '<span class="combina__p">' + (x.p.precio == null ? "Consultar" : precioMXN(x.p.precio)) + "</span></a>";
+      }).join("") + "</div></div>";
+  }
+
   function pintarFicha() {
     var base = actual.base, c = base.colores[actual.ci];
     fPista.innerHTML = c.fotos.map(function (f, i) {
@@ -494,6 +519,7 @@
       (actual.talla
         ? '<a class="btn btn--rojo ficha__pedir" href="' + enlaceWA(mensajeFicha(base, c.nombre, actual.talla)) + '" target="_blank" rel="noopener"><svg><use href="#i-wa"/></svg>' + "Pedir talla " + escapar(actual.talla) + (pedirTalla ? " sobre pedido" : " por WhatsApp") + "</a>"
         : '<button type="button" class="btn ficha__pedir ficha__pedir--falta">Elige tu talla</button>') +
+      combinaHTML(base, c.nombre) +
       '<ul class="ficha__lista">' +
         (base.original ? "<li>Prenda original " + escapar(base.marca.split(" ")[0]) + "</li>" : "") +
         (todoPedido ? "<li>Original, pedida a la tienda oficial de " + escapar(base.marca) + "</li><li>Llega en " + ENTREGA_SOBRE_PEDIDO + "</li>" : "") +
@@ -556,6 +582,16 @@
   dlg.addEventListener("cancel", function (e) { e.preventDefault(); cerrarFicha(); });
   dlg.addEventListener("click", function (e) {
     if (e.target === dlg || e.target.closest(".ficha__cerrar")) return cerrarFicha();
+    var sug = e.target.closest(".combina__item");
+    if (sug) {
+      e.preventDefault();
+      history.replaceState(null, "", sug.getAttribute("href"));
+      abrirFicha(sug.dataset.id, sug.dataset.ci);
+      var caja = dlg.querySelector(".ficha__info") || fInfo;
+      if (caja.scrollTo) caja.scrollTo(0, 0);
+      dlg.scrollTop = 0;
+      return;
+    }
     var col = e.target.closest(".ficha__color");
     if (col) {
       actual.ci = Number(col.dataset.color);

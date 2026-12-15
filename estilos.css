@@ -433,6 +433,13 @@ html.ficha-abierta { overflow: hidden; }
 .ficha__pedir--falta { background: var(--carbon-3); color: var(--hueso); border: 1.5px solid rgba(244, 244, 239, 0.3); }
 .ficha__tallas.pide .ficha__talla { border-color: var(--rojo); }
 @media (prefers-reduced-motion: no-preference) { .ficha__tallas.pide { animation: pide 0.45s var(--curva); } @keyframes pide { 20%, 60% { transform: translateX(-6px); } 40%, 80% { transform: translateX(6px); } } }
+.combina { margin-top: 22px; }
+.combina__fila { display: flex; gap: 10px; overflow-x: auto; padding-bottom: 4px; scroll-snap-type: x mandatory; }
+.combina__item { flex: 0 0 116px; scroll-snap-align: start; display: grid; gap: 4px; color: var(--hueso); text-decoration: none; }
+.combina__item img { width: 116px; height: 131px; object-fit: cover; border-radius: 10px; border: 1px solid var(--linea); transition: border-color .2s; }
+.combina__item:hover img { border-color: var(--rojo); }
+.combina__n { font-size: 12.5px; line-height: 1.25; font-weight: 600; }
+.combina__p { font-size: 12.5px; color: var(--hueso-2); }
 .ficha__lista { list-style: none; margin: 18px 0 0; padding: 0; display: grid; gap: 8px; font-size: 14px; color: var(--hueso-2); }
 .ficha__lista li { display: flex; align-items: center; gap: 10px; }
 .ficha__lista li::before { content: ""; flex-shrink: 0; width: 8px; height: 8px; background: var(--rojo); clip-path: polygon(0 0, 35% 0, 50% 30%, 65% 0, 100% 0, 68% 50%, 100% 100%, 65% 100%, 50% 70%, 35% 100%, 0 100%, 32% 50%); }
