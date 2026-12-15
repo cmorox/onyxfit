@@ -18,7 +18,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,62..125,100..900;1,62..125,100..900&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="estilos.css?v=118">
+  <link rel="stylesheet" href="estilos.css?v=119">
 </head>
 <body>
 
@@ -58,6 +58,7 @@
       <a href="#inicio" class="menu__logo" aria-label="ONYX FIT, inicio"><img src="img/logo.svg" alt="ONYX FIT" width="160" height="48"></a>
       <nav class="menu__links" aria-label="Principal">
         <a href="#tienda">Tienda</a>
+        <a href="#mujer">Mujer</a>
         <a href="#g5" data-g5 hidden>G5</a>
         <a href="#marcas">Marcas</a>
         <a href="#encargos">Encargos</a>
@@ -71,6 +72,7 @@
     </div>
     <nav class="menu-movil" id="menu-movil" aria-label="Menú móvil" hidden>
       <a href="#tienda">Tienda</a>
+      <a href="#mujer">Mujer</a>
       <a href="#g5" data-g5 hidden>G5</a>
       <a href="#marcas">Marcas</a>
       <a href="#encargos">Encargos</a>
@@ -154,6 +156,12 @@
           <p class="etiqueta">Disponible ahora</p>
           <h2 id="t-tienda" class="titulo">La <em>tienda</em></h2>
         </div>
+        <!-- Para quién: separa la ropa de hombre y la de mujer (también se llega con onyxfitmx.com/#mujer) -->
+        <div class="generos" role="group" aria-label="Para quién">
+          <button class="genero activo" data-gen="todo" aria-pressed="true"><span>Todo</span><small data-ng="todo"></small></button>
+          <button class="genero" data-gen="hombre" aria-pressed="false"><span>Hombre</span><small data-ng="hombre"></small></button>
+          <button class="genero genero--mujer" data-gen="mujer" aria-pressed="false"><span>Mujer</span><small data-ng="mujer"></small></button>
+        </div>
         <!-- Se queda fija arriba mientras bajas por la tienda -->
         <div class="filtros-barra">
           <label class="buscador">
@@ -161,16 +169,18 @@
             <input type="search" id="f-q" placeholder="Buscar prenda, marca o color" autocomplete="off" enterkeyhint="search" aria-label="Buscar en la tienda">
           </label>
           <div class="filtros" role="group" aria-label="Categoría">
-            <button class="filtro activo" data-cat="todo" aria-pressed="true">Todo</button>
-            <button class="filtro" data-cat="compresion" aria-pressed="false">Compresión</button>
-            <button class="filtro" data-cat="hoodies" aria-pressed="false">Hoodies</button>
-            <button class="filtro" data-cat="baggy" aria-pressed="false">Baggy y sweats</button>
-            <button class="filtro" data-cat="conjuntos" aria-pressed="false">Conjuntos</button>
-            <button class="filtro" data-cat="shorts" aria-pressed="false">Shorts</button>
-            <button class="filtro" data-cat="playeras" aria-pressed="false">Playeras</button>
-            <button class="filtro" data-cat="tanks" aria-pressed="false">Tanks</button>
-            <button class="filtro" data-cat="accesorios" aria-pressed="false">Accesorios</button>
-            <button class="filtro" data-cat="mujer" aria-pressed="false">Mujer</button>
+            <button class="filtro activo" data-cat="todo" aria-pressed="true">Todo<small></small></button>
+            <button class="filtro" data-cat="compresion" data-gen="hombre" aria-pressed="false">Compresión<small></small></button>
+            <button class="filtro" data-cat="hoodies" data-gen="hombre" aria-pressed="false">Hoodies<small></small></button>
+            <button class="filtro" data-cat="baggy" data-gen="hombre" aria-pressed="false">Baggy y sweats<small></small></button>
+            <button class="filtro" data-cat="conjuntos" data-gen="hombre" aria-pressed="false">Conjuntos<small></small></button>
+            <button class="filtro" data-cat="shorts" data-gen="hombre" aria-pressed="false">Shorts<small></small></button>
+            <button class="filtro" data-cat="playeras" data-gen="hombre" aria-pressed="false">Playeras<small></small></button>
+            <button class="filtro" data-cat="tanks" data-gen="hombre" aria-pressed="false">Tanks<small></small></button>
+            <button class="filtro" data-cat="accesorios" data-gen="hombre" aria-pressed="false">Accesorios<small></small></button>
+            <button class="filtro" data-cat="m-arriba" data-gen="mujer" aria-pressed="false">Tops y blusas<small></small></button>
+            <button class="filtro" data-cat="m-abajo" data-gen="mujer" aria-pressed="false">Leggings y shorts<small></small></button>
+            <button class="filtro" data-cat="m-enterizo" data-gen="mujer" aria-pressed="false">Enterizos<small></small></button>
           </div>
           <!-- Se combinan con la categoría: p. ej. Hoodies + En existencia + YoungLA -->
           <div class="filtros2">
@@ -327,7 +337,7 @@
     <button class="ficha__cerrar" aria-label="Cerrar"><svg><use href="#i-cerrar"/></svg></button>
   </dialog>
 
-  <script src="productos.js?v=118"></script>
-  <script src="app.js?v=118"></script>
+  <script src="productos.js?v=119"></script>
+  <script src="app.js?v=119"></script>
 </body>
 </html>
