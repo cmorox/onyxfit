@@ -17,12 +17,13 @@
 */
 window.ONYX_PRODUCTOS = [
   {
-    "id": "dfyne-set-impact-leggings-blusa-manga-corta",
+    "id": "dfyne-impact-leggings",
     "marca": "DFYNE",
-    "nombre": "Set Impact Leggings + Blusa Manga Corta",
-    "precio": 1300,
+    "nombre": "Impact Leggings",
+    "precio": 650,
     "categoria": "mujer",
     "agrupado": true,
+    "parte": "abajo",
     "tallas": [
       "S",
       "M",
@@ -33,35 +34,233 @@ window.ONYX_PRODUCTOS = [
         "nombre": "Negro",
         "tono": "#1c1c1c",
         "fotos": [
-          "dfyne-set-impact-leggings-blusa-manga-corta-negro-1",
-          "dfyne-set-impact-leggings-blusa-manga-corta-negro-2"
+          "dfyne-impact-leggings-negro-1",
+          "dfyne-impact-leggings-negro-2",
+          "dfyne-impact-leggings-negro-3",
+          "dfyne-impact-leggings-negro-4"
         ]
       },
       {
         "nombre": "Azul",
-        "tono": "#1267ea",
+        "tono": "#1360e0",
         "fotos": [
-          "dfyne-set-impact-leggings-blusa-manga-corta-azul-1",
-          "dfyne-set-impact-leggings-blusa-manga-corta-azul-2"
+          "dfyne-impact-leggings-azul-1"
         ]
       },
       {
         "nombre": "Borgoña",
-        "tono": "#650125",
+        "tono": "#670125",
         "fotos": [
-          "dfyne-set-impact-leggings-blusa-manga-corta-borgona-1",
-          "dfyne-set-impact-leggings-blusa-manga-corta-borgona-2"
+          "dfyne-impact-leggings-borgona-1",
+          "dfyne-impact-leggings-borgona-2"
+        ]
+      },
+      {
+        "nombre": "Borgoña claro",
+        "tono": "#491e2e",
+        "fotos": [
+          "dfyne-impact-leggings-borgona-claro-1",
+          "dfyne-impact-leggings-borgona-claro-2"
+        ]
+      },
+      {
+        "nombre": "Morado",
+        "tono": "#301031",
+        "fotos": [
+          "dfyne-impact-leggings-morado-1",
+          "dfyne-impact-leggings-morado-2"
+        ]
+      },
+      {
+        "nombre": "Azul cielo",
+        "tono": "#8fc4f6",
+        "fotos": [
+          "dfyne-impact-leggings-azul-cielo-1",
+          "dfyne-impact-leggings-azul-cielo-2"
         ]
       }
     ]
   },
   {
-    "id": "dfyne-set-impact-leggings-blusa-manga-larga",
+    "id": "dfyne-impact-short",
     "marca": "DFYNE",
-    "nombre": "Set Impact Leggings + Blusa Manga Larga",
-    "precio": 1300,
+    "nombre": "Impact Short",
+    "precio": 650,
     "categoria": "mujer",
     "agrupado": true,
+    "parte": "abajo",
+    "tallas": [
+      "S",
+      "M",
+      "L"
+    ],
+    "colores": [
+      {
+        "nombre": "Negro",
+        "tono": "#1c1c1c",
+        "fotos": [
+          "dfyne-impact-short-negro-1",
+          "dfyne-impact-short-negro-2",
+          "dfyne-impact-short-negro-3",
+          "dfyne-impact-short-negro-4"
+        ]
+      },
+      {
+        "nombre": "Azul",
+        "tono": "#015fde",
+        "fotos": [
+          "dfyne-impact-short-azul-1",
+          "dfyne-impact-short-azul-2"
+        ]
+      },
+      {
+        "nombre": "Azul marino",
+        "tono": "#021a75",
+        "fotos": [
+          "dfyne-impact-short-azul-marino-1",
+          "dfyne-impact-short-azul-marino-2"
+        ]
+      },
+      {
+        "nombre": "Borgoña",
+        "tono": "#6a0723",
+        "fotos": [
+          "dfyne-impact-short-borgona-1",
+          "dfyne-impact-short-borgona-2"
+        ]
+      },
+      {
+        "nombre": "Borgoña claro",
+        "tono": "#593647",
+        "fotos": [
+          "dfyne-impact-short-borgona-claro-1",
+          "dfyne-impact-short-borgona-claro-2"
+        ]
+      },
+      {
+        "nombre": "Rojo",
+        "tono": "#bb072e",
+        "fotos": [
+          "dfyne-impact-short-rojo-1",
+          "dfyne-impact-short-rojo-2"
+        ]
+      },
+      {
+        "nombre": "Rosa claro",
+        "tono": "#e994d1",
+        "fotos": [
+          "dfyne-impact-short-rosa-claro-1",
+          "dfyne-impact-short-rosa-claro-2"
+        ]
+      },
+      {
+        "nombre": "Verde",
+        "tono": "#163f38",
+        "fotos": [
+          "dfyne-impact-short-verde-1"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "dfyne-impact-flares",
+    "marca": "DFYNE",
+    "nombre": "Impact Flares",
+    "precio": 800,
+    "categoria": "mujer",
+    "agrupado": true,
+    "parte": "abajo",
+    "tallas": [
+      "S",
+      "M",
+      "L"
+    ],
+    "colores": [
+      {
+        "nombre": "Negro",
+        "tono": "#1c1c1c",
+        "fotos": [
+          "dfyne-impact-flares-negro-modelo-1",
+          "dfyne-impact-flares-negro-1",
+          "dfyne-impact-flares-negro-2"
+        ]
+      },
+      {
+        "nombre": "Azul",
+        "tono": "#0274fd",
+        "fotos": [
+          "dfyne-impact-flares-azul-1",
+          "dfyne-impact-flares-azul-2"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "dfyne-impact-blusa-manga-corta",
+    "marca": "DFYNE",
+    "nombre": "Impact Blusa Manga Corta",
+    "precio": 650,
+    "categoria": "mujer",
+    "agrupado": true,
+    "parte": "arriba",
+    "tallas": [
+      "S",
+      "M",
+      "L"
+    ],
+    "colores": [
+      {
+        "nombre": "Negro",
+        "tono": "#1c1c1c",
+        "fotos": [
+          "dfyne-impact-blusa-manga-corta-negro-1",
+          "dfyne-impact-blusa-manga-corta-negro-2",
+          "dfyne-impact-blusa-manga-corta-negro-3",
+          "dfyne-impact-blusa-manga-corta-negro-4"
+        ]
+      },
+      {
+        "nombre": "Azul",
+        "tono": "#1265ec",
+        "fotos": [
+          "dfyne-impact-blusa-manga-corta-azul-1",
+          "dfyne-impact-blusa-manga-corta-azul-2"
+        ]
+      },
+      {
+        "nombre": "Borgoña",
+        "tono": "#5f011f",
+        "fotos": [
+          "dfyne-impact-blusa-manga-corta-borgona-1",
+          "dfyne-impact-blusa-manga-corta-borgona-2"
+        ]
+      },
+      {
+        "nombre": "Borgoña claro",
+        "tono": "#5d3548",
+        "fotos": [
+          "dfyne-impact-blusa-manga-corta-borgona-claro-1",
+          "dfyne-impact-blusa-manga-corta-borgona-claro-2"
+        ]
+      },
+      {
+        "nombre": "Verde",
+        "tono": "#1f433e",
+        "fotos": [
+          "dfyne-impact-blusa-manga-corta-verde-1",
+          "dfyne-impact-blusa-manga-corta-verde-2"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "dfyne-impact-blusa-manga-larga",
+    "marca": "DFYNE",
+    "nombre": "Impact Blusa Manga Larga",
+    "precio": 650,
+    "categoria": "mujer",
+    "agrupado": true,
+    "parte": "arriba",
     "tallas": [
       "S",
       "M",
@@ -70,29 +269,30 @@ window.ONYX_PRODUCTOS = [
     "colores": [
       {
         "nombre": "Morado",
-        "tono": "#350f38",
+        "tono": "#350c3a",
         "fotos": [
-          "dfyne-set-impact-leggings-blusa-manga-larga-morado-1",
-          "dfyne-set-impact-leggings-blusa-manga-larga-morado-2"
+          "dfyne-impact-blusa-manga-larga-morado-1",
+          "dfyne-impact-blusa-manga-larga-morado-2"
         ]
       },
       {
         "nombre": "Azul cielo",
-        "tono": "#92c4f6",
+        "tono": "#94c3f6",
         "fotos": [
-          "dfyne-set-impact-leggings-blusa-manga-larga-azul-cielo-1",
-          "dfyne-set-impact-leggings-blusa-manga-larga-azul-cielo-2"
+          "dfyne-impact-blusa-manga-larga-azul-cielo-1",
+          "dfyne-impact-blusa-manga-larga-azul-cielo-2"
         ]
       }
     ]
   },
   {
-    "id": "dfyne-set-impact-leggings-top",
+    "id": "dfyne-impact-blusa-de-tirantes",
     "marca": "DFYNE",
-    "nombre": "Set Impact Leggings + Top",
-    "precio": 1300,
+    "nombre": "Impact Blusa de Tirantes",
+    "precio": 650,
     "categoria": "mujer",
     "agrupado": true,
+    "parte": "arriba",
     "tallas": [
       "S",
       "M",
@@ -100,30 +300,31 @@ window.ONYX_PRODUCTOS = [
     ],
     "colores": [
       {
-        "nombre": "Negro",
-        "tono": "#1c1c1c",
+        "nombre": "Azul marino",
+        "tono": "#1c3685",
         "fotos": [
-          "dfyne-set-impact-leggings-top-negro-1",
-          "dfyne-set-impact-leggings-top-negro-2"
+          "dfyne-impact-blusa-de-tirantes-azul-marino-1",
+          "dfyne-impact-blusa-de-tirantes-azul-marino-2"
         ]
       },
       {
         "nombre": "Borgoña",
-        "tono": "#512d39",
+        "tono": "#790e2f",
         "fotos": [
-          "dfyne-set-impact-leggings-top-borgona-1",
-          "dfyne-set-impact-leggings-top-borgona-2"
+          "dfyne-impact-blusa-de-tirantes-borgona-1",
+          "dfyne-impact-blusa-de-tirantes-borgona-2"
         ]
       }
     ]
   },
   {
-    "id": "dfyne-set-impact-flares-top-de-tirantes",
+    "id": "dfyne-impact-top",
     "marca": "DFYNE",
-    "nombre": "Set Impact Flares + Top de Tirantes",
-    "precio": 1450,
+    "nombre": "Impact Top",
+    "precio": 650,
     "categoria": "mujer",
     "agrupado": true,
+    "parte": "arriba",
     "tallas": [
       "S",
       "M",
@@ -134,129 +335,38 @@ window.ONYX_PRODUCTOS = [
         "nombre": "Negro",
         "tono": "#1c1c1c",
         "fotos": [
-          "dfyne-set-impact-flares-top-de-tirantes-negro-modelo-1",
-          "dfyne-set-impact-flares-top-de-tirantes-negro-1",
-          "dfyne-set-impact-flares-top-de-tirantes-negro-2"
+          "dfyne-impact-top-negro-1",
+          "dfyne-impact-top-negro-2",
+          "dfyne-impact-top-negro-3",
+          "dfyne-impact-top-negro-4"
         ]
       },
       {
-        "nombre": "Azul",
-        "tono": "#025ae2",
+        "nombre": "Borgoña claro",
+        "tono": "#4f383f",
         "fotos": [
-          "dfyne-set-impact-flares-top-de-tirantes-azul-1",
-          "dfyne-set-impact-flares-top-de-tirantes-azul-2"
-        ]
-      }
-    ]
-  },
-  {
-    "id": "dfyne-set-impact-short-blusa-manga-corta",
-    "marca": "DFYNE",
-    "nombre": "Set Impact Short + Blusa Manga Corta",
-    "precio": 1300,
-    "categoria": "mujer",
-    "agrupado": true,
-    "tallas": [
-      "S",
-      "M",
-      "L"
-    ],
-    "colores": [
-      {
-        "nombre": "Negro",
-        "tono": "#1c1c1c",
-        "fotos": [
-          "dfyne-set-impact-short-blusa-manga-corta-negro-1",
-          "dfyne-set-impact-short-blusa-manga-corta-negro-2"
-        ]
-      },
-      {
-        "nombre": "Borgoña",
-        "tono": "#5e394a",
-        "fotos": [
-          "dfyne-set-impact-short-blusa-manga-corta-borgona-1",
-          "dfyne-set-impact-short-blusa-manga-corta-borgona-2"
-        ]
-      },
-      {
-        "nombre": "Verde",
-        "tono": "#1d423d",
-        "fotos": [
-          "dfyne-set-impact-short-blusa-manga-corta-verde-1",
-          "dfyne-set-impact-short-blusa-manga-corta-verde-2"
-        ]
-      }
-    ]
-  },
-  {
-    "id": "dfyne-set-impact-short-blusa-de-tirantes",
-    "marca": "DFYNE",
-    "nombre": "Set Impact Short + Blusa de Tirantes",
-    "precio": 1300,
-    "categoria": "mujer",
-    "agrupado": true,
-    "tallas": [
-      "S",
-      "M",
-      "L"
-    ],
-    "colores": [
-      {
-        "nombre": "Azul",
-        "tono": "#102d82",
-        "fotos": [
-          "dfyne-set-impact-short-blusa-de-tirantes-azul-1",
-          "dfyne-set-impact-short-blusa-de-tirantes-azul-2"
-        ]
-      },
-      {
-        "nombre": "Borgoña",
-        "tono": "#700a2a",
-        "fotos": [
-          "dfyne-set-impact-short-blusa-de-tirantes-borgona-1",
-          "dfyne-set-impact-short-blusa-de-tirantes-borgona-2"
-        ]
-      }
-    ]
-  },
-  {
-    "id": "dfyne-set-impact-short-top",
-    "marca": "DFYNE",
-    "nombre": "Set Impact Short + Top",
-    "precio": 1300,
-    "categoria": "mujer",
-    "agrupado": true,
-    "tallas": [
-      "S",
-      "M",
-      "L"
-    ],
-    "colores": [
-      {
-        "nombre": "Negro",
-        "tono": "#1c1c1c",
-        "fotos": [
-          "dfyne-set-impact-short-top-negro-1",
-          "dfyne-set-impact-short-top-negro-2"
+          "dfyne-impact-top-borgona-claro-1",
+          "dfyne-impact-top-borgona-claro-2"
         ]
       },
       {
         "nombre": "Rojo",
-        "tono": "#b51e40",
+        "tono": "#a3213f",
         "fotos": [
-          "dfyne-set-impact-short-top-rojo-1",
-          "dfyne-set-impact-short-top-rojo-2"
+          "dfyne-impact-top-rojo-1",
+          "dfyne-impact-top-rojo-2"
         ]
       }
     ]
   },
   {
-    "id": "dfyne-set-impact-short-top-crossover",
+    "id": "dfyne-impact-top-crossover",
     "marca": "DFYNE",
-    "nombre": "Set Impact Short + Top Crossover",
-    "precio": 1300,
+    "nombre": "Impact Top Crossover",
+    "precio": 650,
     "categoria": "mujer",
     "agrupado": true,
+    "parte": "arriba",
     "tallas": [
       "S",
       "M",
@@ -265,18 +375,50 @@ window.ONYX_PRODUCTOS = [
     "colores": [
       {
         "nombre": "Azul",
-        "tono": "#0268dd",
+        "tono": "#0f69da",
         "fotos": [
-          "dfyne-set-impact-short-top-crossover-azul-1",
-          "dfyne-set-impact-short-top-crossover-azul-2"
+          "dfyne-impact-top-crossover-azul-1",
+          "dfyne-impact-top-crossover-azul-2"
         ]
       },
       {
         "nombre": "Rosa claro",
-        "tono": "#e896d1",
+        "tono": "#e8a0d4",
         "fotos": [
-          "dfyne-set-impact-short-top-crossover-rosa-claro-1",
-          "dfyne-set-impact-short-top-crossover-rosa-claro-2"
+          "dfyne-impact-top-crossover-rosa-claro-1",
+          "dfyne-impact-top-crossover-rosa-claro-2"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "dfyne-impact-top-de-tirantes",
+    "marca": "DFYNE",
+    "nombre": "Impact Top de Tirantes",
+    "precio": 650,
+    "categoria": "mujer",
+    "agrupado": true,
+    "parte": "arriba",
+    "tallas": [
+      "S",
+      "M",
+      "L"
+    ],
+    "colores": [
+      {
+        "nombre": "Negro",
+        "tono": "#1c1c1c",
+        "fotos": [
+          "dfyne-impact-top-de-tirantes-negro-1",
+          "dfyne-impact-top-de-tirantes-negro-2"
+        ]
+      },
+      {
+        "nombre": "Azul",
+        "tono": "#0254df",
+        "fotos": [
+          "dfyne-impact-top-de-tirantes-azul-1",
+          "dfyne-impact-top-de-tirantes-azul-2"
         ]
       }
     ]
