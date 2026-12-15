@@ -22,12 +22,12 @@ window.ONYX_PRODUCTOS = [
     "nombre": "Set Impact Leggings + Blusa Manga Corta",
     "precio": 1300,
     "categoria": "mujer",
+    "agrupado": true,
     "tallas": [
       "S",
       "M",
       "L"
     ],
-    "agrupado": true,
     "colores": [
       {
         "nombre": "Negro",
@@ -61,12 +61,12 @@ window.ONYX_PRODUCTOS = [
     "nombre": "Set Impact Leggings + Blusa Manga Larga",
     "precio": 1300,
     "categoria": "mujer",
+    "agrupado": true,
     "tallas": [
       "S",
       "M",
       "L"
     ],
-    "agrupado": true,
     "colores": [
       {
         "nombre": "Morado",
@@ -92,12 +92,12 @@ window.ONYX_PRODUCTOS = [
     "nombre": "Set Impact Leggings + Top",
     "precio": 1300,
     "categoria": "mujer",
+    "agrupado": true,
     "tallas": [
       "S",
       "M",
       "L"
     ],
-    "agrupado": true,
     "colores": [
       {
         "nombre": "Negro",
@@ -123,17 +123,18 @@ window.ONYX_PRODUCTOS = [
     "nombre": "Set Impact Flares + Top de Tirantes",
     "precio": 1450,
     "categoria": "mujer",
+    "agrupado": true,
     "tallas": [
       "S",
       "M",
       "L"
     ],
-    "agrupado": true,
     "colores": [
       {
         "nombre": "Negro",
         "tono": "#1c1c1c",
         "fotos": [
+          "dfyne-set-impact-flares-top-de-tirantes-negro-modelo-1",
           "dfyne-set-impact-flares-top-de-tirantes-negro-1",
           "dfyne-set-impact-flares-top-de-tirantes-negro-2"
         ]
@@ -154,12 +155,12 @@ window.ONYX_PRODUCTOS = [
     "nombre": "Set Impact Short + Blusa Manga Corta",
     "precio": 1300,
     "categoria": "mujer",
+    "agrupado": true,
     "tallas": [
       "S",
       "M",
       "L"
     ],
-    "agrupado": true,
     "colores": [
       {
         "nombre": "Negro",
@@ -193,12 +194,12 @@ window.ONYX_PRODUCTOS = [
     "nombre": "Set Impact Short + Blusa de Tirantes",
     "precio": 1300,
     "categoria": "mujer",
+    "agrupado": true,
     "tallas": [
       "S",
       "M",
       "L"
     ],
-    "agrupado": true,
     "colores": [
       {
         "nombre": "Azul",
@@ -224,12 +225,12 @@ window.ONYX_PRODUCTOS = [
     "nombre": "Set Impact Short + Top",
     "precio": 1300,
     "categoria": "mujer",
+    "agrupado": true,
     "tallas": [
       "S",
       "M",
       "L"
     ],
-    "agrupado": true,
     "colores": [
       {
         "nombre": "Negro",
@@ -255,12 +256,12 @@ window.ONYX_PRODUCTOS = [
     "nombre": "Set Impact Short + Top Crossover",
     "precio": 1300,
     "categoria": "mujer",
+    "agrupado": true,
     "tallas": [
       "S",
       "M",
       "L"
     ],
-    "agrupado": true,
     "colores": [
       {
         "nombre": "Azul",
@@ -286,17 +287,18 @@ window.ONYX_PRODUCTOS = [
     "nombre": "Impact Bodysuit Manga Corta",
     "precio": 1100,
     "categoria": "mujer",
+    "agrupado": true,
     "tallas": [
       "S",
       "M",
       "L"
     ],
-    "agrupado": true,
     "colores": [
       {
         "nombre": "Negro",
         "tono": "#1c1c1c",
         "fotos": [
+          "dfyne-impact-bodysuit-manga-corta-negro-modelo-1",
           "dfyne-impact-bodysuit-manga-corta-negro-1",
           "dfyne-impact-bodysuit-manga-corta-negro-2"
         ]
@@ -325,17 +327,18 @@ window.ONYX_PRODUCTOS = [
     "nombre": "Impact Bodysuit Manga Larga",
     "precio": 1100,
     "categoria": "mujer",
+    "agrupado": true,
     "tallas": [
       "S",
       "M",
       "L"
     ],
-    "agrupado": true,
     "colores": [
       {
         "nombre": "Negro",
         "tono": "#1c1c1c",
         "fotos": [
+          "dfyne-impact-bodysuit-manga-larga-negro-modelo-1",
           "dfyne-impact-bodysuit-manga-larga-negro-1",
           "dfyne-impact-bodysuit-manga-larga-negro-2"
         ]
@@ -364,17 +367,19 @@ window.ONYX_PRODUCTOS = [
     "nombre": "Impact Bodysuit Sin Manga",
     "precio": 1100,
     "categoria": "mujer",
+    "agrupado": true,
     "tallas": [
       "S",
       "M",
       "L"
     ],
-    "agrupado": true,
     "colores": [
       {
         "nombre": "Negro",
         "tono": "#1c1c1c",
         "fotos": [
+          "dfyne-impact-bodysuit-sin-manga-negro-modelo-1",
+          "dfyne-impact-bodysuit-sin-manga-negro-modelo-2",
           "dfyne-impact-bodysuit-sin-manga-negro-1",
           "dfyne-impact-bodysuit-sin-manga-negro-2"
         ]
