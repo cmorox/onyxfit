@@ -432,16 +432,37 @@
   generos.forEach(function (b) {
     b.addEventListener("click", function () { verGenero(b.dataset.gen); alInicio(); });
   });
-  // onyxfitmx.com/#mujer (menú, historias, anuncios): abre la tienda ya en Mujer
-  function irMujer() {
+  // Links directos a cada sección (para mandarlos por WhatsApp, historias o anuncios), p. ej. onyxfitmx.com/#hoodies
+  // Abren la tienda ya filtrada. Ninguno choca con el id de una sección de la página.
+  var SECCIONES = {
+    hombre: { gen: "hombre" }, mujer: { gen: "mujer" },
+    compresion: { gen: "hombre", cat: "compresion" }, hoodies: { gen: "hombre", cat: "hoodies" },
+    baggy: { gen: "hombre", cat: "baggy" }, conjuntos: { gen: "hombre", cat: "conjuntos" },
+    shorts: { gen: "hombre", cat: "shorts" }, playeras: { gen: "hombre", cat: "playeras" },
+    tanks: { gen: "hombre", cat: "tanks" }, accesorios: { gen: "hombre", cat: "accesorios" },
+    tops: { gen: "mujer", cat: "m-arriba" }, leggings: { gen: "mujer", cat: "m-abajo" }, enterizos: { gen: "mujer", cat: "m-enterizo" },
+    existencia: { disp: "existencia" }, pedido: { disp: "pedido" }
+  };
+  function irSeccion(clave) {
+    var s = SECCIONES[clave];
+    if (!s) return false;
     verVista("tienda");
-    verGenero("mujer");
+    F = { gen: s.gen || "todo", cat: s.cat || "todo", disp: s.disp || "todo", marca: "", q: "" };
+    filtrar();
+    var b = document.querySelector('.filtro[data-cat="' + F.cat + '"]');
+    if (b && b.parentNode) b.parentNode.scrollTo({ left: b.offsetLeft - b.parentNode.offsetLeft - 16 });
+    // queda «#tienda»: así cerrar una prenda (atrás) no vuelve a filtrar ni sube la página
     history.replaceState(null, "", location.pathname + location.search + "#tienda");
-    setTimeout(function () { var s = document.getElementById("tienda"); if (s) s.scrollIntoView(); }, 0);
+    setTimeout(function () { var t = document.getElementById("tienda"); if (t) t.scrollIntoView(); }, 0);
+    return true;
   }
-  document.querySelectorAll('a[href="#mujer"]').forEach(function (a) {
-    a.addEventListener("click", function (e) { e.preventDefault(); irMujer(); });
+  function seccionDelHash() { return irSeccion(decodeURIComponent(location.hash.slice(1)).toLowerCase()); }
+  Object.keys(SECCIONES).forEach(function (k) {
+    document.querySelectorAll('a[href="#' + k + '"]').forEach(function (a) {
+      a.addEventListener("click", function (e) { e.preventDefault(); irSeccion(k); });
+    });
   });
+  window.addEventListener("hashchange", seccionDelHash);   // si pegan el link con la página ya abierta
   if (selDisp) selDisp.addEventListener("change", function () { F.disp = selDisp.value; filtrar(); alInicio(); });
   if (selMarca) selMarca.addEventListener("change", function () { F.marca = selMarca.value; filtrar(); alInicio(); });
   var quitar = document.getElementById("quitar-filtros");
@@ -469,7 +490,7 @@
     });
   });
   filtrar();
-  if (location.hash === "#mujer") irMujer();
+  seccionDelHash();
 
   /* ---------- Ficha de la prenda (ventana con foto grande, colores y tallas) ---------- */
   var dlg = document.getElementById("ficha");
