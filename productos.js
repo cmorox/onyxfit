@@ -1081,9 +1081,7 @@ window.ONYX_PRODUCTOS = [
           "yla-op-sweats-black-leg-1",
           "yla-op-sweats-black-leg-2"
         ],
-        "enExistencia": [
-          "M"
-        ]
+        "enExistencia": []
       }
     ]
   },
