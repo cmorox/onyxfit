@@ -22,13 +22,13 @@ window.ONYX_PRODUCTOS = [
     "nombre": "Impact Leggings",
     "precio": 650,
     "categoria": "mujer",
-    "agrupado": true,
-    "parte": "abajo",
     "tallas": [
       "S",
       "M",
       "L"
     ],
+    "agrupado": true,
+    "parte": "abajo",
     "colores": [
       {
         "nombre": "Negro",
@@ -88,13 +88,13 @@ window.ONYX_PRODUCTOS = [
     "nombre": "Impact Short",
     "precio": 650,
     "categoria": "mujer",
-    "agrupado": true,
-    "parte": "abajo",
     "tallas": [
       "S",
       "M",
       "L"
     ],
+    "agrupado": true,
+    "parte": "abajo",
     "colores": [
       {
         "nombre": "Azul",
@@ -170,13 +170,13 @@ window.ONYX_PRODUCTOS = [
     "nombre": "Impact Flares",
     "precio": 800,
     "categoria": "mujer",
-    "agrupado": true,
-    "parte": "abajo",
     "tallas": [
       "S",
       "M",
       "L"
     ],
+    "agrupado": true,
+    "parte": "abajo",
     "colores": [
       {
         "nombre": "Negro",
@@ -203,13 +203,13 @@ window.ONYX_PRODUCTOS = [
     "nombre": "Impact Blusa Manga Corta",
     "precio": 650,
     "categoria": "mujer",
-    "agrupado": true,
-    "parte": "arriba",
     "tallas": [
       "S",
       "M",
       "L"
     ],
+    "agrupado": true,
+    "parte": "arriba",
     "colores": [
       {
         "nombre": "Negro",
@@ -262,13 +262,13 @@ window.ONYX_PRODUCTOS = [
     "nombre": "Impact Blusa Manga Larga",
     "precio": 650,
     "categoria": "mujer",
-    "agrupado": true,
-    "parte": "arriba",
     "tallas": [
       "S",
       "M",
       "L"
     ],
+    "agrupado": true,
+    "parte": "arriba",
     "colores": [
       {
         "nombre": "Morado",
@@ -294,13 +294,13 @@ window.ONYX_PRODUCTOS = [
     "nombre": "Impact Blusa de Tirantes",
     "precio": 650,
     "categoria": "mujer",
-    "agrupado": true,
-    "parte": "arriba",
     "tallas": [
       "S",
       "M",
       "L"
     ],
+    "agrupado": true,
+    "parte": "arriba",
     "colores": [
       {
         "nombre": "Borgoña",
@@ -327,13 +327,13 @@ window.ONYX_PRODUCTOS = [
     "nombre": "Impact Top",
     "precio": 650,
     "categoria": "mujer",
-    "agrupado": true,
-    "parte": "arriba",
     "tallas": [
       "S",
       "M",
       "L"
     ],
+    "agrupado": true,
+    "parte": "arriba",
     "colores": [
       {
         "nombre": "Negro",
@@ -369,13 +369,13 @@ window.ONYX_PRODUCTOS = [
     "nombre": "Impact Top Crossover",
     "precio": 650,
     "categoria": "mujer",
-    "agrupado": true,
-    "parte": "arriba",
     "tallas": [
       "S",
       "M",
       "L"
     ],
+    "agrupado": true,
+    "parte": "arriba",
     "colores": [
       {
         "nombre": "Azul",
@@ -401,13 +401,13 @@ window.ONYX_PRODUCTOS = [
     "nombre": "Impact Top de Tirantes",
     "precio": 650,
     "categoria": "mujer",
-    "agrupado": true,
-    "parte": "arriba",
     "tallas": [
       "S",
       "M",
       "L"
     ],
+    "agrupado": true,
+    "parte": "arriba",
     "colores": [
       {
         "nombre": "Negro",
@@ -433,12 +433,12 @@ window.ONYX_PRODUCTOS = [
     "nombre": "Impact Bodysuit Manga Corta",
     "precio": 1100,
     "categoria": "mujer",
-    "agrupado": true,
     "tallas": [
       "S",
       "M",
       "L"
     ],
+    "agrupado": true,
     "colores": [
       {
         "nombre": "Negro",
@@ -473,12 +473,12 @@ window.ONYX_PRODUCTOS = [
     "nombre": "Impact Bodysuit Manga Larga",
     "precio": 1100,
     "categoria": "mujer",
-    "agrupado": true,
     "tallas": [
       "S",
       "M",
       "L"
     ],
+    "agrupado": true,
     "colores": [
       {
         "nombre": "Negro",
@@ -513,12 +513,12 @@ window.ONYX_PRODUCTOS = [
     "nombre": "Impact Bodysuit Sin Manga",
     "precio": 1100,
     "categoria": "mujer",
-    "agrupado": true,
     "tallas": [
       "S",
       "M",
       "L"
     ],
+    "agrupado": true,
     "colores": [
       {
         "nombre": "Negro",
@@ -995,9 +995,7 @@ window.ONYX_PRODUCTOS = [
           "yla-op-hoodie-black-1",
           "yla-op-hoodie-black-2"
         ],
-        "enExistencia": [
-          "M"
-        ]
+        "enExistencia": []
       }
     ]
   },
@@ -1124,9 +1122,7 @@ window.ONYX_PRODUCTOS = [
           "yla-spartan-sweats-black-2",
           "yla-spartan-sweats-black-3"
         ],
-        "enExistencia": [
-          "M"
-        ]
+        "enExistencia": []
       }
     ]
   },
