@@ -42,14 +42,14 @@ window.ONYX_PRODUCTOS = [
       },
       {
         "nombre": "Azul",
-        "tono": "#1360e0",
+        "tono": "#1f5fd7",
         "fotos": [
           "dfyne-impact-leggings-azul-1"
         ]
       },
       {
         "nombre": "Borgoña",
-        "tono": "#670125",
+        "tono": "#5d011f",
         "fotos": [
           "dfyne-impact-leggings-borgona-1",
           "dfyne-impact-leggings-borgona-2"
@@ -57,7 +57,7 @@ window.ONYX_PRODUCTOS = [
       },
       {
         "nombre": "Borgoña claro",
-        "tono": "#491e2e",
+        "tono": "#401c28",
         "fotos": [
           "dfyne-impact-leggings-borgona-claro-1",
           "dfyne-impact-leggings-borgona-claro-2"
@@ -65,7 +65,7 @@ window.ONYX_PRODUCTOS = [
       },
       {
         "nombre": "Morado",
-        "tono": "#301031",
+        "tono": "#290f2a",
         "fotos": [
           "dfyne-impact-leggings-morado-1",
           "dfyne-impact-leggings-morado-2"
@@ -73,7 +73,7 @@ window.ONYX_PRODUCTOS = [
       },
       {
         "nombre": "Azul cielo",
-        "tono": "#8fc4f6",
+        "tono": "#96c5f2",
         "fotos": [
           "dfyne-impact-leggings-azul-cielo-1",
           "dfyne-impact-leggings-azul-cielo-2"
@@ -107,7 +107,7 @@ window.ONYX_PRODUCTOS = [
       },
       {
         "nombre": "Azul",
-        "tono": "#015fde",
+        "tono": "#0154d4",
         "fotos": [
           "dfyne-impact-short-azul-1",
           "dfyne-impact-short-azul-2"
@@ -115,7 +115,7 @@ window.ONYX_PRODUCTOS = [
       },
       {
         "nombre": "Azul marino",
-        "tono": "#021a75",
+        "tono": "#011469",
         "fotos": [
           "dfyne-impact-short-azul-marino-1",
           "dfyne-impact-short-azul-marino-2"
@@ -123,7 +123,7 @@ window.ONYX_PRODUCTOS = [
       },
       {
         "nombre": "Borgoña",
-        "tono": "#6a0723",
+        "tono": "#5f0b21",
         "fotos": [
           "dfyne-impact-short-borgona-1",
           "dfyne-impact-short-borgona-2"
@@ -131,7 +131,7 @@ window.ONYX_PRODUCTOS = [
       },
       {
         "nombre": "Borgoña claro",
-        "tono": "#593647",
+        "tono": "#50313f",
         "fotos": [
           "dfyne-impact-short-borgona-claro-1",
           "dfyne-impact-short-borgona-claro-2"
@@ -139,7 +139,7 @@ window.ONYX_PRODUCTOS = [
       },
       {
         "nombre": "Rojo",
-        "tono": "#bb072e",
+        "tono": "#af0f2e",
         "fotos": [
           "dfyne-impact-short-rojo-1",
           "dfyne-impact-short-rojo-2"
@@ -147,7 +147,7 @@ window.ONYX_PRODUCTOS = [
       },
       {
         "nombre": "Rosa claro",
-        "tono": "#e994d1",
+        "tono": "#e799d0",
         "fotos": [
           "dfyne-impact-short-rosa-claro-1",
           "dfyne-impact-short-rosa-claro-2"
@@ -155,7 +155,7 @@ window.ONYX_PRODUCTOS = [
       },
       {
         "nombre": "Verde",
-        "tono": "#163f38",
+        "tono": "#153732",
         "fotos": [
           "dfyne-impact-short-verde-1"
         ]
@@ -187,7 +187,7 @@ window.ONYX_PRODUCTOS = [
       },
       {
         "nombre": "Azul",
-        "tono": "#0274fd",
+        "tono": "#0169fe",
         "fotos": [
           "dfyne-impact-flares-azul-1",
           "dfyne-impact-flares-azul-2"
@@ -221,7 +221,7 @@ window.ONYX_PRODUCTOS = [
       },
       {
         "nombre": "Azul",
-        "tono": "#1265ec",
+        "tono": "#1e63e3",
         "fotos": [
           "dfyne-impact-blusa-manga-corta-azul-1",
           "dfyne-impact-blusa-manga-corta-azul-2"
@@ -229,7 +229,7 @@ window.ONYX_PRODUCTOS = [
       },
       {
         "nombre": "Borgoña",
-        "tono": "#5f011f",
+        "tono": "#540018",
         "fotos": [
           "dfyne-impact-blusa-manga-corta-borgona-1",
           "dfyne-impact-blusa-manga-corta-borgona-2"
@@ -237,7 +237,7 @@ window.ONYX_PRODUCTOS = [
       },
       {
         "nombre": "Borgoña claro",
-        "tono": "#5d3548",
+        "tono": "#533040",
         "fotos": [
           "dfyne-impact-blusa-manga-corta-borgona-claro-1",
           "dfyne-impact-blusa-manga-corta-borgona-claro-2"
@@ -245,7 +245,7 @@ window.ONYX_PRODUCTOS = [
       },
       {
         "nombre": "Verde",
-        "tono": "#1f433e",
+        "tono": "#1c3b38",
         "fotos": [
           "dfyne-impact-blusa-manga-corta-verde-1",
           "dfyne-impact-blusa-manga-corta-verde-2"
@@ -269,7 +269,7 @@ window.ONYX_PRODUCTOS = [
     "colores": [
       {
         "nombre": "Morado",
-        "tono": "#350c3a",
+        "tono": "#2e0c32",
         "fotos": [
           "dfyne-impact-blusa-manga-larga-morado-1",
           "dfyne-impact-blusa-manga-larga-morado-2"
@@ -277,7 +277,7 @@ window.ONYX_PRODUCTOS = [
       },
       {
         "nombre": "Azul cielo",
-        "tono": "#94c3f6",
+        "tono": "#9bc5f4",
         "fotos": [
           "dfyne-impact-blusa-manga-larga-azul-cielo-1",
           "dfyne-impact-blusa-manga-larga-azul-cielo-2"
@@ -301,7 +301,7 @@ window.ONYX_PRODUCTOS = [
     "colores": [
       {
         "nombre": "Azul marino",
-        "tono": "#1c3685",
+        "tono": "#1e337a",
         "fotos": [
           "dfyne-impact-blusa-de-tirantes-azul-marino-1",
           "dfyne-impact-blusa-de-tirantes-azul-marino-2"
@@ -309,7 +309,7 @@ window.ONYX_PRODUCTOS = [
       },
       {
         "nombre": "Borgoña",
-        "tono": "#790e2f",
+        "tono": "#6e122c",
         "fotos": [
           "dfyne-impact-blusa-de-tirantes-borgona-1",
           "dfyne-impact-blusa-de-tirantes-borgona-2"
@@ -343,7 +343,7 @@ window.ONYX_PRODUCTOS = [
       },
       {
         "nombre": "Borgoña claro",
-        "tono": "#4f383f",
+        "tono": "#463138",
         "fotos": [
           "dfyne-impact-top-borgona-claro-1",
           "dfyne-impact-top-borgona-claro-2"
@@ -351,7 +351,7 @@ window.ONYX_PRODUCTOS = [
       },
       {
         "nombre": "Rojo",
-        "tono": "#a3213f",
+        "tono": "#9f253d",
         "fotos": [
           "dfyne-impact-top-rojo-1",
           "dfyne-impact-top-rojo-2"
@@ -375,7 +375,7 @@ window.ONYX_PRODUCTOS = [
     "colores": [
       {
         "nombre": "Azul",
-        "tono": "#0f69da",
+        "tono": "#1864ce",
         "fotos": [
           "dfyne-impact-top-crossover-azul-1",
           "dfyne-impact-top-crossover-azul-2"
@@ -383,7 +383,7 @@ window.ONYX_PRODUCTOS = [
       },
       {
         "nombre": "Rosa claro",
-        "tono": "#e8a0d4",
+        "tono": "#e4a2d1",
         "fotos": [
           "dfyne-impact-top-crossover-rosa-claro-1",
           "dfyne-impact-top-crossover-rosa-claro-2"
@@ -415,7 +415,7 @@ window.ONYX_PRODUCTOS = [
       },
       {
         "nombre": "Azul",
-        "tono": "#0254df",
+        "tono": "#0149d4",
         "fotos": [
           "dfyne-impact-top-de-tirantes-azul-1",
           "dfyne-impact-top-de-tirantes-azul-2"
@@ -447,7 +447,7 @@ window.ONYX_PRODUCTOS = [
       },
       {
         "nombre": "Azul",
-        "tono": "#1869eb",
+        "tono": "#2367e3",
         "fotos": [
           "dfyne-impact-bodysuit-manga-corta-azul-1",
           "dfyne-impact-bodysuit-manga-corta-azul-2"
@@ -455,7 +455,7 @@ window.ONYX_PRODUCTOS = [
       },
       {
         "nombre": "Borgoña",
-        "tono": "#5a2f3f",
+        "tono": "#512b38",
         "fotos": [
           "dfyne-impact-bodysuit-manga-corta-borgona-1",
           "dfyne-impact-bodysuit-manga-corta-borgona-2"
@@ -487,7 +487,7 @@ window.ONYX_PRODUCTOS = [
       },
       {
         "nombre": "Azul",
-        "tono": "#1c73f6",
+        "tono": "#2170f5",
         "fotos": [
           "dfyne-impact-bodysuit-manga-larga-azul-1",
           "dfyne-impact-bodysuit-manga-larga-azul-2"
@@ -495,7 +495,7 @@ window.ONYX_PRODUCTOS = [
       },
       {
         "nombre": "Borgoña",
-        "tono": "#810236",
+        "tono": "#75042f",
         "fotos": [
           "dfyne-impact-bodysuit-manga-larga-borgona-1",
           "dfyne-impact-bodysuit-manga-larga-borgona-2"
@@ -528,7 +528,7 @@ window.ONYX_PRODUCTOS = [
       },
       {
         "nombre": "Butter",
-        "tono": "#ebe1b3",
+        "tono": "#ece2b7",
         "fotos": [
           "dfyne-impact-bodysuit-sin-manga-butter-1",
           "dfyne-impact-bodysuit-sin-manga-butter-2"
