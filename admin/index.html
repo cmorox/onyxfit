@@ -1472,7 +1472,8 @@ $("#publicar").addEventListener("click", function () {
     $$("[data-pub]", $("#msg-c")).forEach(function (ch) { ch.checked = t.dataset.todas === "1"; elegidas[ch.dataset.pub] = ch.checked; });
   };
 });
-function publicarAhora() {
+// callado: texto del aviso al terminar, en vez del cuadro «¡Publicado!» (lo usa la actualización de tallas tras una venta)
+function publicarAhora(callado, alListo) {
   var btn = $("#publicar"), lista = cambios(); if (!lista.length) return;
   var texto = serializar(S.productos), fotos = usadas(), refs = Object.keys(fotos);
   btn.disabled = true; $("#descartar").disabled = true;
@@ -1482,6 +1483,8 @@ function publicarAhora() {
     S.head = nuevoHead || S.head; S.textoOriginal = texto; S.original = listaActual(); S.subidas = {};
     try { localStorage.removeItem(K_BORRADOR); } catch (e) {}
     btn.disabled = false; $("#descartar").disabled = false; pintar();
+    if (alListo) alListo();
+    if (callado) return toast(callado + (PRUEBA ? " (prueba)" : "") + ". En 1 a 2 minutos se ve en la página.");
     mensaje(PRUEBA ? "Publicado (prueba)" : "¡Publicado!", PRUEBA
       ? "<p style='margin:0'>Modo prueba: no se cambió la página real. Se habrían subido productos.js, index.html y " + refs.length + (refs.length === 1 ? " foto." : " fotos.") + "</p>"
       : "<p style='margin:0'>En 1 a 2 minutos se ve en <a href='https://onyxfitmx.com/' target='_blank' rel='noopener'>onyxfitmx.com</a>. Si en tu celular sigue igual, recarga la página.</p>");
@@ -1686,6 +1689,7 @@ window.ONYXPANEL = {
   verCambios: function () { verCambios(); },
   pintarLista: function () { pintar(); },
   publicar: function () { $("#publicar").click(); },
+  publicarCallado: function (texto, alListo) { publicarAhora(texto || "Publicado", alListo); },
   // Abre el editor de la prenda sin salir de donde estás (por ejemplo, desde Inventario)
   editarPrenda: function (id) { var i = S.productos.findIndex(function (x) { return x.id === id; }); if (i < 0) return; abrirEditor(i); S.ed.quedarse = true; },
   // Altas ocultas: esperar a que terminen de guardarse, o volver a intentarlo
@@ -1978,12 +1982,15 @@ function tallasNuevas(p, reg, camino) {
 }
 // Lista de prendas cuyas tallas en la página no coinciden con lo contado: [{ i, p (como quedaría), antes }]
 function cambiosTallas() {
-  var S = P.S, inv = (D.inv && D.inv.productos) || {}, l = [];
-  if (!OK || !S.productos || !S.productos.length) return l;
+  var S = P.S, l = [];
+  if (!OK || !S.productos || !S.productos.length || !D.inv || !D.inv.productos) return l;
   var cam = enCamino();
   S.productos.forEach(function (p, i) {
-    var reg = inv[p.id];
-    if (p.g5 || p.agotado || !reg || !reg.stock) return;
+    if (p.g5 || p.agotado) return;
+    // Incluye lo que se está guardando ahorita (por ejemplo, la venta que acabas de registrar)
+    var st = stockVisible(p.id);
+    if (!Object.keys(st).length) return;
+    var reg = { stock: st };
     if (!(p.colores || []).some(function (c) { return reg.stock[c.nombre]; })) return;
     var nuevo = tallasNuevas(p, reg, cam[p.id]);
     if (JSON.stringify(P.limpiar(nuevo)) !== JSON.stringify(P.limpiar(p))) l.push({ i: i, p: nuevo, antes: p, camino: cam[p.id] || {} });
@@ -2027,6 +2034,24 @@ function abrirTallas() {
     P.huboCambio(); pintar();
     toast("Tallas de " + n + (n === 1 ? " prenda" : " prendas") + " cambiadas. Toca «Publicar» para verlas en la página.");
   });
+}
+// Después de una venta: las tallas de las prendas vendidas se actualizan solas (sin preguntar) y se publican.
+// Si ya tenías otros cambios del catálogo sin publicar, no se publican por su cuenta: quedan para «Publicar».
+// Devuelve el texto que se agrega al aviso de la venta («» si no cambió nada).
+function tallasPorVenta(items) {
+  var ids = [];
+  (items || []).forEach(function (i) { if (i.descontado && i.invId && ids.indexOf(i.invId) < 0) ids.push(i.invId); });
+  if (!ids.length) return "";
+  var otros = P.cambiosCatalogo(), n = 0;
+  cambiosTallas().forEach(function (x) {
+    if (ids.indexOf(x.p.id) < 0 || P.S.productos[x.i] !== x.antes) return;
+    P.S.productos[x.i] = x.p; n++;
+  });
+  if (!n) return "";
+  P.huboCambio(); pintar();
+  if (otros) return " · tallas listas: toca «Publicar» para verlas en la página";
+  P.publicarCallado("Tallas de la página actualizadas", pintar);
+  return " · actualizando tallas de la página…";
 }
 
 /* ---------- catálogo (de productos.js) ---------- */
@@ -4073,7 +4098,17 @@ function abrirVenta(v, pre) {
       else { pg.push({ metodo: ENRIQUE, monto: enr }); pg.push({ metodo: miMet, monto: falta - enr }); }
       dato.pagos = pg;
     } else if (pg.length) { if (falta > 0) pg.push({ metodo: dato.metodo, monto: falta }); dato.pagos = pg; }
-    ev.target.disabled = true;
+    var btn = ev.target;
+    // Venta nueva: un solo «¿Seguro?» con el resumen. Al confirmar se descuenta del inventario y las tallas de la página se actualizan solas.
+    if (v) return guardarVenta();
+    var met = (dato.pagos || [{ metodo: dato.metodo }]).map(function (x) { return x.metodo + (dato.pagos ? " " + money(x.monto) : ""); }).join(" + ");
+    P.mensaje("¿Registrar esta venta?",
+      renglonesHTML(items) +
+      "<p style='margin:12px 0 0'><b>Total: " + money(dato.total) + "</b>" + (des ? " (con " + money(des) + " de descuento)" : "") + "<br>" + esc(met) + (dato.cliente ? " · " + esc(dato.cliente) : "") + "</p>" +
+      "<p class='pista' style='margin:10px 0 0'>Se descuenta de tu inventario y las tallas de la página se actualizan solas.</p>",
+      [{ t: "Revisar" }, { t: "Sí, registrar", rojo: true, fn: guardarVenta }]);
+    function guardarVenta() {
+    btn.disabled = true;
     cambiar("ven", function (l) {
       // Un encargo tiene una sola venta: si un intento anterior ya la guardó (se cayó el internet), no se repite
       if (!v && dato.encargoId) { yaHabia = l.find(function (x) { return x.encargoId === dato.encargoId; }) || null; if (yaHabia) return false; }
@@ -4089,8 +4124,10 @@ function abrirVenta(v, pre) {
     }).then(function (n) {
       cerrarHoja();
       if (n && !v) setTimeout(function () { revisarG5(items); }, 400);
-      toast(v ? "Venta guardada" : yaHabia && yaHabia.id !== dato.id ? "Ese encargo ya tenía su venta: quedó como entregado" : "Venta registrada" + (dato.encargoId ? " · encargo " + (folioTxt(encSel) || "") + " entregado" : "") + (n ? " · " + n + (n === 1 ? " pieza descontada" : " piezas descontadas") : ""));
-    }, function (er) { ev.target.disabled = false; fallo(er); });
+      var tal = n && !v ? tallasPorVenta(items) : "";
+      toast(v ? "Venta guardada" : yaHabia && yaHabia.id !== dato.id ? "Ese encargo ya tenía su venta: quedó como entregado" : "Venta registrada" + (dato.encargoId ? " · encargo " + (folioTxt(encSel) || "") + " entregado" : "") + (n ? " · " + n + (n === 1 ? " pieza descontada" : " piezas descontadas") : "") + tal);
+    }, function (er) { btn.disabled = false; fallo(er); });
+    }
   });
   if (v) $("#v-del").addEventListener("click", function () {
     var vuelven = (v.items || []).filter(function (i) { return i.descontado; }).length;
