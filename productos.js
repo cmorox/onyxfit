@@ -34,6 +34,7 @@ window.ONYX_PRODUCTOS = [
         "nombre": "Negro",
         "tono": "#1c1c1c",
         "fotos": [
+          "dfyne-impact-leggings-negro-modelo-1",
           "dfyne-impact-leggings-negro-1",
           "dfyne-impact-leggings-negro-2",
           "dfyne-impact-leggings-negro-3",
@@ -96,6 +97,15 @@ window.ONYX_PRODUCTOS = [
     ],
     "colores": [
       {
+        "nombre": "Azul",
+        "tono": "#0154d4",
+        "fotos": [
+          "dfyne-impact-short-azul-modelo-1",
+          "dfyne-impact-short-azul-1",
+          "dfyne-impact-short-azul-2"
+        ]
+      },
+      {
         "nombre": "Negro",
         "tono": "#1c1c1c",
         "fotos": [
@@ -103,14 +113,6 @@ window.ONYX_PRODUCTOS = [
           "dfyne-impact-short-negro-2",
           "dfyne-impact-short-negro-3",
           "dfyne-impact-short-negro-4"
-        ]
-      },
-      {
-        "nombre": "Azul",
-        "tono": "#0154d4",
-        "fotos": [
-          "dfyne-impact-short-azul-1",
-          "dfyne-impact-short-azul-2"
         ]
       },
       {
@@ -213,6 +215,7 @@ window.ONYX_PRODUCTOS = [
         "nombre": "Negro",
         "tono": "#1c1c1c",
         "fotos": [
+          "dfyne-impact-blusa-manga-corta-negro-modelo-1",
           "dfyne-impact-blusa-manga-corta-negro-1",
           "dfyne-impact-blusa-manga-corta-negro-2",
           "dfyne-impact-blusa-manga-corta-negro-3",
@@ -300,19 +303,20 @@ window.ONYX_PRODUCTOS = [
     ],
     "colores": [
       {
+        "nombre": "Borgoña",
+        "tono": "#6e122c",
+        "fotos": [
+          "dfyne-impact-blusa-de-tirantes-borgona-modelo-1",
+          "dfyne-impact-blusa-de-tirantes-borgona-1",
+          "dfyne-impact-blusa-de-tirantes-borgona-2"
+        ]
+      },
+      {
         "nombre": "Azul marino",
         "tono": "#1e337a",
         "fotos": [
           "dfyne-impact-blusa-de-tirantes-azul-marino-1",
           "dfyne-impact-blusa-de-tirantes-azul-marino-2"
-        ]
-      },
-      {
-        "nombre": "Borgoña",
-        "tono": "#6e122c",
-        "fotos": [
-          "dfyne-impact-blusa-de-tirantes-borgona-1",
-          "dfyne-impact-blusa-de-tirantes-borgona-2"
         ]
       }
     ]
