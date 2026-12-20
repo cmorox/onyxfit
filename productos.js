@@ -797,6 +797,15 @@ window.ONYX_PRODUCTOS = [
         "enExistencia": [
           "S"
         ]
+      },
+      {
+        "nombre": "Morado",
+        "tono": "#3d2a4f",
+        "fotos": [
+          "yla-batman-longsleeve-purple-1",
+          "yla-batman-longsleeve-purple-2"
+        ],
+        "enExistencia": []
       }
     ]
   },
