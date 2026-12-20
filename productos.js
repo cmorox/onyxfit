@@ -569,9 +569,7 @@ window.ONYX_PRODUCTOS = [
           "gymshark-onyx-v5-red-compression-tee-color-mxdtwd0w",
           "gymshark-onyx-v5-red-compression-tee-color-mxdtwcgv"
         ],
-        "enExistencia": [
-          "S"
-        ]
+        "enExistencia": []
       }
     ]
   },
