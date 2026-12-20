@@ -631,6 +631,15 @@ window.ONYX_PRODUCTOS = [
           "gymshark-onyx-v1-blue-compression-tee-azul-mxdtrr4x"
         ],
         "enExistencia": []
+      },
+      {
+        "nombre": "Gris",
+        "tono": "#afb3ad",
+        "fotos": [
+          "gs-onyx-v1-gris-1",
+          "gs-onyx-v1-gris-2"
+        ],
+        "enExistencia": []
       }
     ]
   },
