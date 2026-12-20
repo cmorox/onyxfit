@@ -644,6 +644,52 @@ window.ONYX_PRODUCTOS = [
     ]
   },
   {
+    "id": "gymshark-onyx-v5-hoodie",
+    "marca": "Gymshark",
+    "nombre": "Onyx V5 Hoodie",
+    "precio": 1500,
+    "categoria": "compresion",
+    "original": true,
+    "sobrePedido": true,
+    "colores": [
+      {
+        "nombre": "Gris",
+        "tono": "#4a4d52",
+        "fotos": [
+          "gs-onyx-v5-hoodie-gris-1",
+          "gs-onyx-v5-hoodie-gris-2"
+        ],
+        "enExistencia": []
+      },
+      {
+        "nombre": "Rojo",
+        "tono": "#5a1a1f",
+        "fotos": [
+          "gs-onyx-v5-hoodie-roja-1",
+          "gs-onyx-v5-hoodie-roja-2"
+        ],
+        "enExistencia": []
+      },
+      {
+        "nombre": "Morado",
+        "tono": "#3a2560",
+        "fotos": [
+          "gs-onyx-v5-hoodie-morada-2",
+          "gs-onyx-v5-hoodie-morada-1"
+        ],
+        "enExistencia": []
+      },
+      {
+        "nombre": "Azul",
+        "tono": "#1aa3c8",
+        "fotos": [
+          "gs-onyx-v5-hoodie-azul-1"
+        ],
+        "enExistencia": []
+      }
+    ]
+  },
+  {
     "id": "batman-compression",
     "marca": "YoungLA",
     "nombre": "Batman Compression Tee",
