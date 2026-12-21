@@ -911,7 +911,7 @@ window.ONYX_PRODUCTOS = [
     "id": "golds-paradise-zip-up",
     "marca": "YoungLA",
     "nombre": "Gold's Paradise Zip-Up",
-    "precio": 1750,
+    "precio": 1850,
     "categoria": "hoodies",
     "original": true,
     "colores": [
@@ -920,7 +920,9 @@ window.ONYX_PRODUCTOS = [
         "tono": "#2a2c30",
         "fotos": [
           "yla-golds-paradise-zip-black-1",
-          "yla-golds-paradise-zip-black-2"
+          "yla-golds-paradise-zip-black-3",
+          "yla-golds-paradise-zip-black-2",
+          "yla-golds-paradise-zip-black-4"
         ]
       }
     ]
@@ -929,7 +931,7 @@ window.ONYX_PRODUCTOS = [
     "id": "golds-paradise-hoodie",
     "marca": "YoungLA",
     "nombre": "Gold's Paradise Hoodie",
-    "precio": 1700,
+    "precio": 1800,
     "categoria": "hoodies",
     "original": true,
     "sobrePedido": true,
@@ -960,7 +962,7 @@ window.ONYX_PRODUCTOS = [
     "id": "batman-stealth-hoodie",
     "marca": "YoungLA",
     "nombre": "Batman Stealth Hoodie",
-    "precio": 1750,
+    "precio": 1850,
     "categoria": "hoodies",
     "original": true,
     "sobrePedido": true,
@@ -980,7 +982,7 @@ window.ONYX_PRODUCTOS = [
     "id": "batman-armored-zip-up",
     "marca": "YoungLA",
     "nombre": "Batman Armored Zip-Up",
-    "precio": 1850,
+    "precio": 1950,
     "categoria": "hoodies",
     "original": true,
     "sobrePedido": true,
@@ -989,8 +991,10 @@ window.ONYX_PRODUCTOS = [
         "nombre": "Negro deslavado",
         "tono": "#2a2c30",
         "fotos": [
-          "yla-batman-armored-zip-black-1",
-          "yla-batman-armored-zip-black-2"
+          "yla-batman-armored-zip-black-3",
+          "yla-batman-armored-zip-black-4",
+          "yla-batman-armored-zip-black-5",
+          "yla-batman-armored-zip-black-1"
         ],
         "enExistencia": [
           "L"
@@ -1043,7 +1047,7 @@ window.ONYX_PRODUCTOS = [
     "id": "one-piece-jolly-roger-hoodie",
     "marca": "YoungLA",
     "nombre": "One Piece Jolly Roger Hoodie",
-    "precio": 1700,
+    "precio": 1800,
     "categoria": "hoodies",
     "original": true,
     "sobrePedido": true,
@@ -1116,6 +1120,26 @@ window.ONYX_PRODUCTOS = [
         ],
         "enExistencia": [
           "L"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "revenge-crop-cut-off",
+    "marca": "YoungLA",
+    "nombre": "Revenge Crop Cut-Off",
+    "precio": 1100,
+    "categoria": "playeras",
+    "original": true,
+    "sobrePedido": true,
+    "colores": [
+      {
+        "nombre": "Negro deslavado",
+        "tono": "#2a2c30",
+        "fotos": [
+          "yla-revenge-cutoff-black-1",
+          "yla-revenge-cutoff-black-2",
+          "yla-revenge-cutoff-black-3"
         ]
       }
     ]
