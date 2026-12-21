@@ -644,7 +644,9 @@ window.ONYX_PRODUCTOS = [
           "gs-onyx-v1-gris-1",
           "gs-onyx-v1-gris-2"
         ],
-        "enExistencia": []
+        "enExistencia": [
+          "S"
+        ]
       }
     ]
   },
@@ -664,7 +666,9 @@ window.ONYX_PRODUCTOS = [
           "gs-onyx-v5-hoodie-gris-1",
           "gs-onyx-v5-hoodie-gris-2"
         ],
-        "enExistencia": []
+        "enExistencia": [
+          "S"
+        ]
       },
       {
         "nombre": "Rojo",
@@ -673,7 +677,9 @@ window.ONYX_PRODUCTOS = [
           "gs-onyx-v5-hoodie-roja-1",
           "gs-onyx-v5-hoodie-roja-2"
         ],
-        "enExistencia": []
+        "enExistencia": [
+          "M"
+        ]
       },
       {
         "nombre": "Morado",
@@ -682,7 +688,10 @@ window.ONYX_PRODUCTOS = [
           "gs-onyx-v5-hoodie-morada-2",
           "gs-onyx-v5-hoodie-morada-1"
         ],
-        "enExistencia": []
+        "enExistencia": [
+          "M",
+          "L"
+        ]
       },
       {
         "nombre": "Azul",
@@ -817,7 +826,10 @@ window.ONYX_PRODUCTOS = [
           "yla-batman-longsleeve-purple-1",
           "yla-batman-longsleeve-purple-2"
         ],
-        "enExistencia": []
+        "enExistencia": [
+          "S",
+          "M"
+        ]
       }
     ]
   },
