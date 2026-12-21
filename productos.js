@@ -609,7 +609,10 @@ window.ONYX_PRODUCTOS = [
           "gymshark-onyx-v1-black-compression-tee-negro-mxdtucgu",
           "gymshark-onyx-v1-black-compression-tee-negro-mxdtud1g"
         ],
-        "enExistencia": []
+        "enExistencia": [
+          "S",
+          "M"
+        ]
       },
       {
         "nombre": "Rojo",
@@ -630,7 +633,9 @@ window.ONYX_PRODUCTOS = [
           "gymshark-onyx-v1-blue-compression-tee-azul-mxdtrqpy",
           "gymshark-onyx-v1-blue-compression-tee-azul-mxdtrr4x"
         ],
-        "enExistencia": []
+        "enExistencia": [
+          "M"
+        ]
       },
       {
         "nombre": "Gris",
@@ -754,7 +759,10 @@ window.ONYX_PRODUCTOS = [
           "batman-compression-color-mxdtp5fd",
           "batman-compression-color-mxdtp5qz"
         ],
-        "enExistencia": []
+        "enExistencia": [
+          "S",
+          "M"
+        ]
       },
       {
         "nombre": "Gris Oscuro",
@@ -785,7 +793,10 @@ window.ONYX_PRODUCTOS = [
           "yla-batman-longsleeve-all-black-1",
           "yla-batman-longsleeve-all-black-2"
         ],
-        "enExistencia": []
+        "enExistencia": [
+          "S",
+          "M"
+        ]
       },
       {
         "nombre": "Vino",
@@ -795,7 +806,8 @@ window.ONYX_PRODUCTOS = [
           "yla-batman-longsleeve-burgundy-2"
         ],
         "enExistencia": [
-          "S"
+          "S",
+          "L"
         ]
       },
       {
