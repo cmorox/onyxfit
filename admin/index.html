@@ -3431,8 +3431,11 @@ function movsEnrique() {
     var ant = num(e.anticipo);
     if (!ant || e.anticipoMetodo !== ENRIQUE) return;
     var q = quienEnc(e);
-    r.push({ fecha: diaLocal(e.creado || ""), t: "Anticipo · " + q, d: "Encargo", monto: ant, ref: "enc|" + e.id });
-    if (e.cancelado && e.cancelado.destino === "devuelto") r.push({ fecha: diaLocal(e.cancelado.fecha || e.actualizado || ""), t: "Anticipo devuelto · " + q, d: "Encargo cancelado", monto: -ant, ref: "enc|" + e.id });
+    // k: clave única del movimiento (para saber qué ya salió en la imagen anterior); n / nd: cómo se lee en la imagen para Enrique
+    r.push({ fecha: diaLocal(e.creado || ""), t: "Anticipo · " + q, d: "Encargo", monto: ant, ref: "enc|" + e.id, k: "enc|" + e.id,
+      n: e.cliente || "Un cliente", nd: "apartado de su pedido" });
+    if (e.cancelado && e.cancelado.destino === "devuelto") r.push({ fecha: diaLocal(e.cancelado.fecha || e.actualizado || ""), t: "Anticipo devuelto · " + q, d: "Encargo cancelado", monto: -ant, ref: "enc|" + e.id, k: "enc|" + e.id + "|dev",
+      n: "Devolviste a " + (e.cliente || "un cliente"), nd: "canceló su pedido" });
   });
   D.ven.forEach(function (v) {
     // El anticipo ya se cuenta en su encargo y el «saldo a favor» ya estaba en la cuenta: aquí solo lo demás
@@ -3440,16 +3443,23 @@ function movsEnrique() {
       ? v.pagos.filter(function (p) { return p.metodo === ENRIQUE && !p.anticipo; }).reduce(function (s, p) { return s + num(p.monto); }, 0)
       : v.metodo === ENRIQUE ? num(v.total) : 0;
     var n = (v.items || []).length;
-    if (m) r.push({ fecha: v.fecha, t: "Venta" + (v.cliente ? " · " + v.cliente : ""), d: n + (n === 1 ? " prenda" : " prendas"), monto: m, ref: "ven|" + v.id });
+    if (m) r.push({ fecha: v.fecha, t: "Venta" + (v.cliente ? " · " + v.cliente : ""), d: n + (n === 1 ? " prenda" : " prendas"), monto: m, ref: "ven|" + v.id, k: "ven|" + v.id,
+      n: v.cliente || "Venta", nd: "pago de " + n + (n === 1 ? " prenda" : " prendas") });
   });
   D.mov.forEach(function (m) {
     if (m.cuenta !== "Enrique") return;
-    r.push({ fecha: m.fecha, t: m.tipo === "compra" ? "Compra · " + (m.proveedor || "ropa") : (m.concepto || m.categoria || "Gasto"),
-      d: (m.tipo === "compra" ? "Negocio · compra de ropa" : "Negocio · " + (m.categoria || "gasto")) + (m.pagoEnrique != null ? " · de un total de " + money(m.total) : ""),
-      monto: -parteEnrique(m), negocio: true, ref: "mov|" + m.id });
+    var compra = m.tipo === "compra";
+    r.push({ fecha: m.fecha, t: compra ? "Compra · " + (m.proveedor || "ropa") : (m.concepto || m.categoria || "Gasto"),
+      d: (compra ? "Negocio · compra de ropa" : "Negocio · " + (m.categoria || "gasto")) + (m.pagoEnrique != null ? " · de un total de " + money(m.total) : ""),
+      monto: -parteEnrique(m), negocio: true, ref: "mov|" + m.id, k: "mov|" + m.id,
+      n: compra ? (m.proveedor ? "Compra " + m.proveedor : "Compra de ropa") : (m.concepto || m.categoria || "Gasto"),
+      nd: m.pagoEnrique != null ? "de un total de " + money(m.total) : compra ? "ropa para vender" : "gasto del negocio" });
   });
   (D.enr || []).forEach(function (x) {
-    r.push({ fecha: x.fecha, t: x.concepto || TIPOS_ENR[x.tipo] || "Movimiento", d: TIPOS_ENR[x.tipo] || "", monto: x.tipo === "deposito" ? num(x.monto) : -num(x.monto), ref: "enr|" + x.id, creado: x.creado });
+    if (x.tipo === "corte") return; // marca de la última imagen exportada, no es un movimiento
+    r.push({ fecha: x.fecha, t: x.concepto || TIPOS_ENR[x.tipo] || "Movimiento", d: TIPOS_ENR[x.tipo] || "", monto: x.tipo === "deposito" ? num(x.monto) : -num(x.monto), ref: "enr|" + x.id, creado: x.creado, k: "enr|" + x.id,
+      n: x.tipo === "retiro" ? "Me pasaste dinero" : x.concepto || (x.tipo === "deposito" ? "Depósito" : "Gasto"),
+      nd: x.tipo === "retiro" ? x.concepto || "" : x.tipo === "deposito" ? (x.concepto ? "depósito" : "") : "gasto personal" });
   });
   r.sort(function (a, b) { return String(a.fecha).localeCompare(String(b.fecha)) || String(a.creado || "").localeCompare(String(b.creado || "")); });
   var s = 0; r.forEach(function (x) { s += x.monto; x.saldo = s; });
@@ -3512,7 +3522,7 @@ $("#enr-gasto").addEventListener("click", function () { if (listo()) elegirGasto
 $("#enr-entro").addEventListener("click", function () { if (listo()) abrirEnr(null, "deposito"); });
 $("#enr-paso").addEventListener("click", function () { if (listo()) abrirEnr(null, "retiro"); });
 
-/* Exportar la cuenta como imagen (para mandársela a Enrique): entradas en verde, gastos en rojo */
+/* Exportar la cuenta como imagen para mandársela a Enrique */
 function cortaTxt(c, t, max) {
   t = String(t || "");
   if (c.measureText(t).width <= max) return t;
@@ -3522,73 +3532,116 @@ function cortaTxt(c, t, max) {
 function cargarImg(src) {
   return new Promise(function (ok) { var im = new Image(); im.onload = function () { ok(im); }; im.onerror = function () { ok(null); }; im.src = src; });
 }
+/* La imagen para Enrique va escrita para él, de tú: «Entró a tu cuenta», «Salió de tu cuenta», «Te debo» / «Tienes guardado mío».
+   Por defecto lleva solo lo nuevo desde la última imagen. La marca de esa imagen («corte») se guarda en enrique.json
+   como { id: "corte", tipo: "corte", fecha, keys: [claves de los movimientos que ya salieron], antes: { fecha, keys } | null }.
+   «antes» es el corte anterior, para poder repetir la última imagen. */
+function corteEnr() { return (D.enr || []).find(function (x) { return x.tipo === "corte"; }) || null; }
+function sumaMovs(l) { return l.reduce(function (s, x) { return s + x.monto; }, 0); }
+function fechaCorta(iso) { var p = String(iso || "").split("-"); return p.length < 3 ? "" : Number(p[2]) + " " + MESES[Number(p[1]) - 1]; }
 function exportarEnr() {
   var l = movsEnrique();
   if (!l.length) return toast("Aún no hay movimientos para exportar", true);
-  var ent = l.filter(function (x) { return x.monto > 0; }).reduce(function (s, x) { return s + x.monto; }, 0);
-  var sal = l.filter(function (x) { return x.monto < 0; }).reduce(function (s, x) { return s - x.monto; }, 0);
-  var saldo = ent - sal;
-  var VERDE = "#3ccf8a", ROJO = "#ff5c5c", HUESO = "#f4f4ef", GRIS = "#a3a6ab", LINEA = "rgba(255,255,255,.09)";
+  var co = corteEnr();
+  if (!co) return dibujarEnr("todo", l, co);
+  var ya = {}; (co.keys || []).forEach(function (k) { ya[k] = 1; });
+  var nuevos = l.filter(function (x) { return !ya[x.k]; }).length;
+  function mov(n) { return n + (n === 1 ? " movimiento" : " movimientos"); }
+  abrirHoja("Exportar imagen",
+    '<p class="pista" style="margin:0">La última imagen fue del ' + esc(fechaCorta(co.fecha)) + ".</p>" +
+    '<div class="elige-enr">' +
+    '<button type="button" class="btn" data-ex="nuevo"' + (nuevos ? "" : " disabled") + "><b>Lo nuevo desde el " + esc(fechaCorta(co.fecha)) + "</b><small>" +
+      (nuevos ? mov(nuevos) + ". Abajo sale cuánto había antes." : "No hay nada nuevo desde esa imagen.") + "</small></button>" +
+    '<button type="button" class="btn" data-ex="repetir"><b>Repetir la del ' + esc(fechaCorta(co.fecha)) + "</b><small>La misma imagen que mandaste esa vez.</small></button>" +
+    '<button type="button" class="btn" data-ex="todo"><b>Todo desde el principio</b><small>' + mov(l.length) + ".</small></button></div>",
+    '<button type="button" class="btn btn--linea" data-cerrar2>Cancelar</button>');
+  $$("[data-ex]").forEach(function (b) {
+    b.addEventListener("click", function () { cerrarHoja(); dibujarEnr(b.dataset.ex, l, co); });
+  });
+}
+// modo: "nuevo" (desde el último corte), "repetir" (la última imagen otra vez) o "todo"
+function dibujarEnr(modo, l, co) {
+  var set = function (keys) { var o = {}; (keys || []).forEach(function (k) { o[k] = 1; }); return o; };
+  var hasta = l, base = null, baseFecha = "", alDia = hoy();
+  if (modo === "nuevo") { base = set(co.keys); baseFecha = co.fecha; }
+  else if (modo === "repetir") {
+    var en = set(co.keys); hasta = l.filter(function (x) { return en[x.k]; }); alDia = co.fecha;
+    if (co.antes) { base = set(co.antes.keys); baseFecha = co.antes.fecha; }
+  }
+  var previos = base ? hasta.filter(function (x) { return base[x.k]; }) : [];
+  var vis = base ? hasta.filter(function (x) { return !base[x.k]; }) : hasta;
+  // Lo más reciente primero
+  var entra = vis.filter(function (x) { return x.monto > 0; }).reverse(), sale = vis.filter(function (x) { return x.monto < 0; }).reverse();
+  var antes = sumaMovs(previos), tE = sumaMovs(entra), tS = -sumaMovs(sale), saldo = antes + tE - tS;
+  function frase(n, hoyEs) { return n < 0 ? (hoyEs ? "Te debo" : "te debía") : n > 0 ? (hoyEs ? "Tienes guardado mío" : "tenías guardado mío") : (hoyEs ? "Estamos a mano" : "estábamos a mano"); }
+
+  var VERDE = "#3ccf8a", ROJO = "#ff6b6b", HUESO = "#f4f4ef", GRIS = "#a3a6ab", LINEA = "rgba(255,255,255,.10)";
   var F = '"Archivo", "Segoe UI", system-ui, sans-serif';
-  var W = 1080, M = 60, FILA = 104, CAB_MES = 76;
-  var meses = []; l.forEach(function (x) { var m = String(x.fecha || "").slice(0, 7); if (meses.indexOf(m) < 0) meses.push(m); });
-  var H = 470 + meses.length * CAB_MES + l.length * FILA + 130;
+  var W = 1080, M = 64, FILA = 96, COL_F = 150, COL_M = 230;
+  var H = 520 + [entra, sale].reduce(function (s, g) { return s + (g.length ? 110 + g.length * FILA : 0); }, 0) + (base ? 330 : 280) + 40;
   var cv = document.createElement("canvas"); cv.width = W; cv.height = H;
   var c = cv.getContext("2d");
   var b = $("#enr-export"); b.disabled = true;
   Promise.all([cargarImg("../img/logo.svg"), document.fonts ? document.fonts.ready : null]).then(function (r) {
     var logo = r[0];
     c.fillStyle = "#111315"; c.fillRect(0, 0, W, H);
-    // Cabecera
-    if (logo) { var lh = 64, lw = logo.width && logo.height ? lh * logo.width / logo.height : 200; c.drawImage(logo, M, 44, lw, lh); }
     c.textBaseline = "alphabetic"; c.textAlign = "left";
-    c.fillStyle = HUESO; c.font = "800 58px " + F; c.fillText("Cuenta de Enrique", M, 172);
-    c.fillStyle = GRIS; c.font = "500 26px " + F;
-    c.fillText("Al " + new Date().toLocaleDateString("es-MX", { day: "numeric", month: "long", year: "numeric" }) + " · " + l.length + (l.length === 1 ? " movimiento" : " movimientos"), M, 214);
-    // Totales
-    var cw = (W - 2 * M - 2 * 22) / 3, cy = 254, ch = 150;
-    [["Entró", "+" + money(ent), VERDE], ["Salió", "−" + money(sal), ROJO], ["Saldo", (saldo < 0 ? "−" : "") + money(Math.abs(saldo)), saldo < 0 ? ROJO : HUESO]].forEach(function (k, i) {
-      var x = M + i * (cw + 22);
-      c.fillStyle = i === 0 ? "rgba(60,207,138,.12)" : i === 1 ? "rgba(255,92,92,.12)" : "rgba(255,255,255,.06)";
-      c.beginPath(); c.roundRect ? c.roundRect(x, cy, cw, ch, 18) : c.rect(x, cy, cw, ch); c.fill();
-      c.fillStyle = GRIS; c.font = "700 24px " + F; c.fillText(k[0].toUpperCase(), x + 26, cy + 50);
-      c.fillStyle = k[2]; c.font = "800 " + (k[1].length > 10 ? 36 : 42) + "px " + F; c.fillText(cortaTxt(c, k[1], cw - 40), x + 26, cy + 112);
+    // Cabecera
+    if (logo) { var lh = 52, lw = logo.width && logo.height ? lh * logo.width / logo.height : 170; c.drawImage(logo, M, 48, lw, lh); }
+    else { c.fillStyle = HUESO; c.font = "800 36px " + F; c.fillText("ONYX FIT", M, 90); }
+    var dl = alDia.split("-");
+    c.fillStyle = HUESO; c.font = "800 44px " + F; c.fillText("Mi dinero en tu cuenta", M, 160);
+    c.fillStyle = GRIS; c.font = "600 28px " + F;
+    c.fillText("Al " + Number(dl[2]) + " de " + MESES_L[Number(dl[1]) - 1] + " · " + (base ? "lo nuevo desde el " + fechaCorta(baseFecha) : "todo desde el principio"), M, 204);
+    // La respuesta, grande
+    var by = 240, bh = 220;
+    c.fillStyle = saldo < 0 ? "rgba(255,107,107,.13)" : saldo > 0 ? "rgba(60,207,138,.13)" : "rgba(255,255,255,.06)";
+    rrect(c, M, by, W - 2 * M, bh, 28); c.fill();
+    c.fillStyle = GRIS; c.font = "700 34px " + F; c.fillText(frase(saldo, true), M + 44, by + 70);
+    c.fillStyle = saldo < 0 ? ROJO : saldo > 0 ? VERDE : HUESO; c.font = "800 100px " + F; c.fillText(money(Math.abs(saldo)), M + 40, by + 178);
+    var y = by + bh + 80;
+    function grupo(tit, lista, col, signo, total) {
+      if (!lista.length) return;
+      c.textAlign = "left"; c.fillStyle = HUESO; c.font = "800 38px " + F; c.fillText(tit, M, y);
+      c.textAlign = "right"; c.fillStyle = col; c.fillText(signo + money(total), W - M, y);
+      y += 30; c.fillStyle = LINEA; c.fillRect(M, y, W - 2 * M, 2);
+      lista.forEach(function (x) {
+        c.textAlign = "left"; c.fillStyle = GRIS; c.font = "600 28px " + F; c.fillText(fechaCorta(x.fecha), M, y + 58);
+        c.fillStyle = HUESO; c.font = "700 34px " + F;
+        var anchoN = W - 2 * M - COL_F - COL_M, nom = cortaTxt(c, x.n || x.t, anchoN); c.fillText(nom, M + COL_F, y + 58);
+        var resto = anchoN - c.measureText(nom).width - 14;
+        if (x.nd && resto > 60) { c.fillStyle = GRIS; c.font = "500 28px " + F; c.fillText(cortaTxt(c, x.nd, resto), M + COL_F + anchoN - resto, y + 58); }
+        c.textAlign = "right"; c.fillStyle = col; c.font = "800 36px " + F; c.fillText(signo + money(Math.abs(x.monto)), W - M, y + 60);
+        y += FILA; c.fillStyle = LINEA; c.fillRect(M, y - 14, W - 2 * M, 1);
+      });
+      y += 80;
+    }
+    grupo("Entró a tu cuenta", entra, VERDE, "+", tE);
+    grupo("Salió de tu cuenta", sale, ROJO, "−", tS);
+    // La cuenta: lo de antes + lo que entró − lo que salió = hoy
+    var filas = (base ? [["Antes (" + fechaCorta(baseFecha) + ") " + frase(antes, false), money(Math.abs(antes)), GRIS]] : [])
+      .concat([["+ Entró a tu cuenta", money(tE), VERDE], ["− Salió de tu cuenta", (tS ? "−" : "") + money(tS), ROJO]]);
+    var bxh = 70 + filas.length * 48 + 70;
+    c.fillStyle = "rgba(255,255,255,.06)"; rrect(c, M, y - 40, W - 2 * M, bxh, 24); c.fill();
+    var yy = y + 14;
+    filas.forEach(function (f) {
+      c.textAlign = "left"; c.fillStyle = GRIS; c.font = "600 30px " + F; c.fillText(f[0], M + 40, yy);
+      c.textAlign = "right"; c.fillStyle = f[2]; c.font = "700 30px " + F; c.fillText(f[1], W - M - 40, yy); yy += 48;
     });
-    // Leyenda
-    var y = cy + ch + 52;
-    c.font = "600 22px " + F;
-    c.fillStyle = VERDE; c.fillText("●", M, y); c.fillStyle = GRIS; c.fillText("Entradas de dinero", M + 30, y);
-    c.fillStyle = ROJO; c.fillText("●", M + 290, y); c.fillStyle = GRIS; c.fillText("Gastos y retiros", M + 320, y);
-    y += 34;
-    // Movimientos, del más viejo al más nuevo, por mes
-    var mesAct = "";
-    l.forEach(function (x) {
-      var mm = String(x.fecha || "").slice(0, 7);
-      if (mm !== mesAct) {
-        mesAct = mm;
-        var delMes = l.filter(function (z) { return String(z.fecha || "").indexOf(mm) === 0; }).reduce(function (s, z) { return s + z.monto; }, 0);
-        y += 26;
-        c.fillStyle = "rgba(255,255,255,.05)"; c.fillRect(M - 16, y, W - 2 * M + 32, 46);
-        c.font = "800 22px " + F; c.fillStyle = HUESO; c.textAlign = "left"; c.fillText(fmes(mm).toUpperCase(), M, y + 31);
-        c.textAlign = "right"; c.fillStyle = delMes < 0 ? ROJO : VERDE; c.fillText(conSigno(delMes), W - M, y + 31);
-        y += CAB_MES - 26;
-      }
-      var mas = x.monto > 0, col = mas ? VERDE : ROJO;
-      c.fillStyle = col; c.fillRect(M - 16, y + 18, 5, FILA - 36);
-      c.textAlign = "left";
-      c.fillStyle = GRIS; c.font = "600 22px " + F; c.fillText(fdate(x.fecha), M + 6, y + 44);
-      c.fillStyle = HUESO; c.font = "700 28px " + F; c.fillText(cortaTxt(c, x.t, 560), M + 140, y + 44);
-      c.fillStyle = GRIS; c.font = "500 21px " + F; c.fillText(cortaTxt(c, x.d, 560), M + 140, y + 76);
-      c.textAlign = "right";
-      c.fillStyle = col; c.font = "800 32px " + F; c.fillText(conSigno(x.monto), W - M, y + 46);
-      c.fillStyle = GRIS; c.font = "600 20px " + F; c.fillText("Saldo " + (x.saldo < 0 ? "−" : "") + money(Math.abs(x.saldo)), W - M, y + 77);
-      y += FILA;
-      c.fillStyle = LINEA; c.fillRect(M, y - 1, W - 2 * M, 1);
-    });
-    // Pie
-    c.textAlign = "center"; c.fillStyle = GRIS; c.font = "600 22px " + F;
-    c.fillText("Saldo final: " + (saldo < 0 ? "−" : "") + money(Math.abs(saldo)) + " · ONYX FIT", W / 2, y + 70);
-    entregarImagen(cv, "cuenta-enrique-" + hoy() + ".png", "Cuenta de Enrique", b);
+    c.fillStyle = LINEA; c.fillRect(M + 40, yy - 26, W - 2 * M - 80, 2);
+    c.textAlign = "left"; c.fillStyle = HUESO; c.font = "800 34px " + F; c.fillText("Hoy: " + frase(saldo, true).toLowerCase(), M + 40, yy + 20);
+    c.textAlign = "right"; c.fillStyle = saldo < 0 ? ROJO : saldo > 0 ? VERDE : HUESO; c.fillText(money(Math.abs(saldo)), W - M - 40, yy + 20);
+    // Recortar lo que sobre abajo
+    var alto = Math.min(H, y - 40 + bxh + 60);
+    var out = document.createElement("canvas"); out.width = W; out.height = alto; out.getContext("2d").drawImage(cv, 0, 0);
+    entregarImagen(out, "cuenta-enrique-" + alDia + ".png", "Mi dinero en tu cuenta", b);
+    // Marca esta imagen como la última (después de entregarla, para no perder el permiso de «Compartir» en el celular)
+    if (modo !== "repetir") {
+      var nuevo = { id: "corte", tipo: "corte", fecha: hoy(), creado: new Date().toISOString(), keys: l.map(function (x) { return x.k; }),
+        antes: modo === "nuevo" && co ? { fecha: co.fecha, keys: co.keys || [] } : null };
+      cambiar("enr", function (lst) { var i = lst.findIndex(function (z) { return z.tipo === "corte"; }); if (i >= 0) lst[i] = nuevo; else lst.push(nuevo); }, "Cuenta Enrique: imagen exportada")
+        .catch(fallo);
+    }
   }).catch(function (er) { b.disabled = false; fallo(er); });
 }
 $("#enr-export").addEventListener("click", function () { if (listo()) exportarEnr(); });
