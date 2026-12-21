@@ -955,7 +955,9 @@ window.ONYX_PRODUCTOS = [
           "yla-golds-hoodie-black-1",
           "yla-golds-hoodie-black-2"
         ],
-        "enExistencia": []
+        "enExistencia": [
+          "S"
+        ]
       },
       {
         "nombre": "Gris jaspeado",
@@ -986,7 +988,10 @@ window.ONYX_PRODUCTOS = [
           "yla-batman-stealth-hoodie-grey-1",
           "yla-batman-stealth-hoodie-grey-2"
         ],
-        "enExistencia": []
+        "enExistencia": [
+          "S",
+          "M"
+        ]
       }
     ]
   },
@@ -1009,6 +1014,7 @@ window.ONYX_PRODUCTOS = [
           "yla-batman-armored-zip-black-1"
         ],
         "enExistencia": [
+          "M",
           "L"
         ]
       }
@@ -1071,7 +1077,9 @@ window.ONYX_PRODUCTOS = [
           "yla-op-hoodie-black-1",
           "yla-op-hoodie-black-2"
         ],
-        "enExistencia": []
+        "enExistencia": [
+          "S"
+        ]
       }
     ]
   },
