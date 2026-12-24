@@ -18,7 +18,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,62..125,100..900;1,62..125,100..900&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="estilos.css?v=138">
+  <link rel="stylesheet" href="estilos.css?v=139">
 </head>
 <body>
 
@@ -92,7 +92,7 @@
             <span>Se forja</span>
             <span>bajo <em>presión.</em></span>
           </h1>
-          <p class="portada__sub">Gymwear y streetwear de las mejores marcas: YoungLA, Breathedivinity, Gymshark y más. Nosotros te lo traemos a México; tú olvídate de envíos internacionales, aduana e impuestos de importación.</p>
+          <p class="portada__sub">Gymwear y streetwear de YoungLA, Breathedivinity, Gymshark y más. <span class="solo-ancho">Nosotros te lo traemos a México; tú olvídate de envíos internacionales, aduana e impuestos de importación.</span></p>
           <div class="portada__ctas">
             <a class="btn btn--rojo" href="#tienda">Ver la tienda <svg><use href="#i-arrow"/></svg></a>
             <a class="btn btn--linea" data-wa="Hola ONYX FIT, quiero cotizar un encargo." href="#"><svg><use href="#i-wa"/></svg>Cotizar un encargo</a>
@@ -139,15 +139,15 @@
     <!-- Accesos: cómo la quieres. Los números los pone app.js -->
     <nav class="accesos contenedor" aria-label="Elige cómo la quieres">
       <a class="acceso acceso--lista" href="#existencia">
-        <span class="acceso__txt"><b>Entrega inmediata</b><span>Ya la tenemos, lista para entregarte.</span></span>
+        <span class="acceso__txt"><b>Entrega inmediata</b><span>Lista para entregarte.</span></span>
         <span class="acceso__n" data-acceso="existencia"></span><svg><use href="#i-arrow"/></svg>
       </a>
-      <a class="acceso" href="#pedido">
-        <span class="acceso__txt"><b>Sobre pedido</b><span>La pedimos en tu talla. Llega en 2 a 3 semanas.</span></span>
+      <a class="acceso acceso--pedido" href="#pedido">
+        <span class="acceso__txt"><b>Sobre pedido</b><span>Llega en 2 a 3 semanas.</span></span>
         <span class="acceso__n" data-acceso="pedido"></span><svg><use href="#i-arrow"/></svg>
       </a>
-      <a class="acceso" href="#encargos">
-        <span class="acceso__txt"><b>Encargos</b><span>¿No está aquí? Mándanos captura y te la traemos.</span></span>
+      <a class="acceso acceso--encargo" href="#encargos">
+        <span class="acceso__txt"><b>Encargos</b><span>¿No está aquí? Te la traemos.</span></span>
         <svg><use href="#i-arrow"/></svg>
       </a>
     </nav>
@@ -184,6 +184,10 @@
             <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="m20 20-4-4" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
             <input type="search" id="f-q" placeholder="Buscar prenda, marca o color" autocomplete="off" enterkeyhint="search" aria-label="Buscar en la tienda">
           </label>
+          <!-- En celular: una sola fila. La lupa abre el buscador y «Filtros» abre disponibilidad y marca -->
+          <div class="tira">
+          <button class="tira__btn tira__btn--icono" id="ab-buscar" type="button" aria-expanded="false" aria-controls="f-q" aria-label="Buscar"><svg class="ico-lupa" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="m20 20-4-4" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg><svg class="ico-cerrar"><use href="#i-cerrar"/></svg></button>
+          <button class="tira__btn" id="ab-filtros" type="button" aria-expanded="false" aria-controls="filtros2"><svg viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" d="M4 8h9M19 8h1M4 16h1M11 16h9"/><g fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="16" cy="8" r="2.6"/><circle cx="8" cy="16" r="2.6"/></g></svg>Filtros<b id="ab-n" hidden></b></button>
           <div class="filtros" role="group" aria-label="Categoría">
             <button class="filtro activo" data-cat="todo" aria-pressed="true">Todo<small></small></button>
             <button class="filtro" data-cat="compresion" data-gen="hombre" aria-pressed="false">Compresión<small></small></button>
@@ -198,8 +202,9 @@
             <button class="filtro" data-cat="m-abajo" data-gen="mujer" aria-pressed="false">Leggings y shorts<small></small></button>
             <button class="filtro" data-cat="m-enterizo" data-gen="mujer" aria-pressed="false">Enterizos<small></small></button>
           </div>
-          <!-- Se combinan con la categoría: p. ej. Hoodies + En existencia + YoungLA -->
-          <div class="filtros2">
+          </div>
+          <!-- Se combinan con la categoría: p. ej. Hoodies + Entrega inmediata + YoungLA -->
+          <div class="filtros2" id="filtros2">
             <select class="selector" id="f-disp" aria-label="Disponibilidad">
               <option value="todo">Disponibilidad</option>
               <option value="existencia">Entrega inmediata</option>
@@ -354,7 +359,7 @@
     <button class="ficha__cerrar" aria-label="Cerrar"><svg><use href="#i-cerrar"/></svg></button>
   </dialog>
 
-  <script src="productos.js?v=138"></script>
-  <script src="app.js?v=138"></script>
+  <script src="productos.js?v=139"></script>
+  <script src="app.js?v=139"></script>
 </body>
 </html>

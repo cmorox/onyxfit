@@ -597,3 +597,84 @@ html.ficha-abierta { overflow: hidden; }
 
 /* La etiqueta de la foto deja pasar el toque: antes, tocar «Sobre pedido» no abría la prenda */
 .producto__chip { pointer-events: none; }
+
+/* Accesos iluminados: hueso para lo que ya está, rojo para lo que se pide. Se hunden al tocarlos y el elegido lleva contorno */
+.acceso--pedido { background: var(--rojo-osc); border-color: var(--rojo); }
+.acceso--pedido:hover { background: #c22a33; border-color: var(--rojo); }
+.acceso--pedido .acceso__txt { color: rgba(244, 244, 239, 0.9); }
+.acceso--pedido > svg { color: var(--hueso); }
+.acceso { transition: border-color 0.2s, background 0.2s, transform 0.16s ease-out; }
+.acceso:active { transform: scale(0.98); }
+.acceso[aria-current] { box-shadow: 0 0 0 3px var(--carbon), 0 0 0 5px var(--hueso); }
+
+/* ---------- Celular: filtros en una sola fila ---------- */
+.tira__btn { display: none; }
+.solo-ancho { display: inline; }
+@media (max-width: 640px) {
+  .tira { display: flex; align-items: center; gap: 8px; }
+  .tira__btn { position: relative; flex: none; display: inline-flex; align-items: center; gap: 7px; height: 44px; padding: 0 14px; border: 1px solid var(--linea); border-radius: 999px; background: var(--carbon-2); font-size: 13.5px; font-weight: 700; }
+  .tira__btn svg { width: 18px; height: 18px; }
+  .tira__btn--icono { width: 44px; padding: 0; justify-content: center; }
+  .tira__btn[aria-expanded="true"], .tira__btn.activo { border-color: var(--hueso); }
+  .tira__btn b { min-width: 18px; height: 18px; padding: 0 5px; border-radius: 999px; background: var(--rojo-osc); font-size: 11px; line-height: 18px; text-align: center; }
+  .ico-cerrar, .tira__btn[aria-expanded="true"] .ico-lupa { display: none; }
+  .tira__btn[aria-expanded="true"] .ico-cerrar { display: block; }
+  .tira .filtros { flex: 1; min-width: 0; width: auto; margin: 0 calc(var(--gutter) * -1) 0 0; padding: 0 var(--gutter) 0 0; }
+  .tira .filtro { height: 44px; }
+  .filtros-barra { padding-block: 8px; margin-bottom: 14px; }
+  .filtros-barra:not(.con-buscar) .buscador, .filtros-barra:not(.con-filtros) .filtros2 { display: none; }
+  .selector { height: 44px; font-size: 14px; }
+}
+
+/* ---------- Celular: portada corta para llegar antes a la ropa ---------- */
+@media (max-width: 760px) {
+  .solo-ancho, .portada__texto > .etiqueta, .portada__texto .btn--linea { display: none; }
+  .portada { padding: 24px 0; }
+  .portada__titulo { margin: 0 0 14px; }
+  .portada__sub { margin-bottom: 18px; }
+  .recien:not([hidden]) { margin-bottom: 18px; }
+  .marcas { padding: 16px 0; }
+}
+@media (max-width: 640px) {
+  .accesos { grid-template-columns: 1fr 1fr; padding-top: 20px; }
+  .acceso { position: relative; align-items: flex-start; padding: 14px; }
+  .acceso > svg { position: absolute; right: 14px; bottom: 14px; }
+  .acceso:not(.acceso--encargo) { flex-direction: column; gap: 12px; }
+  .acceso--encargo { grid-column: 1 / -1; padding-right: 44px; }
+  .acceso--encargo > svg { bottom: calc(50% - 10px); }
+  .acceso__n { font-size: 14px; }
+  .acceso__n span { display: inline; }
+  /* Los cuatro puntos, en una línea que se desliza */
+  .beneficios { display: flex; gap: 0; overflow-x: auto; padding-top: 16px; scrollbar-width: none; overscroll-behavior-x: contain; }
+  .beneficios::-webkit-scrollbar { display: none; }
+  .beneficio { flex: none; padding: 6px 14px 6px 0; border: 0; background: none; }
+  .beneficio h3 { white-space: nowrap; color: var(--hueso-2); }
+  #tienda { padding-top: 36px; }
+  .vistas { margin-bottom: 20px; }
+  .seccion__cabeza--tienda { margin-bottom: 4px; }
+  .seccion__cabeza--tienda .etiqueta { margin-bottom: 8px; }
+  .generos { margin-bottom: 6px; }
+}
+
+/* ---------- Respuesta al tocar ---------- */
+.producto__foto, .recien__f { transition: transform 0.18s ease-out; }
+.recien__f { display: block; overflow: hidden; border-radius: 12px; border: 1px solid var(--linea); background: var(--carbon-3); }
+.recien__item .recien__f img { border: 0; border-radius: 0; transition: opacity 0.35s ease-out; }
+.filtro, .genero, .vista, .selector, .tira__btn, .producto__pedir, .ficha__talla, .ficha__color { transition: transform 0.16s ease-out, color 0.2s, background-color 0.2s, border-color 0.2s; }
+.producto__foto:active, .recien__item:active .recien__f { transform: scale(0.97); }
+.filtro:active, .vista:active, .tira__btn:active, .producto__pedir:active, .ficha__talla:active, .ficha__color:active { transform: scale(0.95); }
+.producto__foto, .recien__item, .acceso, .filtro, .genero, .vista, .tira__btn, .producto__pedir, .ficha__talla, .ficha__color, .muestra { -webkit-tap-highlight-color: transparent; }
+
+/* Fotos: aparecen al terminar de cargar */
+.js .producto__foto img:not(.cargada), .js .recien__item img:not(.cargada) { opacity: 0; }
+@media (hover: none) { .producto__foto img { transition: opacity 0.35s ease-out; } }
+
+/* La foto de la tarjeta crece hasta la ficha (ver animaFoto en app.js) */
+.ficha[open] .ficha__pista { view-transition-name: foto-prenda; }
+.ficha[open] .ficha__cerrar { view-transition-name: ficha-cerrar; }
+.ficha[open] .ficha__puntos { view-transition-name: ficha-puntos; }
+.ficha.sin-entrada[open] { animation: none; }
+::view-transition-group(foto-prenda) { animation-duration: 0.36s; animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1); }
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: 0.24s; }
+.ficha-cierra::view-transition-group(foto-prenda) { animation-duration: 0.26s; }
+.ficha-cierra::view-transition-old(root), .ficha-cierra::view-transition-new(root) { animation-duration: 0.18s; }

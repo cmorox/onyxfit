@@ -27,6 +27,13 @@
     return "img/productos/" + f + (/\.(webp|jpe?g|png)$/i.test(f) ? "" : ".webp") + "?v=" + VERSION;
   }
 
+  /* Las fotos aparecen con suavidad al terminar de cargar (el fondo gris ocupa su lugar mientras tanto) */
+  ["load", "error"].forEach(function (ev) {
+    document.addEventListener(ev, function (e) { if (e.target && e.target.tagName === "IMG") e.target.classList.add("cargada"); }, true);
+  });
+  // Safari solo muestra el efecto de «presionado» (:active) si la página escucha los toques
+  document.addEventListener("touchstart", function () {}, { passive: true });
+
   /* ---------- Tienda ---------- */
   var rejilla = document.getElementById("rejilla");
   var rejillaG5 = document.getElementById("rejilla-g5");
@@ -255,7 +262,7 @@
       p.colores.some(function (x, i) { var hay = (existencia(p, x.nombre) || []).length > 0; if (hay) ci = i; return hay; });
       var c = p.colores[ci];
       return '<a class="recien__item" href="#prenda/' + p.id + "/" + ci + '">' +
-        '<img src="' + rutaFoto(c.fotos[0]) + '" alt="' + escapar(p.marca + " " + p.nombre) + '" loading="lazy" width="720" height="812">' +
+        '<span class="recien__f"><img src="' + rutaFoto(c.fotos[0]) + '" alt="' + escapar(p.marca + " " + p.nombre) + '" loading="lazy" width="720" height="812"></span>' +
         '<span class="recien__n">' + escapar(p.nombre) + "</span>" +
         '<span class="recien__p">' + (p.precio == null ? "Consultar" : (p.precioAntes > p.precio ? "<s>" + precioMXN(p.precioAntes) + "</s>" : "") + precioMXN(p.precio)) + "</span></a>";
     }).join("");
@@ -408,6 +415,22 @@
   var verMas = document.getElementById("ver-mas");
   var kicker = document.getElementById("k-tienda");
   var tituloTienda = document.getElementById("t-tienda");
+  var abBuscar = document.getElementById("ab-buscar");
+  var abFiltros = document.getElementById("ab-filtros");
+  var abN = document.getElementById("ab-n");
+  function abrirTira(cual, abierta) {
+    barraFiltros.classList.toggle("con-" + cual, abierta);
+    var b = cual === "buscar" ? abBuscar : abFiltros;
+    b.setAttribute("aria-expanded", String(abierta));
+    if (cual === "buscar") b.setAttribute("aria-label", abierta ? "Cerrar buscador" : "Buscar");
+  }
+  if (abBuscar) abBuscar.addEventListener("click", function () {
+    var abrir = !barraFiltros.classList.contains("con-buscar");
+    abrirTira("buscar", abrir);
+    if (abrir) inputQ.focus({ preventScroll: true });
+    else if (F.q) { F.q = ""; filtrar(); alInicio(); }
+  });
+  if (abFiltros) abFiltros.addEventListener("click", function () { abrirTira("filtros", !barraFiltros.classList.contains("con-filtros")); });
   function filtrar(sinReiniciar) {
     if (sinReiniciar !== true) limite = DE_A;
     generos.forEach(function (b) {
@@ -441,6 +464,10 @@
     }
     // El título dice qué estás viendo, para que se note el cambio al tocar un acceso
     if (kicker) kicker.textContent = F.disp === "existencia" ? "Listas para entregarte" : F.disp === "pedido" ? "Llegan en " + ENTREGA_SOBRE_PEDIDO : "Todo el catálogo";
+    // El acceso elegido queda marcado
+    document.querySelectorAll(".acceso").forEach(function (a) {
+      if (F.disp !== "todo" && a.getAttribute("href") === "#" + F.disp) a.setAttribute("aria-current", "true"); else a.removeAttribute("aria-current");
+    });
     if (tituloTienda) tituloTienda.innerHTML = F.disp === "existencia" ? "Entrega <em>inmediata</em>" : F.disp === "pedido" ? "Sobre <em>pedido</em>" : "La <em>tienda</em>";
     // La búsqueda también filtra G5, y avisa si ahí hay prendas que coinciden
     var nG5q = 0;
@@ -455,6 +482,10 @@
       sinResultados.hidden = n > 0;
       sinResultados.querySelector("p").textContent = F.q ? "No encontramos «" + F.q + "» en la tienda." : "No hay prendas con esos filtros.";
     }
+    // Celular: el botón «Filtros» dice cuántos hay puestos; el buscador sigue abierto mientras haya texto
+    var puestos = (F.disp !== "todo" ? 1 : 0) + (F.marca ? 1 : 0);
+    if (abN) { abN.textContent = puestos; abN.hidden = !puestos; abFiltros.classList.toggle("activo", puestos > 0); }
+    if (F.q) abrirTira("buscar", true);
     if (selDisp) { selDisp.value = F.disp; selDisp.classList.toggle("activo", F.disp !== "todo"); }
     if (selMarca) { selMarca.value = F.marca; selMarca.classList.toggle("activo", !!F.marca); }
   }
@@ -712,15 +743,67 @@
     document.documentElement.classList.remove("ficha-abierta");
   }
 
+  /* La foto de la tarjeta crece hasta ser la foto de la ficha, y al cerrar regresa a su lugar.
+     Usa View Transitions; donde no existe (o si se pidió menos movimiento) queda la animación de siempre. */
+  var origen = null;          // foto que se tocó
+  var nAnima = 0;
+  var gestoAtras = false;     // el navegador ya animó el «atrás» (deslizar desde la orilla): no animar doble
+  window.addEventListener("popstate", function (e) { gestoAtras = !!e.hasUAVisualTransition; });
+  function aLaVista(el) {
+    if (!el || !el.isConnected) return false;
+    var r = el.getBoundingClientRect();
+    return r.width > 0 && r.bottom > 0 && r.top < window.innerHeight && r.right > 0 && r.left < window.innerWidth;
+  }
+  function animaFoto(foto, cambio, abre) {
+    var menos = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (!document.startViewTransition || menos || gestoAtras || !aLaVista(foto)) { dlg.classList.remove("sin-entrada"); cambio(); return; }
+    var raiz = document.documentElement;
+    raiz.classList.toggle("ficha-cierra", !abre);
+    dlg.classList.add("sin-entrada");
+    document.querySelectorAll('[style*="view-transition-name"]').forEach(function (el) { el.style.viewTransitionName = ""; });
+    if (abre) foto.style.viewTransitionName = "foto-prenda";
+    var t = document.startViewTransition(function () {
+      foto.style.viewTransitionName = abre ? "" : "foto-prenda";
+      cambio();
+      if (!abre) return;
+      // Espera un momento a que la foto grande esté lista, para que no crezca vacía
+      var img = fPista.querySelector("img");
+      return Promise.race([img && img.decode ? img.decode().catch(function () {}) : null, new Promise(function (r) { setTimeout(r, 180); })]);
+    });
+    t.ready.catch(function () {});
+    var tope = setTimeout(function () { t.skipTransition(); }, 900);   // en un equipo trabado, no dejar la página esperando
+    var mia = ++nAnima;
+    t.finished.catch(function () {}).then(function () {
+      clearTimeout(tope);
+      if (mia !== nAnima) return;             // ya empezó otra: ella limpia
+      foto.style.viewTransitionName = "";
+      raiz.classList.remove("ficha-cierra");
+    });
+  }
+
   function leerHash() {
     var m = location.hash.match(/^#prenda\/([^/]+)\/(\d+)/);
-    if (m && abrirFicha(decodeURIComponent(m[1]), m[2])) return;
-    ocultarFicha();
+    if (m && buscar(decodeURIComponent(m[1]))) {
+      var foto = dlg.open ? null : origen;
+      // Si en la tarjeta ibas en la 2ª foto, la ficha abre en esa misma
+      var n = foto && foto.scrollLeft ? Math.round(foto.scrollLeft / foto.clientWidth) : 0;
+      animaFoto(foto, function () {
+        if (location.hash !== m.input) return;   // ya regresó antes de que abriera
+        abrirFicha(decodeURIComponent(m[1]), m[2]);
+        if (n) fPista.scrollLeft = n * fPista.clientWidth;
+      }, true);
+      return;
+    }
+    if (dlg.open) animaFoto(origen, ocultarFicha, false); else ocultarFicha();
+    origen = null;
   }
 
   enRejillas("click", function (e) {
-    if (e.target.closest('a[href^="#prenda/"]')) desdeClic = true;
+    if (!e.target.closest('a[href^="#prenda/"]')) return;
+    desdeClic = true;
+    origen = e.target.closest(".producto").querySelector(".producto__foto");
   });
+  if (filaRecien) filaRecien.addEventListener("click", function (e) { var a = e.target.closest("a"); if (a) origen = a.querySelector(".recien__f"); });
   window.addEventListener("hashchange", leerHash);
   leerHash();
 
