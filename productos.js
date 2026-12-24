@@ -803,8 +803,7 @@ window.ONYX_PRODUCTOS = [
           "yla-batman-longsleeve-all-black-2"
         ],
         "enExistencia": [
-          "S",
-          "M"
+          "S"
         ]
       },
       {
