@@ -566,3 +566,31 @@ html.ficha-abierta { overflow: hidden; }
 .producto__precio s, .ficha__precio s { color: var(--hueso-3); font-weight: 600; font-size: 0.7em; margin-right: 6px; text-decoration-thickness: 2px; }
 .ficha__g5 { background: var(--rojo); color: #fff; }
 .filtro[hidden] { display: none; }
+
+/* ---------- Entrega inmediata: etiqueta y tallas en la tarjeta ---------- */
+.producto__lista { display: flex; flex: 0 0 100%; align-items: center; gap: 6px; font-size: 12.5px; font-weight: 700; }
+.producto__lista::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: #2fbf71; }
+.producto__tallas { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; margin-top: 8px; }
+.producto__tallas b { min-width: 26px; height: 24px; padding: 0 6px; border: 1px solid var(--hueso-3); border-radius: 6px; font-size: 12px; font-weight: 700; line-height: 22px; text-align: center; }
+.producto__tallas small { font-size: 12px; color: var(--hueso-3); }
+.solo-lector { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* Accesos bajo la portada: entrega inmediata, sobre pedido y encargos */
+.accesos { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; padding-top: clamp(24px, 3vw, 36px); }
+.acceso { display: flex; align-items: center; gap: 10px; padding: 18px; border: 1px solid var(--linea); border-radius: var(--radio); background: var(--carbon-2); transition: border-color 0.2s, background 0.2s; }
+.acceso:hover { border-color: var(--hueso-3); background: var(--carbon-3); }
+.acceso__txt { flex: 1; min-width: 0; font-size: 14px; line-height: 1.35; color: var(--hueso-2); }
+.acceso__txt > span { display: block; }
+.acceso b { display: block; margin-bottom: 4px; font-family: var(--display); font-weight: 850; font-style: italic; font-stretch: 125%; font-variation-settings: "wdth" 125; text-transform: uppercase; font-size: 16px; line-height: 1.15; color: var(--hueso); }
+.acceso__n { font-size: 13px; font-weight: 700; white-space: nowrap; color: var(--hueso); }
+.acceso > svg { font-size: 20px; color: var(--rojo); }
+.acceso--lista { background: var(--hueso); border-color: var(--hueso); }
+.acceso--lista:hover { background: #fff; border-color: #fff; }
+.acceso--lista b, .acceso--lista .acceso__n { color: var(--carbon); }
+.acceso--lista .acceso__txt { color: rgba(17, 19, 21, 0.72); }
+.acceso--lista > svg { color: var(--rojo-osc); }
+@media (max-width: 1024px) { .accesos { grid-template-columns: 1fr; gap: 8px; } .acceso { padding: 14px 16px; } }
+@media (max-width: 640px) { .acceso__txt { font-size: 13px; } .acceso__n { font-size: 15px; } .acceso__n span { display: none; } }
+
+.ver-mas { display: flex; justify-content: center; margin-top: 32px; }
+@media (max-width: 640px) { .ver-mas .btn { width: 100%; } }

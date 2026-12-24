@@ -18,7 +18,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,62..125,100..900;1,62..125,100..900&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="estilos.css?v=136">
+  <link rel="stylesheet" href="estilos.css?v=137">
 </head>
 <body>
 
@@ -136,6 +136,22 @@
       </div>
     </section>
 
+    <!-- Accesos: cómo la quieres. Los números los pone app.js -->
+    <nav class="accesos contenedor" aria-label="Elige cómo la quieres">
+      <a class="acceso acceso--lista" href="#existencia">
+        <span class="acceso__txt"><b>Entrega inmediata</b><span>Ya la tenemos, lista para entregarte.</span></span>
+        <span class="acceso__n" data-acceso="existencia"></span><svg><use href="#i-arrow"/></svg>
+      </a>
+      <a class="acceso" href="#pedido">
+        <span class="acceso__txt"><b>Sobre pedido</b><span>La pedimos en tu talla. Llega en 2 a 3 semanas.</span></span>
+        <span class="acceso__n" data-acceso="pedido"></span><svg><use href="#i-arrow"/></svg>
+      </a>
+      <a class="acceso" href="#encargos">
+        <span class="acceso__txt"><b>Encargos</b><span>¿No está aquí? Mándanos captura y te la traemos.</span></span>
+        <svg><use href="#i-arrow"/></svg>
+      </a>
+    </nav>
+
     <!-- Beneficios: tira corta -->
     <section class="beneficios contenedor" aria-label="Por qué ONYX FIT">
       <div class="beneficio"><span class="beneficio__num">01</span><h3>Entregas en Pachuca y Xicotepec</h3></div>
@@ -153,7 +169,7 @@
       </div>
       <div id="panel-tienda" role="tabpanel">
         <div class="seccion__cabeza seccion__cabeza--tienda">
-          <p class="etiqueta">Disponible ahora</p>
+          <p class="etiqueta" id="k-tienda">Todo el catálogo</p>
           <h2 id="t-tienda" class="titulo">La <em>tienda</em></h2>
         </div>
         <!-- Para quién: separa la ropa de hombre y la de mujer (también se llega con onyxfitmx.com/#mujer) -->
@@ -186,7 +202,7 @@
           <div class="filtros2">
             <select class="selector" id="f-disp" aria-label="Disponibilidad">
               <option value="todo">Disponibilidad</option>
-              <option value="existencia">En existencia</option>
+              <option value="existencia">Entrega inmediata</option>
               <option value="pedido">Sobre pedido</option>
             </select>
             <select class="selector" id="f-marca" aria-label="Marca">
@@ -197,11 +213,12 @@
         </div>
         <p class="aviso-g5" id="f-g5" hidden>También hay <span></span> en G5 con esa búsqueda. <button type="button">Ver en G5</button></p>
         <div class="rejilla" id="rejilla"></div>
+        <div class="ver-mas" hidden><button class="btn btn--linea" id="ver-mas" type="button"><span>Ver más prendas</span></button></div>
         <div class="sin-resultados" id="sin-resultados" hidden>
           <p>No hay prendas con esos filtros.</p>
           <button class="btn btn--linea" id="quitar-filtros" type="button">Quitar filtros</button>
         </div>
-        <p class="nota-tallas">Las tallas cambian rápido: al pedir por WhatsApp te confirmamos cuáles quedan. Las prendas <b>sobre pedido</b> se piden a la tienda oficial de cada marca y llegan en 2 a 3 semanas.</p>
+        <p class="nota-tallas">Las tallas cambian rápido: al pedir por WhatsApp te confirmamos cuáles quedan. Las de <b>entrega inmediata</b> ya las tenemos. Las prendas <b>sobre pedido</b> se piden a la tienda oficial de cada marca y llegan en 2 a 3 semanas.</p>
       </div>
       <div class="g5" id="g5" role="tabpanel" hidden>
         <div class="seccion__cabeza">
@@ -337,7 +354,7 @@
     <button class="ficha__cerrar" aria-label="Cerrar"><svg><use href="#i-cerrar"/></svg></button>
   </dialog>
 
-  <script src="productos.js?v=136"></script>
-  <script src="app.js?v=136"></script>
+  <script src="productos.js?v=137"></script>
+  <script src="app.js?v=137"></script>
 </body>
 </html>

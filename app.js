@@ -59,6 +59,32 @@
     return (c && c.enExistencia) || p.enExistencia || [];
   }
 
+  /* Qué tan rápido se entrega una prenda, viendo todos los colores de su tarjeta.
+     lista: hay al menos una talla contada en existencia. pedido: "si" todo sobre pedido, "mixto" en parte, "no" nada.
+     Las prendas sin inventario contado (sin «sobrePedido») no llevan etiqueta: su talla se confirma por WhatsApp. */
+  function entrega(p) {
+    if (!p.sobrePedido) return { lista: false, pedido: "no" };
+    var lista = false, faltan = false;
+    p.colores.forEach(function (c) {
+      var ex = existencia(p, c.nombre);
+      if (ex.length) lista = true;
+      if ((c.tallas || p.tallas || TALLAS).some(function (t) { return ex.indexOf(t) < 0; })) faltan = true;
+    });
+    return { lista: lista, pedido: !lista ? "si" : faltan ? "mixto" : "no" };
+  }
+
+  /* Tallas listas para entregar del color que se ve en la tarjeta */
+  function tallasHTML(p, c) {
+    if (p.agotado || p.g5 || !entrega(p).lista) return "";
+    var ex = existencia(p, c.nombre);
+    var otras = (c.tallas || p.tallas || TALLAS).some(function (t) { return ex.indexOf(t) < 0; });
+    // Va como renglón y no sobre la foto, donde tapaba el sello y la cara
+    return '<div class="producto__tallas">' +
+      (ex.length ? '<span class="producto__lista">Entrega inmediata</span>' : "") +
+      (ex.length ? '<span class="solo-lector">Tallas para entrega inmediata: </span>' + ex.map(function (t) { return "<b>" + escapar(t) + "</b>"; }).join(" ") : "") +
+      (otras ? "<small>" + (ex.length ? "+ otras sobre pedido" : "Este color, sobre pedido") + "</small>" : "") + "</div>";
+  }
+
   /* Enlace para compartir una prenda: onyxfitmx.com/p/<id>/<color>/ trae foto y precio en la vista previa
      de WhatsApp y abre la ficha. Esas páginas las crea GitHub solo (.github/generar_fichas.py).
      El nombre del color se escribe igual que allá: sin acentos, con guiones, y -2 si se repite. */
@@ -152,13 +178,10 @@
       var c0 = p.colores[0];
       var ficha = "#prenda/" + p.id + "/" + p._ci;
       var msj = mensaje(p, c0.nombre);
-      var ex = existencia(p, c0.nombre);
-      var ofrecidas = c0.tallas || p.tallas || TALLAS;
-      var pedido = !p.sobrePedido ? "no" : !ex.length ? "si" : ofrecidas.some(function (t) { return ex.indexOf(t) < 0; }) ? "mixto" : "no";
-      // Con alguna talla en existencia no lleva etiqueta: las demás tallas salen con reloj en la ficha
+      var ent = entrega(p);
       var chip = p.agotado ? '<span class="producto__chip producto__chip--agotado">Agotado</span>'
         : p.g5 ? '<span class="producto__chip producto__chip--g5">G5</span>'
-        : pedido === "si" ? '<span class="producto__chip producto__chip--pedido"><svg><use href="#i-reloj"/></svg>Sobre pedido</span>' : "";
+        : ent.pedido === "si" ? '<span class="producto__chip producto__chip--pedido"><svg><use href="#i-reloj"/></svg>Sobre pedido</span>' : "";
       var precio = precioHTML(p, "Consultar");
       var muestras = p.colores.length > 1
         ? '<div class="muestras" role="radiogroup" aria-label="Color">' +
@@ -173,7 +196,7 @@
         ? p.colores.length + " colores · <span data-nombre-color>" + escapar(c0.nombre) + "</span>"
         : "<span data-nombre-color>" + escapar(c0.nombre) + "</span>";
       return (
-        '<article class="producto aparece" data-categoria="' + p.categoria + '" data-tipo="' + tipoMujer(p) + '" data-marca="' + escapar(p.marca) + '" data-pedido="' + pedido + '" data-i="' + idx + '" data-buscar="' + escapar(textoBusqueda(p)) + '">' +
+        '<article class="producto aparece" data-categoria="' + p.categoria + '" data-tipo="' + tipoMujer(p) + '" data-marca="' + escapar(p.marca) + '" data-pedido="' + ent.pedido + '" data-lista="' + (ent.lista ? "si" : "no") + '" data-i="' + idx + '" data-buscar="' + escapar(textoBusqueda(p)) + '">' +
           '<div class="producto__media">' + chip +
             '<a class="producto__foto' + (c0.fotos.length > 2 ? " varias" : "") + '" href="' + ficha + '" aria-label="Ver ' + escapar(titulo + ", " + c0.nombre) + '">' + fotosHTML(p, c0) + "</a>" +
             puntosHTML(c0) +
@@ -183,6 +206,7 @@
             '<h3 class="producto__nombre"><a href="' + ficha + '">' + escapar(p.nombre) + "</a></h3>" +
             '<span class="producto__color">' + colorTxt + "</span>" +
             muestras +
+            tallasHTML(p, c0) +
             '<div class="producto__pie">' +
               '<span class="producto__precio">' + precio + "</span>" +
               '<a class="producto__pedir" href="' + enlaceWA(msj) + '" target="_blank" rel="noopener"><svg><use href="#i-wa"/></svg>Pedir</a>' +
@@ -207,13 +231,29 @@
   var selVistas = document.getElementById("vistas");
   if (selVistas) selVistas.hidden = !(rejillaG5 && rejillaG5.children.length);
 
-  /* «Recién llegado» (celular): una tarjeta por prenda, en el orden del catálogo (las nuevas van primero) */
+  /* «Recién llegado» (celular): una tarjeta por prenda, en el orden del catálogo (las nuevas van primero),
+     pero alternando marcas para que no salgan 10 seguidas de la misma; la ropa de mujer entra al final de cada vuelta.
+     Las que son solo sobre pedido no salen aquí: todavía no han llegado. */
   var filaRecien = document.getElementById("recien-fila");
   if (filaRecien) {
-    var recien = productos.filter(function (p) { return p._ci === 0 && !p.g5 && !p.agotado; }).slice(0, 10);
+    var filas = [], recien = [];
+    CATALOGO.forEach(function (p) {
+      if (p.g5 || p.agotado || entrega(p).pedido === "si") return;
+      var clave = (p.categoria === "mujer" ? "mujer " : "") + p.marca;
+      var fila = filas.filter(function (f) { return f.clave === clave; })[0];
+      if (!fila) filas.push(fila = { clave: clave, mujer: p.categoria === "mujer", prendas: [] });
+      fila.prendas.push(p);
+    });
+    filas = filas.filter(function (f) { return !f.mujer; }).concat(filas.filter(function (f) { return f.mujer; }));
+    for (var vuelta = 0; recien.length < 10 && filas.some(function (f) { return f.prendas.length > vuelta; }); vuelta++) {
+      filas.forEach(function (f) { if (f.prendas[vuelta] && recien.length < 10) recien.push(f.prendas[vuelta]); });
+    }
     filaRecien.innerHTML = recien.map(function (p) {
-      var c = p.colores[0];
-      return '<a class="recien__item" href="#prenda/' + p.id + '/0">' +
+      // El primer color que sí está en existencia (o el primero, si no se ha contado)
+      var ci = 0;
+      p.colores.some(function (x, i) { var hay = (existencia(p, x.nombre) || []).length > 0; if (hay) ci = i; return hay; });
+      var c = p.colores[ci];
+      return '<a class="recien__item" href="#prenda/' + p.id + "/" + ci + '">' +
         '<img src="' + rutaFoto(c.fotos[0]) + '" alt="' + escapar(p.marca + " " + p.nombre) + '" loading="lazy" width="720" height="812">' +
         '<span class="recien__n">' + escapar(p.nombre) + "</span>" +
         '<span class="recien__p">' + (p.precio == null ? "Consultar" : (p.precioAntes > p.precio ? "<s>" + precioMXN(p.precioAntes) + "</s>" : "") + precioMXN(p.precio)) + "</span></a>";
@@ -278,6 +318,8 @@
     foto.insertAdjacentHTML("afterend", puntosHTML(c));
     foto.querySelectorAll("img").forEach(function (img) { img.loading = "eager"; });
     card.querySelector("[data-nombre-color]").textContent = c.nombre;
+    var tallasCard = card.querySelector(".producto__tallas");
+    if (tallasCard) tallasCard.outerHTML = tallasHTML(p, c);
     var url = enlaceWA(mensaje(p, c.nombre));
     foto.href = "#prenda/" + p.id + "/" + p.colores.indexOf(c);
     card.querySelector(".producto__pedir").href = url;
@@ -359,7 +401,13 @@
     selMarca.insertAdjacentHTML("beforeend", marcas.map(function (m) { return '<option value="' + escapar(m) + '">' + escapar(m) + "</option>"; }).join(""));
     selMarca.hidden = marcas.length < 2;
   }
-  function filtrar() {
+  // La tienda muestra 24 prendas y el botón «Ver más» agrega otras 24; al cambiar un filtro empieza de nuevo
+  var DE_A = 24;
+  var limite = DE_A;
+  var verMas = document.getElementById("ver-mas");
+  var kicker = document.getElementById("k-tienda");
+  function filtrar(sinReiniciar) {
+    if (sinReiniciar !== true) limite = DE_A;
     generos.forEach(function (b) {
       var activo = b.dataset.gen === F.gen;
       b.classList.toggle("activo", activo);
@@ -379,12 +427,17 @@
     rejilla.querySelectorAll(".producto").forEach(function (el) {
       var ver = (F.gen === "todo" || (F.gen === "mujer") === (el.dataset.categoria === "mujer")) &&
         (F.cat === "todo" || el.dataset.categoria === F.cat || el.dataset.tipo === F.cat) &&
-        (F.disp === "todo" || (F.disp === "existencia" && el.dataset.pedido !== "si") || (F.disp === "pedido" && el.dataset.pedido !== "no")) &&
+        (F.disp === "todo" || (F.disp === "existencia" && el.dataset.lista === "si") || (F.disp === "pedido" && el.dataset.pedido !== "no")) &&
         (!F.marca || el.dataset.marca === F.marca) && coincide(el);
-      el.classList.toggle("oculto", !ver);
-      el.classList.add("visible");
       if (ver) n++;
+      el.classList.toggle("oculto", !ver || n > limite);
+      el.classList.add("visible");
     });
+    if (verMas) {
+      verMas.parentNode.hidden = n <= limite;
+      verMas.querySelector("span").textContent = "Ver más prendas (" + (n - limite) + ")";
+    }
+    if (kicker) kicker.textContent = F.disp === "existencia" ? "Entrega inmediata" : F.disp === "pedido" ? "Sobre pedido · " + ENTREGA_SOBRE_PEDIDO : "Todo el catálogo";
     // La búsqueda también filtra G5, y avisa si ahí hay prendas que coinciden
     var nG5q = 0;
     if (rejillaG5) rejillaG5.querySelectorAll(".producto").forEach(function (el) { var v = coincide(el); el.classList.toggle("oculto", !v); if (v) nG5q++; });
@@ -401,6 +454,22 @@
     if (selDisp) { selDisp.value = F.disp; selDisp.classList.toggle("activo", F.disp !== "todo"); }
     if (selMarca) { selMarca.value = F.marca; selMarca.classList.toggle("activo", !!F.marca); }
   }
+  if (verMas) verMas.addEventListener("click", function () {
+    var y = window.scrollY, antes = limite;
+    limite += DE_A;
+    filtrar(true);
+    // Te quedas donde ibas (el navegador podría seguir al botón) y el foco pasa a la primera prenda nueva
+    window.scrollTo({ top: y, behavior: "instant" });
+    var nueva = rejilla.querySelectorAll(".producto:not(.oculto)")[antes];
+    if (nueva) nueva.querySelector(".producto__foto").focus({ preventScroll: true });
+  });
+  // Accesos de la portada: cuántas prendas hay en cada uno; sin prendas, el acceso no sale
+  document.querySelectorAll("[data-acceso]").forEach(function (s) {
+    var tipo = s.dataset.acceso;
+    var n = enTienda.filter(function (p) { var e = entrega(p); return tipo === "existencia" ? e.lista : e.pedido !== "no"; }).length;
+    s.innerHTML = n + "<span>" + (n === 1 ? " prenda" : " prendas") + "</span>";
+    if (!n) s.closest(".acceso").hidden = true;
+  });
   // Si ya habías bajado, regresa al inicio de la lista para ver lo filtrado desde la primera prenda
   // (con la altura de la barra fija, no con su posición: si la búsqueda deja pocas prendas la tienda se encoge
   // y la barra se iría de la pantalla mientras escribes)
