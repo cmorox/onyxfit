@@ -188,7 +188,7 @@
       var msj = mensaje(p, c0.nombre);
       var ent = entrega(p);
       var chip = p.agotado ? '<span class="producto__chip producto__chip--agotado">Agotado</span>'
-        : p.g5 ? '<span class="producto__chip producto__chip--g5">G5</span>'
+        : p.g5 ? ""   // el sello «G5» ya viene en la foto (24 dic 2026)
         : ent.pedido === "si" ? '<span class="producto__chip producto__chip--pedido"><svg><use href="#i-reloj"/></svg>Sobre pedido</span>' : "";
       var precio = precioHTML(p, "Consultar");
       var muestras = p.colores.length > 1
