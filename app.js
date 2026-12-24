@@ -79,10 +79,11 @@
     var ex = existencia(p, c.nombre);
     var otras = (c.tallas || p.tallas || TALLAS).some(function (t) { return ex.indexOf(t) < 0; });
     // Va como renglón y no sobre la foto, donde tapaba el sello y la cara
-    return '<div class="producto__tallas">' +
+    // Es un enlace a la ficha: ahí se elige la talla, lista o sobre pedido
+    return '<a class="producto__tallas" href="#prenda/' + p.id + "/" + p._base.colores.indexOf(c) + '">' +
       (ex.length ? '<span class="producto__lista">Entrega inmediata</span>' : "") +
       (ex.length ? '<span class="solo-lector">Tallas para entrega inmediata: </span>' + ex.map(function (t) { return "<b>" + escapar(t) + "</b>"; }).join(" ") : "") +
-      (otras ? "<small>" + (ex.length ? "+ otras sobre pedido" : "Este color, sobre pedido") + "</small>" : "") + "</div>";
+      (otras ? "<small>" + (ex.length ? "+ otras sobre pedido" : "Este color, sobre pedido") + "</small>" : "") + "</a>";
   }
 
   /* Enlace para compartir una prenda: onyxfitmx.com/p/<id>/<color>/ trae foto y precio en la vista previa
@@ -406,6 +407,7 @@
   var limite = DE_A;
   var verMas = document.getElementById("ver-mas");
   var kicker = document.getElementById("k-tienda");
+  var tituloTienda = document.getElementById("t-tienda");
   function filtrar(sinReiniciar) {
     if (sinReiniciar !== true) limite = DE_A;
     generos.forEach(function (b) {
@@ -427,7 +429,7 @@
     rejilla.querySelectorAll(".producto").forEach(function (el) {
       var ver = (F.gen === "todo" || (F.gen === "mujer") === (el.dataset.categoria === "mujer")) &&
         (F.cat === "todo" || el.dataset.categoria === F.cat || el.dataset.tipo === F.cat) &&
-        (F.disp === "todo" || (F.disp === "existencia" && el.dataset.lista === "si") || (F.disp === "pedido" && el.dataset.pedido !== "no")) &&
+        (F.disp === "todo" || (F.disp === "existencia" && el.dataset.lista === "si") || (F.disp === "pedido" && el.dataset.pedido === "si")) &&
         (!F.marca || el.dataset.marca === F.marca) && coincide(el);
       if (ver) n++;
       el.classList.toggle("oculto", !ver || n > limite);
@@ -437,7 +439,9 @@
       verMas.parentNode.hidden = n <= limite;
       verMas.querySelector("span").textContent = "Ver más prendas (" + (n - limite) + ")";
     }
-    if (kicker) kicker.textContent = F.disp === "existencia" ? "Entrega inmediata" : F.disp === "pedido" ? "Sobre pedido · " + ENTREGA_SOBRE_PEDIDO : "Todo el catálogo";
+    // El título dice qué estás viendo, para que se note el cambio al tocar un acceso
+    if (kicker) kicker.textContent = F.disp === "existencia" ? "Listas para entregarte" : F.disp === "pedido" ? "Llegan en " + ENTREGA_SOBRE_PEDIDO : "Todo el catálogo";
+    if (tituloTienda) tituloTienda.innerHTML = F.disp === "existencia" ? "Entrega <em>inmediata</em>" : F.disp === "pedido" ? "Sobre <em>pedido</em>" : "La <em>tienda</em>";
     // La búsqueda también filtra G5, y avisa si ahí hay prendas que coinciden
     var nG5q = 0;
     if (rejillaG5) rejillaG5.querySelectorAll(".producto").forEach(function (el) { var v = coincide(el); el.classList.toggle("oculto", !v); if (v) nG5q++; });
@@ -466,7 +470,7 @@
   // Accesos de la portada: cuántas prendas hay en cada uno; sin prendas, el acceso no sale
   document.querySelectorAll("[data-acceso]").forEach(function (s) {
     var tipo = s.dataset.acceso;
-    var n = enTienda.filter(function (p) { var e = entrega(p); return tipo === "existencia" ? e.lista : e.pedido !== "no"; }).length;
+    var n = enTienda.filter(function (p) { var e = entrega(p); return tipo === "existencia" ? e.lista : e.pedido === "si"; }).length;
     s.innerHTML = n + "<span>" + (n === 1 ? " prenda" : " prendas") + "</span>";
     if (!n) s.closest(".acceso").hidden = true;
   });

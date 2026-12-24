@@ -594,3 +594,6 @@ html.ficha-abierta { overflow: hidden; }
 
 .ver-mas { display: flex; justify-content: center; margin-top: 32px; }
 @media (max-width: 640px) { .ver-mas .btn { width: 100%; } }
+
+/* La etiqueta de la foto deja pasar el toque: antes, tocar «Sobre pedido» no abría la prenda */
+.producto__chip { pointer-events: none; }
