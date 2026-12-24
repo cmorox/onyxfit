@@ -82,7 +82,7 @@ def pagina(p, ci, color, url, foto_url):
     elif p.get("g5"):
         extra.append("G5")
     elif p.get("sobrePedido") and not (color.get("enExistencia") or p.get("enExistencia")):
-        extra.append("Sobre pedido")
+        extra.append("En camino" if color.get("enCamino") else "Sobre pedido")
     desc = " · ".join([precio_txt(p.get("precio"))] + extra) + " · Entregas en Pachuca y Xicotepec, envíos a todo México."
     destino = f"/#prenda/{p['id']}/{ci}"
     e = html.escape

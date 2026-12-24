@@ -12,6 +12,7 @@
   - agotado: true = visible con la etiqueta «Agotado».
   - oculto: true = no sale en la página, pero se queda guardada.
   - sobrePedido: true = las tallas que no tengas se piden a la tienda oficial (2 a 3 semanas).
+  - enCamino: ["M"] = con sobrePedido, tallas ya compradas que vienen en camino y no están apartadas. Va dentro de cada color; lo llena el panel.
   - enExistencia: ["M"] = con sobrePedido, las tallas que SÍ tienes (las demás salen con reloj). Va dentro de cada color o en la prenda.
   - tallas: opcional; si no se pone se muestran S, M, L y XL. También puede ir dentro de un color.
 */
@@ -966,7 +967,8 @@ window.ONYX_PRODUCTOS = [
           "yla-golds-hoodie-black-1",
           "yla-golds-hoodie-black-2"
         ],
-        "enExistencia": [
+        "enExistencia": [],
+        "enCamino": [
           "S"
         ]
       },
@@ -999,7 +1001,8 @@ window.ONYX_PRODUCTOS = [
           "yla-batman-stealth-hoodie-grey-1",
           "yla-batman-stealth-hoodie-grey-2"
         ],
-        "enExistencia": [
+        "enExistencia": [],
+        "enCamino": [
           "S",
           "M"
         ]
@@ -1025,8 +1028,10 @@ window.ONYX_PRODUCTOS = [
           "yla-batman-armored-zip-black-1"
         ],
         "enExistencia": [
-          "M",
           "L"
+        ],
+        "enCamino": [
+          "M"
         ]
       }
     ]
@@ -1088,7 +1093,8 @@ window.ONYX_PRODUCTOS = [
           "yla-op-hoodie-black-1",
           "yla-op-hoodie-black-2"
         ],
-        "enExistencia": [
+        "enExistencia": [],
+        "enCamino": [
           "S"
         ]
       }
@@ -1171,6 +1177,9 @@ window.ONYX_PRODUCTOS = [
           "yla-revenge-cutoff-black-1",
           "yla-revenge-cutoff-black-2",
           "yla-revenge-cutoff-black-3"
+        ],
+        "enCamino": [
+          "M"
         ]
       }
     ]
@@ -1645,6 +1654,9 @@ window.ONYX_PRODUCTOS = [
           "yla-bc-beaters-1",
           "yla-bc-beaters-2",
           "yla-bc-beaters-3"
+        ],
+        "enCamino": [
+          "M"
         ]
       }
     ]

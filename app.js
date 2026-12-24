@@ -8,6 +8,10 @@
   var VERSION = ((document.currentScript && document.currentScript.src.split("?v=")[1]) || "1");
   document.documentElement.classList.add("js");
 
+  /* Fotos de clientes y entregas (con su permiso). Van en img/clientes/ y aquí se pone el nombre del archivo y un
+     texto corto, p. ej. { foto: "entrega-pachuca.webp", texto: "Entrega en Pachuca" }. Con 3 o más, la franja aparece. */
+  var CLIENTES = [];
+
   function enlaceWA(mensaje) {
     return "https://wa.me/" + WHATSAPP + "?text=" + encodeURIComponent(mensaje);
   }
@@ -66,31 +70,41 @@
     return (c && c.enExistencia) || p.enExistencia || [];
   }
 
+  /* Tallas ya compradas que vienen en camino (y no están apartadas para un encargo). Las llena el panel */
+  function enCamino(p, color) {
+    if (!p.sobrePedido) return [];
+    var c = p.colores.filter(function (x) { return x.nombre === color; })[0], ex = existencia(p, color);
+    return ((c && c.enCamino) || []).filter(function (t) { return ex.indexOf(t) < 0; });
+  }
+
   /* Qué tan rápido se entrega una prenda, viendo todos los colores de su tarjeta.
-     lista: hay al menos una talla contada en existencia. pedido: "si" todo sobre pedido, "mixto" en parte, "no" nada.
+     lista: hay al menos una talla contada en existencia. camino: hay al menos una talla por llegar. pedido: "si" todo sobre pedido, "mixto" en parte, "no" nada.
      Las prendas sin inventario contado (sin «sobrePedido») no llevan etiqueta: su talla se confirma por WhatsApp. */
   function entrega(p) {
-    if (!p.sobrePedido) return { lista: false, pedido: "no" };
-    var lista = false, faltan = false;
+    if (!p.sobrePedido) return { lista: false, camino: false, pedido: "no" };
+    var lista = false, camino = false, faltan = false;
     p.colores.forEach(function (c) {
       var ex = existencia(p, c.nombre);
       if (ex.length) lista = true;
+      if (enCamino(p, c.nombre).length) camino = true;
       if ((c.tallas || p.tallas || TALLAS).some(function (t) { return ex.indexOf(t) < 0; })) faltan = true;
     });
-    return { lista: lista, pedido: !lista ? "si" : faltan ? "mixto" : "no" };
+    return { lista: lista, camino: camino, pedido: !lista && !camino ? "si" : faltan ? "mixto" : "no" };
   }
 
-  /* Tallas listas para entregar del color que se ve en la tarjeta */
+  /* Tallas listas para entregar, o en camino, del color que se ve en la tarjeta */
   function tallasHTML(p, c) {
-    if (p.agotado || p.g5 || !entrega(p).lista) return "";
-    var ex = existencia(p, c.nombre);
-    var otras = (c.tallas || p.tallas || TALLAS).some(function (t) { return ex.indexOf(t) < 0; });
+    var ent = entrega(p);
+    if (p.agotado || p.g5 || (!ent.lista && !ent.camino)) return "";
+    var ex = existencia(p, c.nombre), cam = enCamino(p, c.nombre);
+    var otras = (c.tallas || p.tallas || TALLAS).some(function (t) { return ex.indexOf(t) < 0 && cam.indexOf(t) < 0; });
     // Va como renglón y no sobre la foto, donde tapaba el sello y la cara
     // Es un enlace a la ficha: ahí se elige la talla, lista o sobre pedido
     return '<a class="producto__tallas" href="#prenda/' + p.id + "/" + p._base.colores.indexOf(c) + '">' +
-      (ex.length ? '<span class="producto__lista">Entrega inmediata</span>' : "") +
-      (ex.length ? '<span class="solo-lector">Tallas para entrega inmediata: </span>' + ex.map(function (t) { return "<b>" + escapar(t) + "</b>"; }).join(" ") : "") +
-      (otras ? "<small>" + (ex.length ? "+ otras sobre pedido" : "Este color, sobre pedido") + "</small>" : "") + "</a>";
+      (ex.length ? '<span class="producto__lista">Entrega inmediata</span>' : cam.length ? '<span class="producto__lista producto__lista--camino">En camino</span>' : "") +
+      (ex.length || cam.length ? '<span class="solo-lector">Tallas: </span>' + (ex.length ? ex : cam).map(function (t) { return "<b>" + escapar(t) + "</b>"; }).join(" ") : "") +
+      (ex.length && cam.length ? "<small>" + cam.map(escapar).join(", ") + " en camino</small>"
+        : otras ? "<small>" + (ex.length || cam.length ? "+ otras<span> sobre pedido</span>" : "Este color, sobre pedido") + "</small>" : "") + "</a>";
   }
 
   /* Enlace para compartir una prenda: onyxfitmx.com/p/<id>/<color>/ trae foto y precio en la vista previa
@@ -122,6 +136,7 @@
     var titulo = p.marca + " " + p.nombre;
     var ex = existencia(p, color);
     if (ex && ex.length && !p.agotado) return "Hola ONYX FIT, me interesa la " + titulo + " en color " + color + " que vi en su página. ¿Qué tallas tienen?";
+    if (enCamino(p, color).length && !p.agotado) return "Hola ONYX FIT, me interesa la " + titulo + " en color " + color + " (en camino) que vi en su página. ¿Qué tallas vienen y cuándo llegan?";
     if (p.sobrePedido) return "Hola ONYX FIT, quiero pedir la " + titulo + " en color " + color + " (sobre pedido) que vi en su página. ¿Qué tallas puedo pedir?";
     if (p.g5 && !p.agotado) return "Hola ONYX FIT, me interesa la " + titulo + " en color " + color + " de la sección G5 que vi en su página. ¿Qué tallas quedan?";
     return p.agotado
@@ -194,17 +209,19 @@
       var muestras = p.colores.length > 1
         ? '<div class="muestras" role="radiogroup" aria-label="Color">' +
             p.colores.map(function (c, i) {
-              return '<button class="muestra' + (i === 0 ? " activa" : "") + '" role="radio" aria-checked="' + (i === 0) +
+              return '<button class="muestra' + (i === 0 ? " activa" : "") + (i >= 5 ? " muestra--extra" : "") + '" role="radio" aria-checked="' + (i === 0) +
                 '" data-color="' + i + '" title="' + escapar(c.nombre) + '" aria-label="' + escapar(c.nombre) +
                 '" style="--tono:' + escapar(c.tono) + '"></button>';
             }).join("") +
+            // En celular se ven 5 colores; los demás están en la ficha
+            (p.colores.length > 5 ? '<a class="muestras__mas" href="' + ficha + '" aria-label="Ver los ' + p.colores.length + ' colores">+' + (p.colores.length - 5) + "</a>" : "") +
           "</div>"
         : "";
       var colorTxt = p.colores.length > 1
         ? p.colores.length + " colores · <span data-nombre-color>" + escapar(c0.nombre) + "</span>"
         : "<span data-nombre-color>" + escapar(c0.nombre) + "</span>";
       return (
-        '<article class="producto aparece" data-categoria="' + p.categoria + '" data-tipo="' + tipoMujer(p) + '" data-marca="' + escapar(p.marca) + '" data-pedido="' + ent.pedido + '" data-lista="' + (ent.lista ? "si" : "no") + '" data-i="' + idx + '" data-buscar="' + escapar(textoBusqueda(p)) + '">' +
+        '<article class="producto aparece" data-categoria="' + p.categoria + '" data-tipo="' + tipoMujer(p) + '" data-marca="' + escapar(p.marca) + '" data-pedido="' + ent.pedido + '" data-lista="' + (ent.lista ? "si" : "no") + '" data-camino="' + (ent.camino ? "si" : "no") + '" data-i="' + idx + '" data-buscar="' + escapar(textoBusqueda(p)) + '">' +
           '<div class="producto__media">' + chip +
             '<a class="producto__foto' + (c0.fotos.length > 2 ? " varias" : "") + '" href="' + ficha + '" aria-label="Ver ' + escapar(titulo + ", " + c0.nombre) + '">' + fotosHTML(p, c0) + "</a>" +
             puntosHTML(c0) +
@@ -217,36 +234,68 @@
             tallasHTML(p, c0) +
             '<div class="producto__pie">' +
               '<span class="producto__precio">' + precio + "</span>" +
-              '<a class="producto__pedir" href="' + enlaceWA(msj) + '" target="_blank" rel="noopener"><svg><use href="#i-wa"/></svg>Pedir</a>' +
+              '<a class="producto__pedir" href="' + enlaceWA(msj) + '" target="_blank" rel="noopener" aria-label="Pedir ' + escapar(titulo) + ' por WhatsApp"><svg><use href="#i-wa"/></svg><span>Pedir</span></a>' +
             "</div>" +
           "</div>" +
         "</article>"
       );
   }
 
-  rejilla.innerHTML = productos.map(function (p, idx) { return p.g5 ? "" : tarjeta(p, idx); }).join("");
+  /* Orden de la tienda: primero lo de entrega inmediata, luego lo que viene en camino, luego lo que se confirma por WhatsApp, luego lo que es sobre
+     pedido y al final lo agotado. En cada parte se alternan marcas y tipos de prenda, y los colores de una misma prenda
+     quedan separados. La ropa de mujer se reparte a lo largo de la lista. Dentro de cada grupo se respeta el catálogo. */
+  function reparte(grupos) {    // junta varias listas en una, cada una repartida parejo de principio a fin
+    var todo = [];
+    grupos.forEach(function (g, k) { g.forEach(function (x, i) { todo.push({ x: x, lugar: (i + 0.5) / g.length, k: k }); }); });
+    return todo.sort(function (a, b) { return a.lugar - b.lugar || a.k - b.k; }).map(function (t) { return t.x; });
+  }
+  function ordenTienda() {
+    var partes = [{}, {}, {}, {}, {}], mujer = [], vistos = {};
+    productos.forEach(function (p, idx) {
+      if (p.g5) return;
+      var e = entrega(p), parte = p.agotado ? 4 : e.lista ? 0 : e.camino ? 1 : e.pedido === "si" ? 3 : 2;
+      if (p.categoria === "mujer" && !p.agotado) return mujer.push(idx);
+      var v = parte + " " + p.id, clave = p.marca + " " + p.categoria;
+      vistos[v] = (vistos[v] || 0) + 1;
+      (partes[parte][clave] = partes[parte][clave] || []).push({ idx: idx, vuelta: vistos[v] });
+    });
+    var lista = partes.map(function (grupos) {
+      return reparte(Object.keys(grupos).map(function (k) {
+        return grupos[k].sort(function (a, b) { return a.vuelta - b.vuelta || a.idx - b.idx; }).map(function (x) { return x.idx; });
+      }));
+    });
+    var agotadas = lista.pop();
+    lista = [].concat.apply([], lista);
+    // Dos colores de la misma prenda no quedan juntos (ni uno arriba del otro en el celular), si hay con cuál cambiar
+    var id = function (i) { return i >= 0 && i < lista.length ? productos[lista[i]].id : null; };
+    for (var i = 1; i < lista.length; i++) {
+      if (id(i) !== id(i - 1) && id(i) !== id(i - 2)) continue;
+      for (var j = i + 1; j < Math.min(lista.length, i + 12); j++) {
+        if (id(j) !== id(i - 1) && id(j) !== id(i - 2) && entrega(productos[lista[j]]).lista === entrega(productos[lista[i]]).lista) {
+          lista.splice(i, 0, lista.splice(j, 1)[0]);
+          break;
+        }
+      }
+    }
+    return reparte([lista, mujer]).concat(agotadas);
+  }
+  rejilla.innerHTML = ordenTienda().map(function (idx) { return tarjeta(productos[idx], idx); }).join("");
   if (rejillaG5) {
     var htmlG5 = productos.map(function (p, idx) { return p.g5 ? tarjeta(p, idx) : ""; }).join("");
     rejillaG5.innerHTML = htmlG5;
     // El botón G5 y sus enlaces del menú solo aparecen si hay prendas en G5
     document.querySelectorAll("[data-g5]").forEach(function (a) { a.hidden = !htmlG5; });
-    var nG5 = rejillaG5.children.length;
-    var nTienda = rejilla.children.length;
-    document.querySelectorAll("[data-n=tienda]").forEach(function (s) { s.textContent = nTienda; });
-    document.querySelectorAll("[data-n=g5]").forEach(function (s) { s.textContent = nG5; });
   }
-
-  var selVistas = document.getElementById("vistas");
-  if (selVistas) selVistas.hidden = !(rejillaG5 && rejillaG5.children.length);
 
   /* «Recién llegado» (celular): una tarjeta por prenda, en el orden del catálogo (las nuevas van primero),
      pero alternando marcas para que no salgan 10 seguidas de la misma; la ropa de mujer entra al final de cada vuelta.
-     Las que son solo sobre pedido no salen aquí: todavía no han llegado. */
+     Las que son solo sobre pedido o vienen en camino no salen aquí: todavía no han llegado. */
   var filaRecien = document.getElementById("recien-fila");
   if (filaRecien) {
     var filas = [], recien = [];
     CATALOGO.forEach(function (p) {
-      if (p.g5 || p.agotado || entrega(p).pedido === "si") return;
+      var ent = entrega(p);
+      if (p.g5 || p.agotado || ent.pedido === "si" || (ent.camino && !ent.lista)) return;
       var clave = (p.categoria === "mujer" ? "mujer " : "") + p.marca;
       var fila = filas.filter(function (f) { return f.clave === clave; })[0];
       if (!fila) filas.push(fila = { clave: clave, mujer: p.categoria === "mujer", prendas: [] });
@@ -271,17 +320,30 @@
     filaRecien.addEventListener("click", function (e) { if (e.target.closest("a")) desdeClic = true; });
   }
 
-  /* Selector Tienda | G5: G5 se ve en el mismo lugar que la tienda, sin bajar todo el catálogo */
-  var vistas = document.querySelectorAll(".vista");
+  /* Todo | Hombre | Mujer | G5: G5 se ve en el mismo lugar que la tienda, sin bajar todo el catálogo */
+  var generos = document.querySelectorAll(".genero");
+  var kicker = document.getElementById("k-tienda");
+  var tituloTienda = document.getElementById("t-tienda");
   var panelTienda = document.getElementById("panel-tienda");
   var panelG5 = document.getElementById("g5");
+  var vista = "tienda";
+  // El título dice qué estás viendo, para que se note el cambio al tocar un acceso
+  function encabezado() {
+    var ver = vista === "g5" ? "g5" : F ? F.disp : "todo";
+    if (kicker) kicker.textContent = ver === "g5" ? "Precio especial" : ver === "existencia" ? "Listas para entregarte" : ver === "camino" ? "Ya las pedimos"
+      : ver === "pedido" ? "Llegan en " + ENTREGA_SOBRE_PEDIDO : "Todo el catálogo";
+    if (tituloTienda) tituloTienda.innerHTML = ver === "g5" ? "Sección <em>G5</em>" : ver === "existencia" ? "Entrega <em>inmediata</em>" : ver === "camino" ? "En <em>camino</em>"
+      : ver === "pedido" ? "Sobre <em>pedido</em>" : "La <em>tienda</em>";
+    generos.forEach(function (b) {
+      var activo = b.dataset.gen === (vista === "g5" ? "g5" : F ? F.gen : "todo");
+      b.classList.toggle("activo", activo);
+      b.setAttribute("aria-pressed", activo ? "true" : "false");
+    });
+  }
   function verVista(v, subir) {
     if (v === "g5" && (!panelG5 || !rejillaG5 || !rejillaG5.children.length)) v = "tienda";
-    vistas.forEach(function (b) {
-      var activo = b.dataset.vista === v;
-      b.classList.toggle("activa", activo);
-      b.setAttribute("aria-selected", activo ? "true" : "false");
-    });
+    vista = v;
+    encabezado();
     if (panelTienda) panelTienda.hidden = v !== "tienda";
     if (panelG5) {
       panelG5.hidden = v !== "g5";
@@ -290,9 +352,6 @@
     // Después de que el menú móvil se cierre (si no, el salto se pasa de largo)
     if (subir) setTimeout(function () { document.getElementById("tienda").scrollIntoView(); }, 0);
   }
-  vistas.forEach(function (b) {
-    b.addEventListener("click", function () { verVista(b.dataset.vista); });
-  });
   document.querySelectorAll('a[href="#g5"]').forEach(function (a) {
     a.addEventListener("click", function (e) { e.preventDefault(); verVista("g5", true); });
   });
@@ -376,7 +435,6 @@
   /* Filtros: categoría + disponibilidad + marca, combinados */
   var F = { gen: "todo", cat: "todo", disp: "todo", marca: "", q: "" };
   var filtros = document.querySelectorAll(".filtro");
-  var generos = document.querySelectorAll(".genero");
   var enTienda = productos.filter(function (p) { return !p.g5; });
   function deGenero(p, g) { return g === "todo" || (g === "mujer") === (p.categoria === "mujer"); }
   function deCat(p, c) { return c === "todo" || p.categoria === c || tipoMujer(p) === c; }
@@ -386,7 +444,8 @@
     if (b.dataset.cat !== "todo" && b.dataset.n === "0") b.dataset.vacio = "si";
   });
   generos.forEach(function (b) {
-    var n = enTienda.filter(function (p) { return deGenero(p, b.dataset.gen); }).length;
+    var n = b.dataset.gen === "g5" ? (rejillaG5 ? rejillaG5.children.length : 0)
+      : enTienda.filter(function (p) { return deGenero(p, b.dataset.gen); }).length;
     var s = b.querySelector("small"); if (s) s.textContent = n;
     if (!n) b.hidden = true;
   });
@@ -413,31 +472,34 @@
   var DE_A = 24;
   var limite = DE_A;
   var verMas = document.getElementById("ver-mas");
-  var kicker = document.getElementById("k-tienda");
-  var tituloTienda = document.getElementById("t-tienda");
-  var abBuscar = document.getElementById("ab-buscar");
+  var menuBuscar = document.getElementById("menu-buscar");
   var abFiltros = document.getElementById("ab-filtros");
   var abN = document.getElementById("ab-n");
   function abrirTira(cual, abierta) {
     barraFiltros.classList.toggle("con-" + cual, abierta);
-    var b = cual === "buscar" ? abBuscar : abFiltros;
+    var b = cual === "buscar" ? menuBuscar : abFiltros;
+    if (!b) return;
     b.setAttribute("aria-expanded", String(abierta));
-    if (cual === "buscar") b.setAttribute("aria-label", abierta ? "Cerrar buscador" : "Buscar");
+    if (cual === "buscar") b.setAttribute("aria-label", abierta ? "Cerrar buscador" : "Buscar en la tienda");
   }
-  if (abBuscar) abBuscar.addEventListener("click", function () {
-    var abrir = !barraFiltros.classList.contains("con-buscar");
-    abrirTira("buscar", abrir);
-    if (abrir) inputQ.focus({ preventScroll: true });
-    else if (F.q) { F.q = ""; filtrar(); alInicio(); }
+  // Lupa del menú (celular): lleva a la tienda con el buscador abierto y listo para escribir. Con el buscador a la vista
+  // es una X: lo cierra y borra la búsqueda
+  if (menuBuscar) menuBuscar.addEventListener("click", function () {
+    if (menuBuscar.getAttribute("aria-expanded") === "true") {
+      abrirTira("buscar", false);
+      if (F.q) { F.q = ""; filtrar(); alInicio(); }
+      return;
+    }
+    verVista("tienda");
+    abrirTira("buscar", true);
+    var tope = (parseFloat(getComputedStyle(barraFiltros).top) || 0) + barraFiltros.offsetHeight + 12;
+    window.scrollTo({ top: window.scrollY + rejilla.getBoundingClientRect().top - tope, behavior: "instant" });
+    inputQ.focus({ preventScroll: true });
   });
   if (abFiltros) abFiltros.addEventListener("click", function () { abrirTira("filtros", !barraFiltros.classList.contains("con-filtros")); });
   function filtrar(sinReiniciar) {
     if (sinReiniciar !== true) limite = DE_A;
-    generos.forEach(function (b) {
-      var activo = b.dataset.gen === F.gen;
-      b.classList.toggle("activo", activo);
-      b.setAttribute("aria-pressed", activo ? "true" : "false");
-    });
+    encabezado();
     // Los botones de categoría cambian con Hombre / Mujer; en «Todo» salen los de hombre (mujer ya tiene su botón arriba)
     var genChips = F.gen === "mujer" ? "mujer" : "hombre";
     filtros.forEach(function (b) {
@@ -452,7 +514,7 @@
     rejilla.querySelectorAll(".producto").forEach(function (el) {
       var ver = (F.gen === "todo" || (F.gen === "mujer") === (el.dataset.categoria === "mujer")) &&
         (F.cat === "todo" || el.dataset.categoria === F.cat || el.dataset.tipo === F.cat) &&
-        (F.disp === "todo" || (F.disp === "existencia" && el.dataset.lista === "si") || (F.disp === "pedido" && el.dataset.pedido === "si")) &&
+        (F.disp === "todo" || (F.disp === "existencia" && el.dataset.lista === "si") || (F.disp === "camino" && el.dataset.camino === "si") || (F.disp === "pedido" && el.dataset.pedido === "si")) &&
         (!F.marca || el.dataset.marca === F.marca) && coincide(el);
       if (ver) n++;
       el.classList.toggle("oculto", !ver || n > limite);
@@ -462,13 +524,10 @@
       verMas.parentNode.hidden = n <= limite;
       verMas.querySelector("span").textContent = "Ver más prendas (" + (n - limite) + ")";
     }
-    // El título dice qué estás viendo, para que se note el cambio al tocar un acceso
-    if (kicker) kicker.textContent = F.disp === "existencia" ? "Listas para entregarte" : F.disp === "pedido" ? "Llegan en " + ENTREGA_SOBRE_PEDIDO : "Todo el catálogo";
     // El acceso elegido queda marcado
     document.querySelectorAll(".acceso").forEach(function (a) {
       if (F.disp !== "todo" && a.getAttribute("href") === "#" + F.disp) a.setAttribute("aria-current", "true"); else a.removeAttribute("aria-current");
     });
-    if (tituloTienda) tituloTienda.innerHTML = F.disp === "existencia" ? "Entrega <em>inmediata</em>" : F.disp === "pedido" ? "Sobre <em>pedido</em>" : "La <em>tienda</em>";
     // La búsqueda también filtra G5, y avisa si ahí hay prendas que coinciden
     var nG5q = 0;
     if (rejillaG5) rejillaG5.querySelectorAll(".producto").forEach(function (el) { var v = coincide(el); el.classList.toggle("oculto", !v); if (v) nG5q++; });
@@ -534,7 +593,12 @@
     if (filtros[0]) filtros[0].parentNode.scrollTo({ left: 0, behavior: "smooth" });
   }
   generos.forEach(function (b) {
-    b.addEventListener("click", function () { verGenero(b.dataset.gen); alInicio(); });
+    b.addEventListener("click", function () {
+      if (b.dataset.gen === "g5") return verVista("g5");
+      verVista("tienda");
+      verGenero(b.dataset.gen);
+      alInicio();
+    });
   });
   // Links directos a cada sección (para mandarlos por WhatsApp, historias o anuncios), p. ej. onyxfitmx.com/#hoodies
   // Abren la tienda ya filtrada. Ninguno choca con el id de una sección de la página.
@@ -545,7 +609,7 @@
     shorts: { gen: "hombre", cat: "shorts" }, playeras: { gen: "hombre", cat: "playeras" },
     tanks: { gen: "hombre", cat: "tanks" }, accesorios: { gen: "hombre", cat: "accesorios" },
     tops: { gen: "mujer", cat: "m-arriba" }, leggings: { gen: "mujer", cat: "m-abajo" }, enterizos: { gen: "mujer", cat: "m-enterizo" },
-    existencia: { disp: "existencia" }, pedido: { disp: "pedido" }
+    existencia: { disp: "existencia" }, camino: { disp: "camino" }, pedido: { disp: "pedido" }
   };
   function irSeccion(clave) {
     var s = SECCIONES[clave];
@@ -567,6 +631,8 @@
     });
   });
   window.addEventListener("hashchange", seccionDelHash);   // si pegan el link con la página ya abierta
+  // «En camino» solo se ofrece si hay algo por llegar
+  if (selDisp && !rejilla.querySelector('[data-camino="si"]')) { var opCam = selDisp.querySelector('[value="camino"]'); if (opCam) opCam.remove(); }
   if (selDisp) selDisp.addEventListener("change", function () { F.disp = selDisp.value; filtrar(); alInicio(); });
   if (selMarca) selMarca.addEventListener("change", function () { F.marca = selMarca.value; filtrar(); alInicio(); });
   var quitar = document.getElementById("quitar-filtros");
@@ -612,6 +678,7 @@
     var titulo = base.marca + " " + base.nombre;
     var ex = existencia(base, color);
     var hay = ex && ex.indexOf(talla) >= 0;
+    if (talla && enCamino(base, color).indexOf(talla) >= 0) return conEnlace("Hola ONYX FIT, quiero apartar la " + titulo + " en color " + color + ", talla " + talla + " (en camino), que vi en su página. ¿Cuándo llega?", base, color);
     if (talla && base.sobrePedido && !hay) return conEnlace("Hola ONYX FIT, quiero pedir la " + titulo + " en color " + color + ", talla " + talla + " (sobre pedido), que vi en su página.", base, color);
     if (talla) return conEnlace("Hola ONYX FIT, me interesa la " + titulo + " en color " + color + ", talla " + talla + ", que vi en su página. ¿La tienen disponible?", base, color);
     return mensaje(base, color);
@@ -645,7 +712,7 @@
   function pintarFicha() {
     var base = actual.base, c = base.colores[actual.ci];
     fPista.innerHTML = c.fotos.map(function (f, i) {
-      return '<div class="ficha__foto"><img src="' + rutaFoto(f) + '" alt="' +
+      return '<div class="ficha__foto" style="--foto:url(&quot;' + rutaFoto(f) + '&quot;)"><img src="' + rutaFoto(f) + '" alt="' +
         escapar(base.marca + " " + base.nombre + ", " + c.nombre + " (foto " + (i + 1) + ")") + '" width="720" height="812"></div>';
     }).join("");
     fPista.scrollLeft = 0;
@@ -663,37 +730,49 @@
     var ex = existencia(base, c.nombre);
     var ofrecidas = c.tallas || base.tallas || TALLAS;
     var conEx = !!(ex && ex.length);
-    // mixto: unas tallas en existencia y otras sobre pedido; todoPedido: ninguna en existencia
-    var mixto = conEx && ofrecidas.some(function (t) { return ex.indexOf(t) < 0; });
-    var todoPedido = base.sobrePedido && !conEx;
-    var pedirTalla = mixto && actual.talla && ex.indexOf(actual.talla) < 0;
-    // En prendas con tallas en existencia, las demás llevan un reloj (sobre pedido)
+    var cam = enCamino(base, c.nombre), conCam = cam.length > 0;
+    // Cada talla: "lista" (la tenemos), "camino" (ya la pedimos), "pedido" (hay que pedirla) o "" (se confirma por WhatsApp)
+    var como = function (t) { return !base.sobrePedido ? "" : ex.indexOf(t) >= 0 ? "lista" : cam.indexOf(t) >= 0 ? "camino" : "pedido"; };
+    var todoPedido = base.sobrePedido && !conEx && !conCam;
+    // mixto: hay tallas listas o en camino, y otras sobre pedido
+    var mixto = (conEx || conCam) && ofrecidas.some(function (t) { return como(t) === "pedido"; });
+    var elegida = actual.talla ? como(actual.talla) : "";
+    // En prendas con tallas listas o en camino, las que se piden llevan un reloj y las que vienen, un aro
     var tallas = ofrecidas.map(function (t) {
-      var reloj = mixto && ex.indexOf(t) < 0;
-      return '<button class="ficha__talla' + (t === actual.talla ? " activa" : "") + (reloj ? " ficha__talla--pedido" : "") + '" data-talla="' + t + '" aria-pressed="' + (t === actual.talla) + '"' +
-        (reloj ? ' title="Sobre pedido" aria-label="' + t + ', sobre pedido"' : "") + ">" + t + (reloj ? '<svg><use href="#i-reloj"/></svg>' : "") + "</button>";
+      var k = como(t), reloj = mixto && k === "pedido", viene = k === "camino", txt = reloj ? "sobre pedido" : "en camino";
+      return '<button class="ficha__talla' + (t === actual.talla ? " activa" : "") + (reloj ? " ficha__talla--pedido" : viene ? " ficha__talla--camino" : "") + '" data-talla="' + t + '" aria-pressed="' + (t === actual.talla) + '"' +
+        (reloj || viene ? ' title="' + txt.charAt(0).toUpperCase() + txt.slice(1) + '" aria-label="' + t + ", " + txt + '"' : "") + ">" + t + (reloj ? '<svg><use href="#i-reloj"/></svg>' : "") + "</button>";
     }).join("");
+    var tienda = "la tienda oficial de " + escapar(base.marca);
+    var avisoLista = function (l) { return '<span class="ficha__entrega ficha__entrega--lista">Entrega inmediata' + l + "</span>"; };
+    var avisoCamino = function (l) { return '<span class="ficha__entrega ficha__entrega--camino">En camino' + l + "</span>"; };
+    var cuales = function (k) { return ": " + ofrecidas.filter(function (t) { return como(t) === k; }).map(escapar).join(", "); };
+    var aviso = todoPedido || elegida === "pedido" ? '<span class="ficha__entrega"><svg><use href="#i-reloj"/></svg>Sobre pedido · ' + ENTREGA_SOBRE_PEDIDO + "</span>"
+      : elegida === "lista" ? avisoLista("") : elegida === "camino" ? avisoCamino("")
+      : (conEx ? avisoLista(mixto || conCam ? cuales("lista") : "") : "") + (conCam ? avisoCamino(mixto || conEx ? cuales("camino") : "") : "");
+    var nota = todoPedido ? "La pedimos en tu talla a " + tienda + "."
+      : elegida === "pedido" ? "Esta talla la pedimos a " + tienda + ": llega en " + ENTREGA_SOBRE_PEDIDO + "."
+      : elegida === "camino" ? "Ya la pedimos y viene en camino. Escríbenos para apartarla y te decimos cuándo llega."
+      : elegida === "lista" ? "Esta talla la tenemos lista para entregar."
+      : conCam ? "Las tallas en camino ya las pedimos y las puedes apartar." + (mixto ? " Las de reloj llegan en " + ENTREGA_SOBRE_PEDIDO + "." : "")
+      : mixto ? "Las tallas con reloj se piden a " + tienda + " y llegan en " + ENTREGA_SOBRE_PEDIDO + ". Las demás ya las tenemos."
+      : base.g5 ? "Quedan pocas tallas de esta pieza. Elige la tuya y te confirmamos si sigue disponible."
+      : "Elige tu talla y te confirmamos si está disponible.";
     var precio = precioHTML(base, "Consultar precio");
     fInfo.innerHTML =
       '<span class="producto__marca">' + escapar(base.marca) + "</span>" +
       (base.g5 ? '<span class="ficha__pedido ficha__g5">Sección G5</span>' : "") +
-      (todoPedido || mixto ? '<span class="ficha__pedido"><svg><use href="#i-reloj"/></svg>' +
-        (mixto ? "Tallas con reloj: sobre pedido, llegan en " + ENTREGA_SOBRE_PEDIDO
-          : "Sobre pedido · entrega en " + ENTREGA_SOBRE_PEDIDO) + "</span>" : "") +
       '<h2 class="ficha__nombre" id="ficha-nombre">' + escapar(base.nombre) + "</h2>" +
       '<p class="ficha__precio">' + precio + "</p>" +
-      '<div class="ficha__bloque"><p class="ficha__etiqueta">Talla' + (actual.talla ? ": <b>" + actual.talla + "</b>" : "") + "</p>" +
+      // Junto a la talla: qué tan rápido se entrega (de la talla elegida, o de la prenda si aún no eliges)
+      '<div class="ficha__bloque ficha__bloque--talla"><p class="ficha__etiqueta"><span>Talla' + (actual.talla ? ": <b>" + escapar(actual.talla) + "</b>" : "") + "</span>" +
+        aviso + "</p>" +
         '<div class="ficha__tallas">' + tallas + "</div>" +
-        '<p class="ficha__nota">' + (mixto && actual.talla && !pedirTalla ? "Esta talla la tenemos lista para entregar."
-          : pedirTalla ? "Esta talla la pedimos a la tienda oficial de " + escapar(base.marca) + ": llega en " + ENTREGA_SOBRE_PEDIDO + "."
-          : mixto ? "Las tallas sin reloj las tenemos listas; las que tienen reloj las pedimos a la tienda oficial de " + escapar(base.marca) + "."
-          : todoPedido ? "La pedimos en tu talla a la tienda oficial de " + escapar(base.marca) + "."
-          : base.g5 ? "Quedan pocas tallas de esta pieza. Elige la tuya y te confirmamos si sigue disponible."
-          : "Elige tu talla y te confirmamos si está disponible.") + "</p></div>" +
+        '<p class="ficha__nota">' + nota + "</p></div>" +
       '<div class="ficha__bloque"><p class="ficha__etiqueta">Color: <b>' + escapar(c.nombre) + "</b></p>" + colores + "</div>" +
       // Sin talla, el botón pide elegirla; con talla, la lleva en el texto y en el mensaje
       (actual.talla
-        ? '<a class="btn btn--rojo ficha__pedir" href="' + enlaceWA(mensajeFicha(base, c.nombre, actual.talla)) + '" target="_blank" rel="noopener"><svg><use href="#i-wa"/></svg>' + "Pedir talla " + escapar(actual.talla) + (pedirTalla ? " sobre pedido" : " por WhatsApp") + "</a>"
+        ? '<a class="btn btn--rojo ficha__pedir" href="' + enlaceWA(mensajeFicha(base, c.nombre, actual.talla)) + '" target="_blank" rel="noopener"><svg><use href="#i-wa"/></svg>' + (elegida === "camino" ? "Apartar talla " + escapar(actual.talla) : "Pedir talla " + escapar(actual.talla) + (mixto && elegida === "pedido" ? " sobre pedido" : " por WhatsApp")) + "</a>"
         : '<button type="button" class="btn ficha__pedir ficha__pedir--falta">Elige tu talla</button>') +
       combinaHTML(base, c.nombre) +
       '<ul class="ficha__lista">' +
@@ -882,6 +961,17 @@
     fPista.querySelectorAll(".zoom").forEach(function (z) { z.classList.remove("zoom"); });
   }, { passive: true });
 
+  /* ---------- Fotos de clientes ---------- */
+  var secClientes = document.getElementById("clientes");
+  if (secClientes && CLIENTES.length >= 3) {
+    document.getElementById("clientes-fila").innerHTML = CLIENTES.map(function (c) {
+      return '<li><img src="img/clientes/' + c.foto + "?v=" + VERSION + '" alt="' + escapar(c.texto || "Cliente de ONYX FIT") + '" loading="lazy">' +
+        (c.texto ? "<span>" + escapar(c.texto) + "</span>" : "") + "</li>";
+    }).join("");
+    secClientes.hidden = false;
+    document.getElementById("manifiesto").hidden = true;
+  }
+
   /* ---------- Enlaces de WhatsApp ---------- */
   document.querySelectorAll("[data-wa]").forEach(function (a) {
     a.href = enlaceWA(a.dataset.wa);
@@ -929,7 +1019,7 @@
     elementos.forEach(function (el) { el.classList.add("visible"); });
   }
 
-  /* WhatsApp flotante: se esconde mientras ves la tienda (cada prenda ya tiene «Pedir») */
+  /* WhatsApp flotante: se esconde mientras ves la tienda (cada prenda ya tiene el suyo) */
   var waFlot = document.querySelector(".wa-flotante");
   var secTienda = document.getElementById("tienda");
   if (waFlot && secTienda && "IntersectionObserver" in window) {

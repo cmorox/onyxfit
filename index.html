@@ -18,7 +18,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,62..125,100..900;1,62..125,100..900&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="estilos.css?v=140">
+  <link rel="stylesheet" href="estilos.css?v=141">
 </head>
 <body>
 
@@ -67,6 +67,8 @@
       <div class="menu__acciones">
         <a class="icono-btn" href="https://www.instagram.com/onyxfit.mx/" target="_blank" rel="noopener" aria-label="Instagram @onyxfit.mx"><svg><use href="#i-ig"/></svg></a>
         <a class="btn btn--rojo btn--chico" data-wa="Hola ONYX FIT, quiero información." href="#"><svg><use href="#i-wa"/></svg><span>WhatsApp</span></a>
+        <!-- En celular va la lupa: WhatsApp ya está en el botón verde flotante -->
+        <button class="icono-btn menu__buscar" id="menu-buscar" type="button" aria-expanded="false" aria-controls="f-q" aria-label="Buscar en la tienda"><svg class="ico-lupa" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="m20 20-4-4" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg><svg class="ico-cerrar"><use href="#i-cerrar"/></svg></button>
         <button class="menu__hamburguesa" aria-label="Abrir menú" aria-expanded="false" aria-controls="menu-movil"><span></span><span></span></button>
       </div>
     </div>
@@ -99,9 +101,9 @@
           </div>
         </div>
         <div class="portada__fotos" aria-hidden="true">
-          <figure class="portada__foto portada__foto--1"><img src="img/productos/yla-bc-armored-hoodie-black-1.webp?v=140" alt="" width="720" height="812"></figure>
-          <figure class="portada__foto portada__foto--2"><img src="img/productos/yla-bc-face-tee-joker-1.webp?v=140" alt="" width="720" height="812"></figure>
-          <figure class="portada__foto portada__foto--3"><img src="img/productos/yla-bc-face-sweats-batman-1.webp?v=140" alt="" width="720" height="812"></figure>
+          <figure class="portada__foto portada__foto--1"><img src="img/productos/yla-bc-armored-hoodie-black-1.webp?v=141" alt="" width="720" height="812"></figure>
+          <figure class="portada__foto portada__foto--2"><img src="img/productos/yla-bc-face-tee-joker-1.webp?v=141" alt="" width="720" height="812"></figure>
+          <figure class="portada__foto portada__foto--3"><img src="img/productos/yla-bc-face-sweats-batman-1.webp?v=141" alt="" width="720" height="812"></figure>
         </div>
         <!-- En celular: prendas que se deslizan de lado, para ver ropa desde la primera pantalla -->
         <div class="recien" hidden>
@@ -162,31 +164,26 @@
 
     <!-- Tienda -->
     <section class="seccion contenedor" id="tienda" aria-labelledby="t-tienda">
-      <!-- Selector Tienda | G5 (sale si hay prendas en G5) -->
-      <div class="vistas" id="vistas" role="tablist" aria-label="Sección" hidden>
-        <button class="vista activa" data-vista="tienda" role="tab" aria-selected="true" aria-controls="panel-tienda">Tienda<small data-n="tienda"></small></button>
-        <button class="vista vista--g5" data-vista="g5" role="tab" aria-selected="false" aria-controls="g5" data-g5 hidden>G5<small data-n="g5"></small></button>
+      <div class="seccion__cabeza seccion__cabeza--tienda">
+        <p class="etiqueta" id="k-tienda">Todo el catálogo</p>
+        <h2 id="t-tienda" class="titulo">La <em>tienda</em></h2>
       </div>
-      <div id="panel-tienda" role="tabpanel">
-        <div class="seccion__cabeza seccion__cabeza--tienda">
-          <p class="etiqueta" id="k-tienda">Todo el catálogo</p>
-          <h2 id="t-tienda" class="titulo">La <em>tienda</em></h2>
-        </div>
-        <!-- Para quién: separa la ropa de hombre y la de mujer (también se llega con onyxfitmx.com/#mujer) -->
-        <div class="generos" role="group" aria-label="Para quién">
-          <button class="genero activo" data-gen="todo" aria-pressed="true"><span>Todo</span><small data-ng="todo"></small></button>
-          <button class="genero" data-gen="hombre" aria-pressed="false"><span>Hombre</span><small data-ng="hombre"></small></button>
-          <button class="genero genero--mujer" data-gen="mujer" aria-pressed="false"><span>Mujer</span><small data-ng="mujer"></small></button>
-        </div>
+      <!-- Para quién, y G5 (sale si hay prendas en G5). También se llega con onyxfitmx.com/#mujer y /#g5 -->
+      <div class="generos" role="group" aria-label="Qué quieres ver">
+        <button class="genero activo" data-gen="todo" aria-pressed="true"><span>Todo</span><small></small></button>
+        <button class="genero" data-gen="hombre" aria-pressed="false"><span>Hombre</span><small></small></button>
+        <button class="genero" data-gen="mujer" aria-pressed="false"><span>Mujer</span><small></small></button>
+        <button class="genero" data-gen="g5" aria-pressed="false" data-g5 hidden><span>G5</span><small></small></button>
+      </div>
+      <div id="panel-tienda">
         <!-- Se queda fija arriba mientras bajas por la tienda -->
         <div class="filtros-barra">
           <label class="buscador">
             <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="m20 20-4-4" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
             <input type="search" id="f-q" placeholder="Buscar prenda, marca o color" autocomplete="off" enterkeyhint="search" aria-label="Buscar en la tienda">
           </label>
-          <!-- En celular: una sola fila. La lupa abre el buscador y «Filtros» abre disponibilidad y marca -->
+          <!-- En celular: una sola fila. «Filtros» abre disponibilidad y marca; el buscador se abre con la lupa del menú -->
           <div class="tira">
-          <button class="tira__btn tira__btn--icono" id="ab-buscar" type="button" aria-expanded="false" aria-controls="f-q" aria-label="Buscar"><svg class="ico-lupa" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="m20 20-4-4" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg><svg class="ico-cerrar"><use href="#i-cerrar"/></svg></button>
           <button class="tira__btn" id="ab-filtros" type="button" aria-expanded="false" aria-controls="filtros2"><svg viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" d="M4 8h9M19 8h1M4 16h1M11 16h9"/><g fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="16" cy="8" r="2.6"/><circle cx="8" cy="16" r="2.6"/></g></svg>Filtros<b id="ab-n" hidden></b></button>
           <div class="filtros" role="group" aria-label="Categoría">
             <button class="filtro activo" data-cat="todo" aria-pressed="true">Todo<small></small></button>
@@ -208,6 +205,7 @@
             <select class="selector" id="f-disp" aria-label="Disponibilidad">
               <option value="todo">Disponibilidad</option>
               <option value="existencia">Entrega inmediata</option>
+              <option value="camino">En camino</option>
               <option value="pedido">Sobre pedido</option>
             </select>
             <select class="selector" id="f-marca" aria-label="Marca">
@@ -223,14 +221,10 @@
           <p>No hay prendas con esos filtros.</p>
           <button class="btn btn--linea" id="quitar-filtros" type="button">Quitar filtros</button>
         </div>
-        <p class="nota-tallas">Las tallas cambian rápido: al pedir por WhatsApp te confirmamos cuáles quedan. Las de <b>entrega inmediata</b> ya las tenemos. Las prendas <b>sobre pedido</b> se piden a la tienda oficial de cada marca y llegan en 2 a 3 semanas.</p>
+        <p class="nota-tallas">Las tallas cambian rápido: al pedir por WhatsApp te confirmamos cuáles quedan. Las de <b>entrega inmediata</b> ya las tenemos. Las que vienen <b>en camino</b> ya las pedimos y las puedes apartar. Las prendas <b>sobre pedido</b> se piden a la tienda oficial de cada marca y llegan en 2 a 3 semanas.</p>
       </div>
-      <div class="g5" id="g5" role="tabpanel" hidden>
-        <div class="seccion__cabeza">
-          <p class="etiqueta">Precio especial</p>
-          <h2 id="t-g5" class="titulo">Sección <em>G5</em></h2>
-          <p class="g5__txt">Piezas con precio especial y pocas tallas de cada una. Pregunta por WhatsApp antes de que se acaben.</p>
-        </div>
+      <div class="g5" id="g5" hidden>
+        <p class="g5__txt">Piezas con precio especial y pocas tallas de cada una. Pregunta por WhatsApp antes de que se acaben.</p>
         <div class="rejilla" id="rejilla-g5" aria-live="polite"></div>
       </div>
     </section>
@@ -261,8 +255,20 @@
       </div>
     </section>
 
+    <!-- Fotos de clientes y entregas: sale cuando hay 3 o más en CLIENTES (app.js), y entonces reemplaza al manifiesto -->
+    <section class="clientes" id="clientes" aria-labelledby="t-cli" hidden>
+      <div class="contenedor clientes__cab">
+        <div>
+          <p class="etiqueta">Comunidad</p>
+          <h2 id="t-cli" class="titulo">Ya la <em>traen puesta</em></h2>
+        </div>
+        <p>Etiquétanos en <a href="https://www.instagram.com/onyxfit.mx/" target="_blank" rel="noopener">@onyxfit.mx</a> y sal aquí.</p>
+      </div>
+      <ul class="clientes__fila" id="clientes-fila"></ul>
+    </section>
+
     <!-- Manifiesto -->
-    <section class="manifiesto contenedor" aria-label="Manifiesto">
+    <section class="manifiesto contenedor" id="manifiesto" aria-label="Manifiesto">
       <p class="etiqueta">Manifiesto</p>
       <p class="manifiesto__frase aparece">El ónix es una piedra que se forma <em>bajo presión</em>, capa por capa, durante años.</p>
       <p class="manifiesto__frase manifiesto__frase--b aparece">Igual que un físico. Igual que tú.</p>
@@ -280,7 +286,7 @@
       <div class="faq">
         <details>
           <summary>¿Cómo hago un pedido?</summary>
-          <p>Toca «Pedir» en la prenda que te guste o escríbenos por WhatsApp o DM en Instagram. Te confirmamos tallas, precio y forma de entrega.</p>
+          <p>Toca el botón de WhatsApp en la prenda que te guste o escríbenos por WhatsApp o DM en Instagram. Te confirmamos tallas, precio y forma de entrega.</p>
         </details>
         <details>
           <summary>¿Dónde entregan?</summary>
@@ -359,7 +365,7 @@
     <button class="ficha__cerrar" aria-label="Cerrar"><svg><use href="#i-cerrar"/></svg></button>
   </dialog>
 
-  <script src="productos.js?v=140"></script>
-  <script src="app.js?v=140"></script>
+  <script src="productos.js?v=141"></script>
+  <script src="app.js?v=141"></script>
 </body>
 </html>

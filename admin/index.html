@@ -827,6 +827,7 @@ var CABECERA = "/*\n" +
 "  - agotado: true = visible con la etiqueta «Agotado».\n" +
 "  - oculto: true = no sale en la página, pero se queda guardada.\n" +
 "  - sobrePedido: true = las tallas que no tengas se piden a la tienda oficial (2 a 3 semanas).\n" +
+"  - enCamino: [\"M\"] = con sobrePedido, tallas ya compradas que vienen en camino y no están apartadas. Va dentro de cada color; lo llena el panel.\n" +
 "  - enExistencia: [\"M\"] = con sobrePedido, las tallas que SÍ tienes (las demás salen con reloj). Va dentro de cada color o en la prenda.\n" +
 "  - tallas: opcional; si no se pone se muestran S, M, L y XL. También puede ir dentro de un color.\n" +
 "*/\n";
@@ -894,6 +895,7 @@ function difPrenda(a, b) {
     if (!igual(o.fotos, c.fotos)) l.push(n + (o.fotos.length !== c.fotos.length ? "fotos " + o.fotos.length + " → " + c.fotos.length : "cambiaron las fotos o su orden"));
     if (!igual(o.tallas || null, c.tallas || null)) l.push(n + "tallas " + tallasTxt(o.tallas || tallasDe(a)) + " → " + tallasTxt(c.tallas || tallasDe(b)));
     if (!igual(o.enExistencia || [], c.enExistencia || [])) l.push(n + "tallas que tienes " + tallasTxt(o.enExistencia) + " → " + tallasTxt(c.enExistencia));
+    if (!igual(o.enCamino || [], c.enCamino || [])) l.push(n + "tallas en camino " + tallasTxt(o.enCamino) + " → " + tallasTxt(c.enCamino));
     if (String(o.tono || "").toLowerCase() !== String(c.tono || "").toLowerCase()) l.push(n + "cambió el tono de la bolita");
   });
   (a.colores || []).forEach(function (c) { if (!B[c.nombre]) l.push("Se quitó el color " + c.nombre); });
@@ -1222,7 +1224,7 @@ $("#ed-listo").addEventListener("click", function () {
   var nombres = p.colores.map(function (c) { return norm(c.nombre); });
   if (nombres.some(function (n, k) { return nombres.indexOf(n) !== k; })) return toast("Hay dos colores con el mismo nombre");
   if (p.precioAntes != null && (p.precio == null || p.precioAntes <= p.precio)) p.precioAntes = null;
-  if (!p.sobrePedido) { delete p.enExistencia; p.colores.forEach(function (k) { delete k.enExistencia; }); }
+  if (!p.sobrePedido) { delete p.enExistencia; p.colores.forEach(function (k) { delete k.enExistencia; delete k.enCamino; }); }
   if (S.ed.i >= 0) S.productos[S.ed.i] = p;
   else {
     p.id = idUnico(slug(p.marca === "YoungLA" ? p.nombre : p.marca + " " + p.nombre), -1);
@@ -1953,12 +1955,39 @@ function enCamino() {
   });
   return r;
 }
-function tallasNuevas(p, reg, camino) {
-  camino = camino || {};
+// Lo que viene en camino menos lo apartado: cada encargo «pedido» toma su pieza y esa no se ofrece en la página
+function caminoLibre() {
+  var cam = enCamino(), r = {};
+  Object.keys(cam).forEach(function (id) { Object.keys(cam[id]).forEach(function (c) { Object.keys(cam[id][c]).forEach(function (t) {
+    var a = r[id] = r[id] || {}, b = a[c] = a[c] || {}, s = tallaStd(t);
+    b[s] = (b[s] || 0) + cam[id][c][t];
+  }); }); });
+  (D.enc || []).forEach(function (e) {
+    if (e.estado !== "pedido") return;
+    (e.items || []).forEach(function (i) {
+      var b = i.invId && i.color && i.talla && (r[i.invId] || {})[i.color], s = b && tallaStd(i.talla);
+      if (b && b[s]) b[s]--;
+    });
+  });
+  return r;
+}
+function tallasNuevas(p, reg, libre) {
+  libre = libre || {};
   var orden = function (ts) { return ts.slice().sort(function (a, b) { return P.ORDEN_TALLAS.indexOf(a) - P.ORDEN_TALLAS.indexOf(b); }); };
   p = JSON.parse(JSON.stringify(p)); // copia: el catálogo no se toca hasta que aceptas
   var colores = p.colores || [];
   var eraPedido = !!p.sobrePedido;
+  var vienen = function (c, hay) {   // tallas en camino, sin repetir las que ya tienes
+    var l = libre[c.nombre] || {};
+    l = orden(Object.keys(l).filter(function (t) { return l[t] > 0 && hay.indexOf(t) < 0; }));
+    if (l.length) c.enCamino = l; else delete c.enCamino;
+    return l;
+  };
+  // Prenda sin contar: solo se le pone lo que viene en camino, y solo si ya era «sobre pedido»
+  if (!colores.some(function (c) { return reg.stock[c.nombre]; })) {
+    if (eraPedido) colores.forEach(function (c) { vienen(c, c.enExistencia || p.enExistencia || []); });
+    return p;
+  }
   var base = p.enExistencia; // existencia vieja a nivel prenda: pasa a cada color
   delete p.enExistencia;
   colores.forEach(function (c) {
@@ -1967,13 +1996,13 @@ function tallasNuevas(p, reg, camino) {
     if (!st) {
       // Sin contar: si la prenda ya era «sobre pedido» conserva lo que tenía; si no, sigue viéndose disponible
       if (!c.enExistencia) c.enExistencia = eraPedido ? (base || []).slice() : ofrecidas.slice();
+      vienen(c, c.enExistencia);
       return;
     }
-    // Lo que ya compraste y viene en camino cuenta como «la tienes»: no se manda a sobre pedido
-    var cam = camino[c.nombre] || {};
-    var hay = orden(Object.keys(st).concat(Object.keys(cam)).filter(function (t, k, l) { return l.indexOf(t) === k && (Number(st[t]) > 0 || cam[t] > 0); }));
+    // Solo cuenta lo que ya está en tus manos. Lo que viene sale como «En camino» hasta que toques «Ya llegó» en la compra (24 dic 2026: la página decía «Entrega inmediata» de prendas que aún no llegaban)
+    var hay = orden(Object.keys(st).filter(function (t) { return Number(st[t]) > 0; }));
     // Una pieza de una talla que no se ofrece (p. ej. XXL) se agrega a las tallas de ese color
-    var extra = hay.filter(function (t) { return ofrecidas.indexOf(t) < 0; });
+    var extra = hay.concat(vienen(c, hay)).filter(function (t) { return ofrecidas.indexOf(t) < 0; });
     if (extra.length) c.tallas = orden(ofrecidas.concat(extra));
     c.enExistencia = hay;
   });
@@ -1984,16 +2013,13 @@ function tallasNuevas(p, reg, camino) {
 function cambiosTallas() {
   var S = P.S, l = [];
   if (!OK || !S.productos || !S.productos.length || !D.inv || !D.inv.productos) return l;
-  var cam = enCamino();
+  var cam = caminoLibre();
   S.productos.forEach(function (p, i) {
     if (p.g5 || p.agotado) return;
     // Incluye lo que se está guardando ahorita (por ejemplo, la venta que acabas de registrar)
     var st = stockVisible(p.id);
-    if (!Object.keys(st).length) return;
-    var reg = { stock: st };
-    if (!(p.colores || []).some(function (c) { return reg.stock[c.nombre]; })) return;
-    var nuevo = tallasNuevas(p, reg, cam[p.id]);
-    if (JSON.stringify(P.limpiar(nuevo)) !== JSON.stringify(P.limpiar(p))) l.push({ i: i, p: nuevo, antes: p, camino: cam[p.id] || {} });
+    var nuevo = tallasNuevas(p, { stock: st }, cam[p.id]);
+    if (JSON.stringify(P.limpiar(nuevo)) !== JSON.stringify(P.limpiar(p))) l.push({ i: i, p: nuevo, antes: p });
   });
   return l;
 }
@@ -2003,21 +2029,23 @@ function resumenTallas(p) {
     var ofrecidas = c.tallas && c.tallas.length ? c.tallas : p.tallas && p.tallas.length ? p.tallas : P.TALLAS_STD;
     var ex = !p.sobrePedido ? ofrecidas : c.enExistencia || p.enExistencia || [];
     var ped = p.sobrePedido ? ofrecidas.filter(function (t) { return ex.indexOf(t) < 0; }) : [];
-    return { color: c.nombre, ex: ex.filter(function (t) { return ofrecidas.indexOf(t) >= 0; }), ped: ped };
+    var viene = p.sobrePedido ? (c.enCamino || []).filter(function (t) { return ex.indexOf(t) < 0; }) : [];
+    ped = ped.filter(function (t) { return viene.indexOf(t) < 0; });
+    return { color: c.nombre, viene: viene, ex: ex.filter(function (t) { return ofrecidas.indexOf(t) >= 0; }), ped: ped };
   });
 }
 function abrirTallas() {
   var l = cambiosTallas();
   if (!l.length) return toast("Las tallas de la página ya coinciden con tu inventario");
-  var linea = function (x, cam) { cam = cam || {}; return (x.ex.length ? '<span class="aviso-r aviso-r--verde">Tienes: ' + esc(x.ex.map(function (t) { return cam[t] ? t + " (en camino)" : t; }).join(", ")) + "</span> " : '<span class="aviso-r aviso-r--rojo">Ninguna en existencia</span> ') + (x.ped.length ? '<span class="aviso-r aviso-r--amarillo">Sobre pedido: ' + esc(x.ped.join(", ")) + "</span>" : ""); };
-  var html = '<p style="margin:0 0 12px">Así cambiarían las tallas en la página según lo que contaste. Las que no tienes salen con reloj de «sobre pedido» (2 a 3 semanas). Lo que ya compraste y viene en camino cuenta como que lo tienes. Revisa que esa prenda sí se pueda volver a pedir. Desmarca las que no quieras cambiar.</p>' +
+  var linea = function (x) { return (x.ex.length ? '<span class="aviso-r aviso-r--verde">Tienes: ' + esc(x.ex.join(", ")) + "</span> " : '<span class="aviso-r aviso-r--rojo">Ninguna en existencia</span> ') + (x.viene.length ? '<span class="aviso-r aviso-r--azul">En camino: ' + esc(x.viene.join(", ")) + "</span> " : "") + (x.ped.length ? '<span class="aviso-r aviso-r--amarillo">Sobre pedido: ' + esc(x.ped.join(", ")) + "</span>" : ""); };
+  var html = '<p style="margin:0 0 12px">Así cambiarían las tallas en la página según lo que contaste. Las que no tienes salen con reloj de «sobre pedido» (2 a 3 semanas). Lo que ya compraste sale como «En camino» hasta que toques «Ya llegó»; lo apartado para un encargo no se ofrece. Revisa que esa prenda sí se pueda volver a pedir. Desmarca las que no quieras cambiar.</p>' +
     l.map(function (x, k) {
       var a = resumenTallas(x.antes), d = resumenTallas(x.p);
       return '<label class="tarjeta" style="display:block;margin-bottom:10px;cursor:pointer"><span style="display:flex;gap:10px;align-items:center"><input type="checkbox" data-tal="' + k + '" checked style="width:22px;height:22px"><b>' + esc(x.p.marca + " " + x.p.nombre) + "</b></span>" +
         d.map(function (c, j) {
           var ant = a[j] || { ex: [], ped: [] }, igual = JSON.stringify(ant) === JSON.stringify(c);
           return '<div style="margin-top:8px"><small style="color:var(--hueso-3)">' + esc(c.color) + (igual ? " · sin cambio" : "") + "</small>" +
-            (igual ? "" : '<div style="margin-top:4px"><small style="color:var(--hueso-3)">Antes:</small> ' + linea(ant) + '</div><div style="margin-top:4px"><small style="color:var(--hueso-3)">Después:</small> ' + linea(c, x.camino[c.color]) + "</div>") + "</div>";
+            (igual ? "" : '<div style="margin-top:4px"><small style="color:var(--hueso-3)">Antes:</small> ' + linea(ant) + '</div><div style="margin-top:4px"><small style="color:var(--hueso-3)">Después:</small> ' + linea(c) + "</div>") + "</div>";
         }).join("") + "</label>";
     }).join("");
   abrirHoja("Actualizar tallas en la página", html,

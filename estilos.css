@@ -331,7 +331,7 @@ h1, h2, h3, h4 { margin: 0; }
 .wa-flotante { position: fixed; z-index: 60; right: 20px; bottom: 20px; width: 58px; height: 58px; border-radius: 50%; display: grid; place-items: center; background: #25d366; color: #fff; box-shadow: 0 12px 30px -8px rgba(0, 0, 0, 0.6); transition: transform 0.3s var(--curva); }
 .wa-flotante svg { font-size: 30px; }
 .wa-flotante:hover { transform: scale(1.07); }
-/* Se esconde mientras ves la tienda: cada prenda ya tiene su botón «Pedir» */
+/* Se esconde mientras ves la tienda: cada prenda ya tiene su botón de WhatsApp */
 .wa-flotante { transition: transform 0.3s var(--curva), opacity 0.25s; }
 .wa-flotante.fuera { opacity: 0; transform: scale(0.6); pointer-events: none; }
 
@@ -614,11 +614,11 @@ html.ficha-abierta { overflow: hidden; }
   .tira { display: flex; align-items: center; gap: 8px; }
   .tira__btn { position: relative; flex: none; display: inline-flex; align-items: center; gap: 7px; height: 44px; padding: 0 14px; border: 1px solid var(--linea); border-radius: 999px; background: var(--carbon-2); font-size: 13.5px; font-weight: 700; }
   .tira__btn svg { width: 18px; height: 18px; }
-  .tira__btn--icono { width: 44px; padding: 0; justify-content: center; }
   .tira__btn[aria-expanded="true"], .tira__btn.activo { border-color: var(--hueso); }
   .tira__btn b { min-width: 18px; height: 18px; padding: 0 5px; border-radius: 999px; background: var(--rojo-osc); font-size: 11px; line-height: 18px; text-align: center; }
-  .ico-cerrar, .tira__btn[aria-expanded="true"] .ico-lupa { display: none; }
-  .tira__btn[aria-expanded="true"] .ico-cerrar { display: block; }
+  .menu__buscar .ico-cerrar, .menu__buscar[aria-expanded="true"] .ico-lupa { display: none; }
+  .menu__buscar[aria-expanded="true"] .ico-cerrar { display: block; }
+  .menu__buscar[aria-expanded="true"] { border-color: var(--hueso); }
   .tira .filtros { flex: 1; min-width: 0; width: auto; margin: 0 calc(var(--gutter) * -1) 0 0; padding: 0 var(--gutter) 0 0; }
   .tira .filtro { height: 44px; }
   .filtros-barra { padding-block: 8px; margin-bottom: 14px; }
@@ -678,3 +678,87 @@ html.ficha-abierta { overflow: hidden; }
 ::view-transition-old(root), ::view-transition-new(root) { animation-duration: 0.24s; }
 .ficha-cierra::view-transition-group(foto-prenda) { animation-duration: 0.26s; }
 .ficha-cierra::view-transition-old(root), .ficha-cierra::view-transition-new(root) { animation-duration: 0.18s; }
+
+/* ==================== 24 dic 2026: menos ruido ==================== */
+/* Todo | Hombre | Mujer | G5 en una sola fila */
+.generos { max-width: 720px; grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
+.g5__txt { margin: 18px 0 22px; font-size: 16px; }
+.g5 { scroll-margin-top: clamp(170px, 18vw, 220px); }   /* al llegar con /#g5 se ven el título y las pestañas */
+
+/* Un solo WhatsApp a la vista: en celular el verde flotante (arriba queda la lupa); en pantallas grandes, el del menú */
+.menu__buscar { display: none; }
+@media (min-width: 641px) { .wa-flotante { display: none; } }
+
+/* Más colores de los que caben */
+.muestras__mas { display: none; align-items: center; height: 22px; font-size: 12.5px; font-weight: 700; color: var(--hueso-2); }
+
+@media (max-width: 640px) {
+  .generos { display: flex; justify-content: space-between; padding: 0 var(--gutter); }
+  .genero::after { left: 0; right: 0; }
+  .genero { min-width: 44px; }
+  .genero small { display: none; }   /* la cuenta ya sale en el botón «Todo» de los filtros */
+  .menu__acciones .btn--chico { display: none; }
+  .menu__acciones .menu__buscar { display: grid; width: 44px; height: 44px; }
+  .menu__buscar svg { width: 19px; height: 19px; }
+
+  .producto__tallas small span { display: none; }
+
+  /* Tarjetas más ligeras: 5 colores y «+3», y el pedido es un ícono junto al precio */
+  .producto__info { padding-top: 10px; }
+  .muestras { flex-wrap: nowrap; gap: 7px; }
+  .muestra--extra { display: none; }
+  .muestras__mas { display: inline-flex; padding-left: 3px; }
+  .producto__pie { flex-direction: row; align-items: center; gap: 6px; padding-top: 6px; }
+  .producto__precio { min-width: 0; font-size: 18px; }
+  .producto__precio s { display: block; margin: 0; }
+  .producto__pedir { flex: none; width: 44px; height: 44px; padding: 0; border-color: var(--linea); background: var(--carbon-2); }
+  .producto__pedir span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .producto__pedir svg { font-size: 21px; color: #25d366; }
+  .producto__pedir:hover { background: var(--carbon-3); border-color: var(--hueso-3); }
+}
+@media (max-width: 360px) {
+  .genero span { font-size: 13px; }
+  .muestras { gap: 5px; }
+  .muestra { width: 20px; height: 20px; }
+  .producto__precio small { display: none; }
+}
+
+/* Ficha: la entrega va junto a la talla */
+.ficha__bloque--talla .ficha__etiqueta { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 4px 12px; }
+.ficha__entrega { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 700; letter-spacing: 0; text-transform: none; color: var(--hueso); }
+.ficha__entrega svg { font-size: 14px; color: var(--rojo); }
+.ficha__entrega--lista::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: #2fbf71; }
+/* En camino: aro verde (todavía no está, pero ya viene) */
+.producto__lista--camino::before, .ficha__entrega--camino::before { content: ""; box-sizing: border-box; width: 9px; height: 9px; border-radius: 50%; border: 2px solid #2fbf71; background: none; }
+.producto__lista--camino ~ b { border-style: dashed; }
+.ficha__talla--camino { position: relative; border-style: dashed; }
+.ficha__talla--camino::after { content: ""; position: absolute; top: 5px; right: 5px; box-sizing: border-box; width: 8px; height: 8px; border-radius: 50%; border: 2px solid #2fbf71; }
+/* Palomitas: la X roja parecía decir «no incluye» */
+.ficha__lista li { align-items: flex-start; }
+.ficha__lista li::before { width: 16px; height: 16px; margin-top: 3px; background: #2fbf71; clip-path: none;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m4 12.5 5.5 5.5L20 6.5'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m4 12.5 5.5 5.5L20 6.5'/%3E%3C/svg%3E") center / contain no-repeat; }
+/* En celular y tableta la foto deja lugar para ver nombre, precio y tallas sin bajar. La prenda sale completa: a los lados
+   sigue el mismo fondo, desenfocado */
+.ficha__color { padding: 0; }
+@media (max-width: 960px) {
+  .ficha__pista { aspect-ratio: auto; height: min(112.78vw, max(290px, 100dvh - 350px)); }
+  .ficha__foto { position: relative; }
+  .ficha__foto::before { content: ""; position: absolute; inset: -30px; background: var(--foto) center / cover; filter: blur(18px); }
+  .ficha__foto img { position: relative; object-fit: contain; }
+  .ficha__info { padding-top: 16px; gap: 4px; }
+  .ficha__nombre { font-size: 23px; margin: 2px 0 4px; padding-right: 0; }
+  .ficha__precio { font-size: 23px; margin-bottom: 8px; }
+  .ficha__bloque--talla { padding-top: 12px; }
+}
+
+/* Fotos de clientes */
+.clientes { padding: clamp(56px, 7vw, 104px) 0 clamp(16px, 2vw, 32px); }
+.clientes__cab { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 14px 32px; margin-bottom: 24px; }
+.clientes__cab > p { margin: 0; color: var(--hueso-2); }
+.clientes__cab a { color: var(--hueso); font-weight: 700; text-decoration: underline; text-decoration-color: var(--rojo); text-underline-offset: 3px; }
+.clientes__fila { list-style: none; max-width: var(--ancho); margin: 0 auto; padding: 0 var(--gutter); display: flex; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding: 0 var(--gutter); scrollbar-width: none; overscroll-behavior-x: contain; }
+.clientes__fila::-webkit-scrollbar { display: none; }
+.clientes__fila li { position: relative; flex: 1 0 min(64vw, 260px); aspect-ratio: 4 / 5; border-radius: var(--radio); overflow: hidden; background: var(--carbon-3); scroll-snap-align: start; }
+.clientes__fila img { width: 100%; height: 100%; object-fit: cover; }
+.clientes__fila span { position: absolute; inset: auto 0 0; padding: 40px 14px 12px; font-size: 14px; font-weight: 700; background: linear-gradient(transparent, rgba(17, 19, 21, 0.85)); }
