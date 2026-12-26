@@ -1516,7 +1516,8 @@ window.ONYX_PRODUCTOS = [
         "fotos": [
           "yla-bc-armored-hoodie-black-1",
           "yla-bc-armored-hoodie-black-2"
-        ]
+        ],
+        "enExistencia": []
       },
       {
         "nombre": "Gris jaspeado",
@@ -1524,7 +1525,8 @@ window.ONYX_PRODUCTOS = [
         "fotos": [
           "yla-bc-armored-hoodie-grey-1",
           "yla-bc-armored-hoodie-grey-2"
-        ]
+        ],
+        "enExistencia": []
       },
       {
         "nombre": "Azul marino deslavado",
@@ -1532,6 +1534,9 @@ window.ONYX_PRODUCTOS = [
         "fotos": [
           "yla-bc-armored-hoodie-navy-1",
           "yla-bc-armored-hoodie-navy-2"
+        ],
+        "enExistencia": [
+          "XL"
         ]
       },
       {
@@ -1540,6 +1545,9 @@ window.ONYX_PRODUCTOS = [
         "fotos": [
           "yla-bc-armored-hoodie-offwhite-1",
           "yla-bc-armored-hoodie-offwhite-2"
+        ],
+        "enExistencia": [
+          "M"
         ]
       }
     ]
@@ -1655,7 +1663,7 @@ window.ONYX_PRODUCTOS = [
           "yla-bc-beaters-2",
           "yla-bc-beaters-3"
         ],
-        "enCamino": [
+        "enExistencia": [
           "M"
         ]
       }
@@ -1719,7 +1727,8 @@ window.ONYX_PRODUCTOS = [
         "fotos": [
           "yla-bc-armored-sweats-black-1",
           "yla-bc-armored-sweats-black-2"
-        ]
+        ],
+        "enExistencia": []
       },
       {
         "nombre": "Gris jaspeado",
@@ -1727,7 +1736,8 @@ window.ONYX_PRODUCTOS = [
         "fotos": [
           "yla-bc-armored-sweats-grey-1",
           "yla-bc-armored-sweats-grey-2"
-        ]
+        ],
+        "enExistencia": []
       },
       {
         "nombre": "Azul marino deslavado",
@@ -1735,6 +1745,9 @@ window.ONYX_PRODUCTOS = [
         "fotos": [
           "yla-bc-armored-sweats-navy-1",
           "yla-bc-armored-sweats-navy-2"
+        ],
+        "enExistencia": [
+          "L"
         ]
       }
     ]
