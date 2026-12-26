@@ -311,6 +311,26 @@ button.stat[aria-pressed="true"] { border-color: var(--rojo); }
 .enr-saldo { display: block; font-size: 12px; color: var(--hueso-3); font-weight: 700; margin-top: 2px; text-align: right; }
 .st-enr { background: rgba(90,160,255,.2); color: #a9ccff; }
 .quien-parte { margin-top: 10px; }
+/* Saldo de ONYX FIT = efectivo + cuenta de Enrique */
+.stats--uno { grid-template-columns: 1fr; }
+.stats--dos { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.stat--total { width: 100%; padding: 14px; border-color: rgba(244,244,239,.45); }
+.stat.stat--total strong { font-size: 32px; }
+.caj-acc { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 0 0 12px; }
+.caj-acc .btn { min-height: 48px; }
+/* Contabilidad */
+.cta { padding: 14px; border-radius: 12px; border: 1px solid var(--linea); background: var(--carbon-2); }
+.cta-f { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 7px 0; font-size: 15px; border-top: 1px solid var(--linea); }
+.cta-f:first-child { border-top: 0; padding-top: 0; }
+.cta-f span { color: var(--hueso-2); }
+.cta-f b { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.cta-f--total { font-size: 18px; font-weight: 800; }
+.cta-f--total span { color: var(--hueso); }
+.cta .debe { color: #ff8a8a; } .cta .bien { color: #7be3b0; }
+.cta p { margin: 8px 0 0; font-size: 14px; color: var(--hueso-2); line-height: 1.4; }
+.cta .caj-acc { margin: 12px 0; }
+.cta .caj-acc:last-child { margin-bottom: 0; }
+.caj-acc .btn:first-child { grid-column: 1 / -1; }
 .quien-yo { display: block; font-size: 18px; padding: 10px 0; }
 .quien-yo.debe { color: #ff8a8a; font-size: 14px; }
 .elige-enr { display: flex; flex-direction: column; gap: 10px; }
@@ -542,6 +562,8 @@ button.stat:hover { border-color: var(--hueso-3); }
       <button class="tab" role="tab" data-sec="pagina" data-vista="tienda">Tienda<small id="n-tienda"></small></button>
       <button class="tab" role="tab" data-sec="pagina" data-vista="g5">G5<small id="n-g5"></small></button>
       <button class="tab" role="tab" data-sec="pagina" data-vista="ocultas">Ocultas<small id="n-ocultas"></small></button>
+      <button class="tab" role="tab" data-sec="enrique" data-vista="enrique">Saldo</button>
+      <button class="tab" role="tab" data-sec="enrique" data-vista="cuentas">Contabilidad</button>
     </nav>
 
     <!-- Hoy: lo que tienes pendiente al abrir el panel -->
@@ -560,6 +582,7 @@ button.stat:hover { border-color: var(--hueso-3); }
         <button class="stat" data-hoy="ver-cobrar"><small>Por cobrar</small><strong id="h-cobrar">–</strong><em>en encargos</em></button>
         <button class="stat" data-hoy="ver-pedir"><small>Por pedir</small><strong id="h-pedir">–</strong><em>prendas</em></button>
       </div>
+      <div class="stats stats--uno"><button class="stat" data-hoy="ver-saldo"><small>Saldo de ONYX FIT</small><strong id="h-saldo">–</strong><em id="h-saldoq">efectivo + cuenta de Enrique</em></button></div>
       <div id="hoy-cuerpo"></div>
       <div class="respaldo"><p><b>Respaldo.</b> <span id="resp-txt">Baja una copia de tus encargos, ventas, inventario, compras y clientes.</span></p><button type="button" class="btn btn--chico" id="respaldo">Descargar respaldo</button></div>
       <p class="pista" style="margin-top:14px"><span class="estado" data-estado></span></p>
@@ -669,18 +692,39 @@ button.stat:hover { border-color: var(--hueso-3); }
     <!-- Cuenta de Enrique: tu dinero en la cuenta de tu papá (enrique.json + anticipos/ventas/compras marcados) -->
     <div id="v-enrique" hidden>
       <div class="aviso aviso--rojo" data-sin-datos hidden></div>
-      <h2 class="hoy__t">Cuenta de Enrique</h2>
-      <p class="hoy__f">Tu dinero que está en la cuenta de tu papá.</p>
+      <h2 class="hoy__t">Dinero de ONYX FIT</h2>
+      <p class="hoy__f">Tu efectivo más lo que tienes en la cuenta de Enrique.</p>
+      <div class="stats stats--uno"><div class="stat stat--total"><small>Saldo de ONYX FIT</small><strong id="o-saldo">–</strong><em id="o-saldoq">efectivo + cuenta de Enrique</em></div></div>
+      <div class="stats stats--dos">
+        <button class="stat" data-caja="efectivo"><small>Efectivo</small><strong id="o-efe">–</strong><em id="o-efeq">en tus manos</em></button>
+        <button class="stat" data-caja="enrique"><small>Cuenta Enrique</small><strong id="o-enr">–</strong><em id="o-enrq">en su cuenta</em></button>
+      </div>
+      <p class="pista" style="margin:0 0 10px">No incluye lo que debes en tu tarjeta de crédito.</p>
+      <div id="c-efectivo" hidden>
+        <div class="hoy__sec"><h3>Efectivo</h3><span class="estado" data-estado></span></div>
+        <div id="caj-cuerpo"></div>
+      </div>
+      <div id="c-enrique">
+      <div class="hoy__sec"><h3>Cuenta de Enrique</h3></div>
       <div class="stats">
         <div class="stat"><small>Tu saldo</small><strong id="e-saldo">–</strong><em id="e-saldoq">en su cuenta</em></div>
         <button class="stat" data-enrf="entra"><small>Entró</small><strong id="e-entro">–</strong><em>anticipos, ventas y depósitos</em></button>
         <button class="stat" data-enrf="sale"><small>Salió</small><strong id="e-salio">–</strong><em>gastos y lo que te pasó</em></button>
       </div>
-      <div class="barra" style="margin-top:0"><button class="btn btn--rojo" id="enr-gasto">+ Gasto</button><button class="btn" id="enr-entro">+ Entró dinero</button><button class="btn" id="enr-paso">+ Te pasó dinero</button><button class="btn" id="enr-export">Exportar imagen y PDF</button><span class="estado" data-estado></span></div>
+      <div class="caj-acc"><button class="btn btn--rojo" id="enr-gasto">+ Gasto</button><button class="btn" id="enr-entro">+ Entró dinero</button><button class="btn" id="enr-paso">+ Te pasó dinero</button><button class="btn" id="enr-export">Exportar imagen y PDF</button><span class="estado" data-estado></span></div>
       <p class="pista" style="margin:0 0 10px">Para que un cobro cuente aquí, en el anticipo o la venta elige <b>«Cuenta Enrique»</b>. En compras y gastos de Inversión elige <b>«Lo pagó: Cuenta Enrique»</b>.</p>
       <div class="barra"><input class="buscar" id="q-enr" type="search" placeholder="Buscar movimiento" autocomplete="off"></div>
       <div class="filtros" id="f-enr"></div>
       <div class="lista" id="list-enr"><div class="vacio"><b>Cargando…</b></div></div>
+      </div>
+    </div>
+
+    <!-- Contabilidad: tarjeta, tope de compras, lo que ONYX FIT te debe (cuentas.json, privado) -->
+    <div id="v-cuentas" hidden>
+      <div class="aviso aviso--rojo" data-sin-datos hidden></div>
+      <h2 class="hoy__t">Contabilidad</h2>
+      <p class="hoy__f">Revísala cada domingo. <span class="estado" data-estado></span></p>
+      <div id="cta-cuerpo"><div class="vacio"><b>Cargando…</b></div></div>
     </div>
 
     <nav class="secciones" aria-label="Secciones"><div class="secciones__in">
@@ -688,7 +732,7 @@ button.stat:hover { border-color: var(--hueso-3); }
       <button class="sec" data-ir="pedidos"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 3h6v3H9zM9 11h6M9 15h6"/></svg>Pedidos<span class="sec__n" id="sec-n-pedidos" hidden></span></button>
       <button class="sec" data-ir="mercancia"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7.5 12 3l9 4.5-9 4.5z"/><path d="M3 7.5V17l9 4.5 9-4.5V7.5M12 12v9.5"/></svg>Mercancía</button>
       <button class="sec" data-ir="pagina"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8M12 17v4"/></svg>Página<span class="sec__n sec__n--amarillo" id="sec-n-pagina" hidden></span></button>
-      <button class="sec" data-ir="enrique"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M15.5 14.5h2.5M7 3.5h10"/></svg>Enrique</button>
+      <button class="sec" data-ir="enrique"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M15.5 14.5h2.5M7 3.5h10"/></svg>Dinero</button>
     </div></nav>
   </section>
 </div>
@@ -1011,7 +1055,7 @@ function pintarPie(n) {
   $("#pie").hidden = !(n && seccionDe(S.vista) === "pagina") && !$("#publicar").disabled;
   if (!$("#publicar").disabled) $("#pie-txt").innerHTML = n ? "<b>" + n + (n === 1 ? " cambio" : " cambios") + '</b> sin publicar · <button type="button" class="mini" data-ver-cambios>' + (n === 1 ? "Ver cuál" : "Ver cuáles") + "</button>" : "";
 }
-var SECCIONES = { hoy: ["hoy"], pedidos: ["encargos", "ventas", "clientes"], mercancia: ["inventario", "inversion"], pagina: ["tienda", "g5", "ocultas"], enrique: ["enrique"] };
+var SECCIONES = { hoy: ["hoy"], pedidos: ["encargos", "ventas", "clientes"], mercancia: ["inventario", "inversion"], pagina: ["tienda", "g5", "ocultas"], enrique: ["enrique", "cuentas"] };
 function seccionDe(v) { var r = "hoy"; Object.keys(SECCIONES).forEach(function (k) { if (SECCIONES[k].indexOf(v) >= 0) r = k; }); return r; }
 // Última pestaña que usaste dentro de cada sección: al volver a la sección, abre esa
 var ULTIMA = { pedidos: "encargos", mercancia: "inventario", pagina: "tienda" };
@@ -1021,9 +1065,9 @@ function mostrarVista() {
   var cat = S.vista === "tienda" || S.vista === "g5" || S.vista === "ocultas", sec = seccionDe(S.vista);
   if (ULTIMA[sec]) { ULTIMA[sec] = S.vista; try { localStorage.setItem("onyx-panel-sub", JSON.stringify(ULTIMA)); } catch (e) {} }
   $("#v-catalogo").hidden = !cat;
-  ["hoy", "encargos", "ventas", "clientes", "inventario", "inversion", "enrique"].forEach(function (v) { $("#v-" + v).hidden = S.vista !== v; });
-  // Arriba solo se ven las pestañas de la sección; Hoy y Enrique no tienen
-  $("#subtabs").hidden = sec === "hoy" || sec === "enrique";
+  ["hoy", "encargos", "ventas", "clientes", "inventario", "inversion", "enrique", "cuentas"].forEach(function (v) { $("#v-" + v).hidden = S.vista !== v; });
+  // Arriba solo se ven las pestañas de la sección; Hoy no tiene
+  $("#subtabs").hidden = sec === "hoy";
   $$(".tab").forEach(function (t) { t.hidden = t.dataset.sec !== sec; t.setAttribute("aria-selected", String(t.dataset.vista === S.vista)); });
   $$(".sec").forEach(function (b) { if (b.dataset.ir === sec) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current"); });
   if (cat) { if (window.ONYXPANEL.soloCatalogo) window.ONYXPANEL.soloCatalogo(); pintar(); }
@@ -1739,8 +1783,8 @@ else {
 "use strict";
 var P = window.ONYXPANEL;
 var DATOS = "cmorox/onyxfit-datos", API2 = "https://api.github.com/repos/" + DATOS;
-var ARCH = { enc: "encargos.json", ven: "ventas.json", inv: "inventario.json", mov: "inversion.json", cli: "clientes.json", enr: "enrique.json" };
-function vacio(k) { return k === "inv" ? { productos: {} } : k === "cli" ? {} : []; }
+var ARCH = { enc: "encargos.json", ven: "ventas.json", inv: "inventario.json", mov: "inversion.json", cli: "clientes.json", enr: "enrique.json", caj: "efectivo.json", cta: "cuentas.json" };
+function vacio(k) { return k === "inv" ? { productos: {} } : k === "cli" || k === "cta" ? {} : []; }
 var esc = P.esc, norm = P.norm, toast = P.toast;
 function $(s, el) { return (el || document).querySelector(s); }
 function $$(s, el) { return Array.prototype.slice.call((el || document).querySelectorAll(s)); }
@@ -1815,8 +1859,8 @@ var CIUDADES = ["Pachuca", "Xicotepec", "Envío"];
 function segOpc(id, ops, val) { return segHTML(id, ops, val || "").replace('<div class="seg"', '<div class="seg seg--wrap" data-opcional'); }
 function segPoner(id, val) { $$("#" + id + " button").forEach(function (b) { b.setAttribute("aria-pressed", String(!!val && b.dataset.v === val)); }); }
 
-var D = { enc: [], ven: [], inv: { productos: {} }, mov: [], cli: {}, enr: [] }, SHA = {}, OK = false, SIN_ACCESO = false, cargadoEn = 0;
-var UI = { encF: "activos", invF: "todos", invTipo: "", invTalla: "", movF: "todo", enrF: "todo", mes: hoy().slice(0, 7) };
+var D = { enc: [], ven: [], inv: { productos: {} }, mov: [], cli: {}, enr: [], caj: [], cta: {} }, SHA = {}, OK = false, SIN_ACCESO = false, cargadoEn = 0;
+var UI = { encF: "activos", invF: "todos", invTipo: "", invTalla: "", movF: "todo", enrF: "todo", caja: "efectivo", mes: hoy().slice(0, 7) };
 
 /* ---------- GitHub (repositorio privado) ---------- */
 function gh2(ruta, op) {
@@ -1895,10 +1939,11 @@ window.addEventListener("beforeunload", function (e) { if (enCola || pendientesI
 /* ---------- cargar ---------- */
 function cargarDatos() {
   var acceso = P.PRUEBA ? Promise.resolve() : gh2("").catch(function (e) { if (e.status === 404 || e.status === 403) SIN_ACCESO = true; throw e; });
-  return acceso.then(function () { return Promise.all(["enc", "ven", "inv", "mov", "cli", "enr"].map(leer)); }).then(function (r) {
-    ["enc", "ven", "inv", "mov", "cli", "enr"].forEach(function (k, i) { D[k] = r[i].datos; SHA[k] = r[i].sha; });
+  return acceso.then(function () { return Promise.all(["enc", "ven", "inv", "mov", "cli", "enr", "caj", "cta"].map(leer)); }).then(function (r) {
+    ["enc", "ven", "inv", "mov", "cli", "enr", "caj", "cta"].forEach(function (k, i) { D[k] = r[i].datos; SHA[k] = r[i].sha; });
     if (!D.cli || typeof D.cli !== "object" || Array.isArray(D.cli)) D.cli = {};
-    if (!Array.isArray(D.enc)) D.enc = []; if (!Array.isArray(D.ven)) D.ven = []; if (!Array.isArray(D.mov)) D.mov = []; if (!Array.isArray(D.enr)) D.enr = [];
+    if (!Array.isArray(D.enc)) D.enc = []; if (!Array.isArray(D.ven)) D.ven = []; if (!Array.isArray(D.mov)) D.mov = []; if (!Array.isArray(D.enr)) D.enr = []; if (!Array.isArray(D.caj)) D.caj = [];
+    if (!D.cta || typeof D.cta !== "object" || Array.isArray(D.cta)) D.cta = {};
     if (!D.inv || typeof D.inv.productos !== "object") D.inv = { productos: {} };
     OK = true; cargadoEn = Date.now(); avisoSinDatos(""); estado(); pintar(); if (P.pintarLista) P.pintarLista();
     unificarXXL();
@@ -2216,6 +2261,7 @@ function pintar() {
   else if (vistaActual === "inventario") pintarInv();
   else if (vistaActual === "inversion") pintarMov();
   else if (vistaActual === "enrique") pintarEnr();
+  else if (vistaActual === "cuentas") pintarCta();
 }
 /* ---------- Hoy: lo pendiente al abrir el panel ---------- */
 function fechaLarga() {
@@ -2231,6 +2277,7 @@ function pintarHoy() {
   $("#h-entregar").textContent = OK ? entregar.length : "–";
   $("#h-cobrar").textContent = OK ? money(cobrar) : "–";
   $("#h-pedir").textContent = OK ? nPedir : "–";
+  pintarSaldo("h");
   $(".respaldo").hidden = !OK;
   if (!OK) { $("#hoy-cuerpo").innerHTML = ""; return; }
   pintarRespaldo();
@@ -2298,6 +2345,7 @@ $("#v-hoy").addEventListener("click", function (e) {
   if (a === "lista") return abrirLista();
   if (a === "tallas") return abrirTallas();
   if (a === "ver-entregar" || a === "ver-cobrar" || a === "ver-pedir") { UI.encF = a === "ver-entregar" ? "llego" : a === "ver-pedir" ? "pendiente" : "activos"; return P.ir("encargos"); }
+  if (a === "ver-saldo") return P.ir("enrique");
   if (a === "ver-llegar") { UI.movF = "porllegar"; return P.ir("inversion"); }
   if (a === "ver-dinero") { UI.movF = "todo"; return P.ir("inversion"); }
   if (a === "ver-ventas") { UI.mes = hoy().slice(0, 7); $("#mes").value = UI.mes; return P.ir("ventas"); }
@@ -2592,7 +2640,7 @@ $("#respaldo").addEventListener("click", function () {
   if (!listo()) return;
   var datos = {
     respaldo: "Panel ONYX FIT", version: 1, fecha: new Date().toISOString(),
-    encargos: D.enc, ventas: D.ven, inventario: D.inv, inversion: D.mov, clientes: D.cli, cuentaEnrique: D.enr,
+    encargos: D.enc, ventas: D.ven, inventario: D.inv, inversion: D.mov, clientes: D.cli, cuentaEnrique: D.enr, efectivo: D.caj, cuentas: D.cta,
     catalogo: (P.S && P.S.productos || []).map(P.limpiar)
   };
   descargar("onyxfit-respaldo-" + hoy() + ".json", JSON.stringify(datos, null, 1), "application/json");
@@ -3118,7 +3166,7 @@ function abrirEncargo(enc, pre) {
     '<div class="dos"><div class="campo"><label for="f-desc">Descuento (opcional)</label><input id="f-desc" inputmode="numeric" value="' + (num(e.descuento) || "") + '" placeholder="$0" autocomplete="off"><small>Se resta del total. Al registrar la venta pasa solo.</small></div><div></div></div>' +
     '<div class="total"><span id="f-totl">Total</span><b id="f-total">$0</b></div>' +
     '<div class="dos"><div class="campo"><label for="f-ant">Anticipo</label><input id="f-ant" inputmode="numeric" value="' + (e.anticipo ? esc(e.anticipo) : "") + '" placeholder="$0">' +
-      '<div id="f-antm"' + (num(e.anticipo) ? "" : " hidden") + '><small>¿Cómo te lo pagó?</small>' + segHTML("f-antmet", METODOS, e.anticipoMetodo || "Transferencia").replace('class="seg"', 'class="seg seg--wrap seg--pago"') + "</div></div>" +
+      '<div id="f-antm"' + (num(e.anticipo) ? "" : " hidden") + '><small>¿Cómo te lo pagó?</small>' + segHTML("f-antmet", METODOS, e.anticipoMetodo || "Efectivo").replace('class="seg"', 'class="seg seg--wrap seg--pago"') + "</div></div>" +
     '<div class="campo"><label for="f-est">Estado</label><select id="f-est"' + (ACTIVOS.indexOf(e.estado) < 0 ? " disabled" : "") + ">" +
       (ACTIVOS.indexOf(e.estado) < 0 ? [e.estado] : ACTIVOS).map(function (k) { return '<option value="' + k + '"' + (k === e.estado ? " selected" : "") + ">" + (k === e.estado ? estadoTxt(e) : ESTADOS[k].t) + "</option>"; }).join("") + "</select>" +
       '<div id="f-estp"></div>' +
@@ -3177,7 +3225,11 @@ function abrirEncargo(enc, pre) {
     var dato = { id: enc ? enc.id : nuevoId(), cliente: cliente, tel: tel, items: items, anticipo: num($("#f-ant").value), estado: $("#f-est").disabled && enc ? enc.estado : $("#f-est").value, notas: $("#f-not").value.trim(),
       creado: enc ? enc.creado : ahora, actualizado: ahora, ventaId: enc ? (enc.ventaId || null) : null, folio: enc ? (enc.folio || null) : null,
       canal: segVal("f-canal") || null, ciudad: segVal("f-ciudad") || null };
-    if (dato.anticipo) dato.anticipoMetodo = segVal("f-antmet") || "Transferencia";
+    if (dato.anticipo) {
+      dato.anticipoMetodo = segVal("f-antmet") || "Efectivo";
+      // Cuándo entró el anticipo (para el saldo de efectivo), si se anotó después de crear el encargo
+      if (enc && !num(enc.anticipo)) dato.anticipoEn = ahora; else if (enc && enc.anticipoEn) dato.anticipoEn = enc.anticipoEn;
+    }
     if (desF) dato.descuento = desF;
     if (enc && enc.entregado) dato.entregado = enc.entregado;
     if (enc && enc.cancelado) dato.cancelado = enc.cancelado;
@@ -3416,18 +3468,27 @@ function ofrecerEntregar(c) {
 var TIPOS_ENR = { gasto: "Gasto personal", retiro: "Te pasó dinero", deposito: "Entró dinero" };
 // «Lo pagó» en compras y gastos: Yo, Cuenta Enrique o Entre los dos.
 // Entre los dos se guarda como cuenta: "Enrique" + pagoEnrique (lo que puso él); sin pagoEnrique, él pagó todo.
-var QUIEN = ["Yo", ENRIQUE, "Entre los dos"];
+// Efectivo ONYX se guarda como cuenta: "Efectivo" y baja el saldo de efectivo. 
+// «Tarjeta de crédito» (cuenta: "Tarjeta") sube la deuda en Contabilidad; «Mi bolsa» (cuenta: "Bolsa") sube lo que ONYX FIT te debe.
+// Los registros de antes del 26 dic 2026 sin cuenta se ven como «Yo».
+var EFECTIVO_ONYX = "Efectivo ONYX";
+var CREDITO = "Tarjeta de crédito", BOLSA = "Mi bolsa";
+var QUIEN = [EFECTIVO_ONYX, ENRIQUE, CREDITO, BOLSA, "Entre los dos"];
 function parteEnrique(m) { return m && m.cuenta === "Enrique" ? (m.pagoEnrique != null ? num(m.pagoEnrique) : num(m.total)) : 0; }
 function pildoraEnrique(m) {
+  if (m && m.cuenta === "Efectivo") return '<span class="pildora st-enr">Efectivo ONYX</span>';
+  if (m && m.cuenta === "Tarjeta") return '<span class="pildora st-enr">Con tarjeta</span>';
+  if (m && m.cuenta === "Bolsa") return '<span class="pildora st-enr">De tu bolsa</span>';
   if (!m || m.cuenta !== "Enrique") return "";
   return '<span class="pildora st-enr">' + (m.pagoEnrique != null ? "Enrique puso " + money(m.pagoEnrique) : "Pagó Enrique") + "</span>";
 }
 function quienHTML(p, e) {
-  var v = e.cuenta === "Enrique" ? (e.pagoEnrique != null ? "Entre los dos" : ENRIQUE) : "Yo";
-  return '<div class="campo"><span class="lbl">Lo pagó</span>' + segHTML(p + "-quien", QUIEN, v).replace('class="seg"', 'class="seg seg--wrap"') +
+  var v = e.cuenta === "Enrique" ? (e.pagoEnrique != null ? "Entre los dos" : ENRIQUE) : e.cuenta === "Efectivo" ? EFECTIVO_ONYX : e.cuenta === "Tarjeta" ? CREDITO : e.cuenta === "Bolsa" ? BOLSA : e.id ? "Yo" : "";
+  return '<div class="campo"><span class="lbl">Lo pagó</span>' + segHTML(p + "-quien", v === "Yo" ? ["Yo"].concat(QUIEN) : QUIEN, v).replace('class="seg"', 'class="seg seg--wrap"') +
+    '<small>«Mi bolsa» es dinero tuyo, no de ventas: ONYX FIT te lo queda a deber.</small>' +
     '<div class="quien-parte" id="' + p + '-qp"' + (v === "Entre los dos" ? "" : " hidden") + '><div class="dos">' +
     '<div class="campo"><label for="' + p + '-qe">Puso Enrique (de su cuenta)</label><input id="' + p + '-qe" inputmode="numeric" placeholder="$0" value="' + (e.pagoEnrique != null ? esc(e.pagoEnrique) : "") + '" autocomplete="off"></div>' +
-    '<div class="campo"><span class="lbl">Pusiste tú</span><b class="quien-yo" id="' + p + '-qy">–</b></div></div></div></div>';
+    '<div class="campo"><span class="lbl">Pusiste tú (de tu bolsa)</span><b class="quien-yo" id="' + p + '-qy">–</b></div></div></div></div>';
 }
 // Devuelve la función que recalcula «Pusiste tú» (llámala cuando cambie el total)
 function quienConectar(p, totalFn) {
@@ -3447,6 +3508,10 @@ function quienConectar(p, totalFn) {
 function quienLeer(p, total) {
   var v = segVal(p + "-quien");
   if (v === ENRIQUE) return { cuenta: "Enrique" };
+  if (v === EFECTIVO_ONYX) return { cuenta: "Efectivo" };
+  if (v === CREDITO) return { cuenta: "Tarjeta" };
+  if (v === BOLSA) return { cuenta: "Bolsa" };
+  if (!v) { toast("Elige quién lo pagó"); return null; }
   if (v !== "Entre los dos") return {};
   var en = Math.round(num($("#" + p + "-qe").value));
   if (!en) { toast("Anota cuánto puso Enrique"); $("#" + p + "-qe").focus(); return null; }
@@ -3496,7 +3561,316 @@ function movsEnrique() {
   return r;
 }
 function conSigno(n) { return (n < 0 ? "−" : "+") + money(Math.abs(n)); }
+/* ---------- Efectivo y saldo de ONYX FIT ----------
+   efectivo.json: { id, tipo, fecha, monto, concepto?, notas?, creado }.
+   - «conteo»: cuánto efectivo contaste. El saldo parte del último conteo y solo suma o resta lo registrado DESPUÉS.
+   - «abono» (a la tarjeta; con bolsa: true lo pagaste con dinero tuyo y no toca el efectivo), «reembolso» (de una tienda a la tarjeta, tampoco lo toca), «retiro» (para ti) y «deposito» (dinero tuyo que pusiste).
+   Además entra: ventas y anticipos que no fueron a Cuenta Enrique, y lo que él te pasó como efectivo de ONYX.
+   Sale: compras y gastos con cuenta "Efectivo", envíos de ventas, anticipos devueltos y lo que depositaste con Enrique. */
+var TIPOS_CAJ = { abono: "Abono a la tarjeta", retiro: "Tomé para mí", deposito: "Puse dinero mío", reembolso: "Reembolso a la tarjeta" };
+function conteoCaj() { return D.caj.filter(function (x) { return x.tipo === "conteo"; }).sort(function (a, b) { return String(b.creado).localeCompare(String(a.creado)); })[0] || null; }
+// Del más viejo al más nuevo, empezando por el conteo; [] si todavía no has contado
+function movsEfectivo() {
+  var c = conteoCaj(); if (!c) return [];
+  var r = [];
+  function pon(cuando, fecha, t, d, monto, ref) { if (monto && String(cuando || "") > c.creado) r.push({ cuando: String(cuando), fecha: fecha || diaLocal(cuando), t: t, d: d, monto: monto, ref: ref }); }
+  D.enc.forEach(function (e) {
+    var ant = num(e.anticipo); if (!ant || e.anticipoMetodo === ENRIQUE) return;
+    var ref = "enc|" + e.id;
+    pon(e.anticipoEn || e.creado, "", "Anticipo · " + quienEnc(e), "Encargo", ant, ref);
+    if (e.cancelado && e.cancelado.destino === "devuelto") pon(e.cancelado.fecha, "", "Anticipo devuelto · " + quienEnc(e), "Encargo cancelado", -ant, ref);
+  });
+  D.ven.forEach(function (v) {
+    var m = v.pagos && v.pagos.length
+      ? v.pagos.filter(function (p) { return p.metodo !== ENRIQUE && p.metodo !== "Saldo a favor" && !p.anticipo; }).reduce(function (s, p) { return s + num(p.monto); }, 0)
+      : v.metodo === ENRIQUE ? 0 : num(v.total);
+    var n = (v.items || []).length, q = v.cliente ? " · " + v.cliente : "";
+    pon(v.creado, v.fecha, "Venta" + q, n + (n === 1 ? " prenda" : " prendas"), m, "ven|" + v.id);
+    pon(v.creado, v.fecha, "Envío" + q, "Paquetería que pagaste", -num(v.envio), "ven|" + v.id);
+  });
+  D.mov.forEach(function (m) {
+    if (m.cuenta !== "Efectivo") return;
+    var compra = m.tipo === "compra";
+    pon(m.creado, m.fecha, compra ? "Compra · " + (m.proveedor || "ropa") : (m.concepto || m.categoria || "Gasto"), compra ? "Compra de ropa" : "Gasto del negocio", -num(m.total), "mov|" + m.id);
+  });
+  D.enr.forEach(function (x) {
+    if (!x.efectivo) return;
+    pon(x.creado, x.fecha, x.tipo === "deposito" ? "Depositaste con Enrique" : "Te pasó Enrique", x.concepto || "", x.tipo === "deposito" ? -num(x.monto) : num(x.monto), "enr|" + x.id);
+  });
+  D.caj.forEach(function (x) {
+    if (x.tipo === "conteo" || x.tipo === "reembolso" || x.bolsa) return;
+    pon(x.creado, x.fecha, x.concepto || TIPOS_CAJ[x.tipo], TIPOS_CAJ[x.tipo], x.tipo === "deposito" ? num(x.monto) : -num(x.monto), "caj|" + x.id);
+  });
+  r.sort(function (a, b) { return a.cuando.localeCompare(b.cuando); });
+  r.unshift({ cuando: c.creado, fecha: c.fecha, t: "Contaste tu efectivo", d: "Desde aquí se lleva la cuenta", monto: num(c.monto), ref: "", conteo: true });
+  var s = 0; r.forEach(function (x) { s += x.monto; x.saldo = s; });
+  return r;
+}
+function saldoTxt(n) { return (n < 0 ? "−" : "") + money(Math.abs(n)); }
+function saldoEfectivo() { var l = movsEfectivo(); return l.length ? l[l.length - 1].saldo : null; }
+// Pinta el saldo total: "h" en Hoy, "o" en Dinero
+function pintarSaldo(p) {
+  var ef = OK ? saldoEfectivo() : null, el = $("#" + p + "-saldo"), en = OK ? sumaMovs(movsEnrique()) : 0, falta = ef == null;
+  el.textContent = falta ? "–" : saldoTxt(ef + en);
+  el.classList.toggle("debe", !falta && ef + en < 0);
+  $("#" + p + "-saldoq").textContent = OK && falta ? "falta contar tu efectivo" : "efectivo + cuenta de Enrique";
+  return { ef: ef, en: en };
+}
+function pintarDinero() {
+  var s = pintarSaldo("o");
+  $("#o-efe").textContent = s.ef == null ? "–" : saldoTxt(s.ef);
+  $("#o-efe").classList.toggle("debe", s.ef != null && s.ef < 0);
+  $("#o-efeq").textContent = OK && s.ef == null ? "falta contarlo" : "en tus manos";
+  $("#o-enr").textContent = OK ? saldoTxt(s.en) : "–";
+  $("#o-enr").classList.toggle("debe", s.en < 0);
+  $("#o-enrq").textContent = s.en < 0 ? "se lo debes a Enrique" : "en su cuenta";
+  $$("[data-caja]").forEach(function (b) { b.setAttribute("aria-pressed", String(b.dataset.caja === UI.caja)); });
+  $("#c-efectivo").hidden = UI.caja !== "efectivo"; $("#c-enrique").hidden = UI.caja !== "enrique";
+  if (!OK) return;
+  var l = movsEfectivo(), html;
+  if (!l.length) html = '<div class="aviso aviso--amarillo"><p><b>Cuenta el efectivo de ONYX FIT que tienes hoy.</b> Desde ahí el panel suma tus ventas y resta tus gastos solo. Antes registra las ventas que te falten.</p><button type="button" class="btn btn--chico btn--rojo" data-cj="contar">Contar efectivo</button></div>';
+  else {
+    html = '<div class="caj-acc"><button type="button" class="btn btn--rojo" data-cj="abono">Abono a la tarjeta</button><button type="button" class="btn" data-cj="gasto">+ Gasto</button><button type="button" class="btn" data-cj="retiro">Tomé para mí</button><button type="button" class="btn" data-cj="deposito">Puse dinero mío</button><button type="button" class="btn btn--linea" data-cj="contar">Volver a contar</button></div><div class="lista">' +
+      l.slice().reverse().map(function (x) {
+        return '<article class="tarjeta enr" data-ref="' + esc(x.ref) + '"><div class="tarjeta__cab"><div class="tarjeta__quien"><h3>' + esc(x.t) + "</h3><p>" + esc(fdate(x.fecha) + (x.d ? " · " + x.d : "")) + "</p></div>" +
+          '<span class="prod__precio"><b class="' + (x.monto > 0 ? "enr-mas" : "enr-menos") + '">' + (x.conteo ? money(x.monto) : conSigno(x.monto)) + "</b>" + (x.conteo ? "" : '<small class="enr-saldo">Saldo ' + saldoTxt(x.saldo) + "</small>") + "</span></div>" +
+          (x.ref ? '<div class="acciones"><button type="button" class="btn btn--chico btn--linea" data-cj="abrir">' + (x.ref.indexOf("caj|") === 0 ? "Editar" : "Ver") + "</button></div>" : "") + "</article>";
+      }).join("") + "</div>";
+  }
+  $("#caj-cuerpo").innerHTML = html;
+}
+$$("[data-caja]").forEach(function (b) { b.addEventListener("click", function () { UI.caja = b.dataset.caja; pintarEnr(); }); });
+$("#caj-cuerpo").addEventListener("click", function (e) {
+  var b = e.target.closest("[data-cj]"); if (!b || !listo()) return;
+  var a = b.dataset.cj;
+  if (a === "contar") return contarCaj();
+  if (a === "gasto") return elegirGastoCaj();
+  if (a !== "abrir") return abrirCaj(null, a);
+  var r = b.closest(".tarjeta").dataset.ref.split("|"), k = r[0];
+  var x = (k === "enc" ? D.enc : k === "ven" ? D.ven : k === "mov" ? D.mov : k === "enr" ? D.enr : D.caj).find(function (y) { return y.id === r[1]; });
+  if (!x) return;
+  if (k === "enc") return abrirEncargo(x);
+  if (k === "ven") return abrirVenta(x);
+  if (k === "mov") return x.tipo === "gasto" ? abrirGasto(x) : abrirCompra(x);
+  if (k === "enr") return abrirEnr(x);
+  abrirCaj(x);
+});
+function contarCaj() {
+  var hay = saldoEfectivo();
+  abrirHoja("Contar efectivo",
+    '<p class="pista" style="margin:0">' + (hay == null ? "Cuenta solo el efectivo del negocio, no el tuyo." : "Según el panel deberías tener <b>" + saldoTxt(hay) + "</b>. Anota lo que tienes en realidad y la cuenta sigue desde ahí.") + "</p>" +
+    '<div class="campo"><label for="j-mon">¿Cuánto efectivo de ONYX FIT tienes?</label><input id="j-mon" inputmode="numeric" placeholder="$0" autocomplete="off"></div>',
+    '<button type="button" class="btn btn--linea" data-cerrar2>Cancelar</button><button type="button" class="btn btn--rojo" id="j-save">Guardar</button>');
+  setTimeout(function () { $("#j-mon").focus(); }, 50);
+  $("#j-save").addEventListener("click", function (ev) {
+    if (!/\d/.test($("#j-mon").value)) { toast("Anota cuánto tienes (puede ser 0)"); return; }
+    var m = Math.round(num($("#j-mon").value)), dif = hay == null ? 0 : m - hay;
+    ev.target.disabled = true;
+    cambiar("caj", function (l) { l.push({ id: nuevoId(), tipo: "conteo", fecha: hoy(), monto: m, creado: new Date().toISOString() }); }, "Efectivo: conteo")
+      .then(function () { cerrarHoja(); toast(dif ? "Guardado · " + (dif < 0 ? "faltaban " : "sobraban ") + money(Math.abs(dif)) : "Efectivo contado"); }, function (er) { ev.target.disabled = false; fallo(er); });
+  });
+}
+function elegirGastoCaj() {
+  abrirHoja("¿De qué fue el gasto?",
+    '<p class="pista" style="margin:0">Lo pagaste con el efectivo de ONYX FIT.</p><div class="elige-enr">' +
+    '<button type="button" class="btn" data-eg="compra"><b>Compra de ropa</b><small>También cuenta en Inversión y suma piezas al llegar.</small></button>' +
+    '<button type="button" class="btn" data-eg="gasto"><b>Otro gasto del negocio</b><small>Anuncios, empaque, envíos, página… También cuenta en Inversión.</small></button>' +
+    '<button type="button" class="btn" data-eg="personal"><b>Personal</b><small>No es del negocio. Se anota como «Tomé para mí».</small></button></div>',
+    '<button type="button" class="btn btn--linea" data-cerrar2>Cancelar</button>');
+  $$("[data-eg]").forEach(function (b) {
+    b.addEventListener("click", function () {
+      var t = b.dataset.eg;
+      if (t === "personal") return abrirCaj(null, "retiro");
+      if (t === "compra") return abrirCompra(null, { cuenta: "Efectivo" });
+      abrirGasto(null, { cuenta: "Efectivo" });
+    });
+  });
+}
+function abrirCaj(x, tipo) {
+  var e = x || { tipo: tipo, fecha: hoy() };
+  var ayuda = { abono: "Lo que pagaste a la tarjeta por ONYX FIT, sin lo personal. No cuenta como gasto nuevo: la ropa ya está en Inversión.", reembolso: "Dinero que una tienda regresó a tu tarjeta. Baja la deuda, pero no cuenta como tu pago del mes.", retiro: "Dinero del negocio que usaste para ti.", deposito: "Dinero de tu bolsa que metiste al negocio. ONYX FIT te lo debe." };
+  abrirHoja(TIPOS_CAJ[e.tipo],
+    '<p class="pista" style="margin:0">' + ayuda[e.tipo] + "</p>" +
+    '<div class="campo"><label for="j-con">Concepto (opcional)</label><input id="j-con" value="' + esc(e.concepto || "") + '" autocomplete="off"></div>' +
+    '<div class="dos"><div class="campo"><label for="j-mon">Cuánto</label><input id="j-mon" inputmode="numeric" value="' + (e.monto ? esc(e.monto) : "") + '" placeholder="$0" autocomplete="off"></div>' +
+    '<div class="campo"><label for="j-fecha">Fecha</label><input id="j-fecha" type="date" value="' + esc(e.fecha || hoy()) + '"></div></div>' +
+    (e.tipo === "abono" ? '<div class="campo"><span class="lbl">¿De dónde salió?</span>' + segHTML("j-de", [EFECTIVO_ONYX, BOLSA], x ? (x.bolsa ? BOLSA : EFECTIVO_ONYX) : "").replace('class="seg"', 'class="seg seg--wrap"') + "<small>Si es de tu bolsa, ONYX FIT te lo queda a deber.</small></div>" : ""),
+    (x ? '<button type="button" class="btn btn--peligro" id="j-del" style="margin-right:auto">Borrar</button>' : "") +
+    '<button type="button" class="btn btn--linea" data-cerrar2>Cancelar</button><button type="button" class="btn btn--rojo" id="j-save">Guardar</button>');
+  if (!x) setTimeout(function () { $("#j-mon").focus(); }, 50);
+  $("#j-save").addEventListener("click", function (ev) {
+    var m = Math.round(num($("#j-mon").value)); if (!m) { toast("Anota cuánto"); return; }
+    var dato = { id: x ? x.id : nuevoId(), tipo: e.tipo, fecha: $("#j-fecha").value || hoy(), concepto: $("#j-con").value.trim(), monto: m, creado: x ? x.creado : new Date().toISOString() };
+    if (e.tipo === "abono") { var de = segVal("j-de"); if (!de) { toast("Elige de dónde salió el dinero"); return; } if (de === BOLSA) dato.bolsa = true; }
+    ev.target.disabled = true;
+    cambiar("caj", function (l) { var i = l.findIndex(function (y) { return y.id === dato.id; }); if (i >= 0) l[i] = dato; else l.push(dato); }, "Efectivo: " + TIPOS_CAJ[e.tipo])
+      .then(function () { cerrarHoja(); toast("Guardado"); }, function (er) { ev.target.disabled = false; fallo(er); });
+  });
+  if (x) $("#j-del").addEventListener("click", function () {
+    confirmar("¿Borrar movimiento?", "Se borra «" + (x.concepto || TIPOS_CAJ[x.tipo]) + "» de " + money(x.monto) + ". No se puede deshacer.", "Borrar", function () {
+      cambiar("caj", function (l) { var i = l.findIndex(function (y) { return y.id === x.id; }); if (i < 0) return false; l.splice(i, 1); }, "Efectivo: borra")
+        .then(function () { cerrarHoja(); toast("Borrado"); }, fallo);
+    });
+  });
+}
+/* ---------- Contabilidad ----------
+   cuentas.json: { tarjeta: { deuda, minimo, total, personal, fecha, desde }, puse: { monto, desde } }.
+   deuda = lo que ONYX FIT debe en la tarjeta al anotar el estado de cuenta; minimo y total = lo que pide el banco este mes;
+   personal = la parte de ese pago que no es del negocio (la pagas tú aparte y no se anota aquí).
+   «desde» = cuándo se anotó: solo cuenta lo registrado después. */
+var REPARTO = [["Reserva", 0.5], ["Tu sueldo", 0.3], ["Gastos (anuncios, empaque)", 0.2]];
+function despues(l, desde, fn) { return l.reduce(function (s, x) { return String(x.creado || "") > String(desde || "") ? s + (fn(x) || 0) : s; }, 0); }
+function movsTarjeta() {
+  var t = D.cta.tarjeta; if (!t) return [];
+  return D.caj.filter(function (x) { return (x.tipo === "abono" || x.tipo === "reembolso") && x.creado > t.desde; })
+    .map(function (x) { return { x: x, f: x.fecha, c: x.creado, t: (x.concepto || TIPOS_CAJ[x.tipo]) + (x.bolsa ? " · de tu bolsa" : ""), m: -num(x.monto), ref: "caj" }; })
+    .concat(D.mov.filter(function (m) { return m.cuenta === "Tarjeta" && m.creado > t.desde; })
+      .map(function (m) { return { x: m, f: m.fecha, c: m.creado, t: m.tipo === "compra" ? "Compra · " + (m.proveedor || "ropa") : m.concepto || m.categoria, m: num(m.total), ref: "mov" }; }))
+    .sort(function (a, b) { return String(b.c).localeCompare(String(a.c)); });
+}
+function estadoTarjeta() {
+  var t = D.cta.tarjeta; if (!t) return null;
+  var abon = despues(D.caj, t.desde, function (x) { return x.tipo === "abono" ? num(x.monto) : 0; });
+  var deuda = Math.max(0, movsTarjeta().reduce(function (s, x) { return s + x.m; }, num(t.deuda)));
+  var dias = Math.round((new Date(t.fecha + "T12:00:00") - new Date(hoy() + "T12:00:00")) / 864e5);
+  var per = num(t.personal);
+  return { deuda: deuda, abon: abon, personal: per, dias: dias, fecha: t.fecha,
+    minimo: Math.min(deuda, Math.max(0, num(t.minimo) - per - abon)), total: Math.min(deuda, Math.max(0, num(t.total) - per - abon)),
+    // lo que pide el banco menos lo abonado (para volver a llenar el formulario)
+    bmin: Math.max(0, num(t.minimo) - abon), btot: Math.max(0, num(t.total) - abon) };
+}
+// Lo que pusiste de tu bolsa menos lo que has tomado para ti
+function onyxTeDebe() {
+  var p = D.cta.puse; if (!p) return null;
+  var mas = despues(D.caj, p.desde, function (x) { return x.tipo === "deposito" || (x.tipo === "abono" && x.bolsa) ? num(x.monto) : 0; }) +
+    despues(D.mov, p.desde, function (m) { return m.cuenta === "Bolsa" ? num(m.total) : m.cuenta === "Enrique" && m.pagoEnrique != null ? num(m.total) - num(m.pagoEnrique) : 0; });
+  var menos = despues(D.caj, p.desde, function (x) { return x.tipo === "retiro" ? num(x.monto) : 0; }) +
+    despues(D.enr, p.desde, function (x) { return x.tipo === "gasto" || (x.tipo === "retiro" && !x.efectivo) ? num(x.monto) : 0; });
+  return { inicio: num(p.monto), mas: mas, menos: menos, debe: num(p.monto) + mas - menos };
+}
+// Ventas y compras entre dos fechas (incluidas)
+function periodoCta(de, a) {
+  var r = { vendido: 0, costo: 0, ganancia: 0, comprado: 0, sinCosto: 0 };
+  D.ven.forEach(function (v) {
+    if (!(v.fecha >= de && v.fecha <= a)) return;
+    r.vendido += num(v.total);
+    (v.items || []).forEach(function (i) { var c = costoVendido(i); if (c == null) r.sinCosto++; else { r.costo += c; r.ganancia += num(i.precio) - c; } });
+    r.ganancia -= ajusteVenta(v);
+  });
+  D.mov.forEach(function (m) { if (m.tipo === "compra" && !m.inicial && m.fecha >= de && m.fecha <= a) r.comprado += num(m.total); });
+  return r;
+}
+function filaCta(t, v, c) { return '<div class="cta-f' + (c === "total" ? " cta-f--total" : "") + '"><span>' + t + '</span><b class="' + (c && c !== "total" ? c : "") + '">' + v + "</b></div>"; }
+function seccionCta(t, cuerpo) { return '<div class="hoy__sec"><h3>' + t + '</h3></div><div class="cta">' + cuerpo + "</div>"; }
+function pintarCta() {
+  if (!OK) return;
+  var t = estadoTarjeta(), ef = saldoEfectivo(), en = sumaMovs(movsEnrique()), saldo = (ef || 0) + en, mes = hoy().slice(0, 7);
+  var M = periodoCta(mes + "-01", mes + "-31"), tope = M.costo - M.comprado, h = "";
+  var d7 = new Date(); d7.setDate(d7.getDate() - 6);
+  var W = periodoCta(d7.getFullYear() + "-" + String(d7.getMonth() + 1).padStart(2, "0") + "-" + String(d7.getDate()).padStart(2, "0"), hoy());
+  var act = D.enc.filter(function (e) { return ACTIVOS.indexOf(e.estado) >= 0; });
+  var cobrar = act.reduce(function (s, e) { return s + Math.max(0, totalEnc(e) - num(e.anticipo)); }, 0);
+  var cuando = !t ? "" : t.dias < 0 ? "Venció el " + fdate(t.fecha) : t.dias === 0 ? "Vence hoy" : "Vence el " + fdate(t.fecha) + " · " + (t.dias === 1 ? "falta 1 día" : "faltan " + t.dias + " días");
+  // Qué toca hacer
+  if (!t) h += '<div class="aviso aviso--amarillo"><p><b>Anota tu tarjeta de crédito.</b> Con eso el panel te dice cuánto te falta y si puedes comprar.</p><button type="button" class="btn btn--chico btn--rojo" data-ct="tarjeta">Anotar tarjeta</button></div>';
+  else if (t.minimo > 0) h += '<div class="aviso aviso--rojo"><p><b>Primero la tarjeta: te faltan ' + money(t.minimo) + " para no atrasarte.</b> " + (t.personal ? "Aparte paga " + money(t.personal) + " tuyos, de lo personal. " : "") + cuando + ". No compres stock.</p></div>";
+  else if (t.deuda > 0) h += '<div class="aviso aviso--amarillo"><p><b>Ya cubriste el pago para no atrasarte.</b> ' + (t.total > 0 ? "Faltan " + money(t.total) + " para no pagar intereses. " : "") + "Todavía debes " + money(t.deuda) + ": no compres stock.</p></div>";
+  else if (tope <= 0) h += '<div class="aviso aviso--amarillo"><p><b>Este mes ya no compres stock.</b> ' + (M.comprado ? "Compraste más de lo que has vendido, a costo." : "Primero vende algo de lo que tienes.") + "</p></div>";
+  else h += '<div class="aviso aviso--verde"><p><b>Puedes comprar hasta ' + money(Math.max(0, Math.min(tope, saldo))) + ".</b> Es lo que te costó la ropa que ya vendiste, sin pasarte de tu saldo.</p></div>";
+  // Revisión de la semana
+  var sem = W.vendido - W.comprado;
+  h += '<div class="hoy__sec"><h3>Revisión de la semana</h3></div><div class="stats stats--dos" style="margin-top:0">' +
+    '<button class="stat" data-ct="saldo"><small>1. Tienes</small><strong class="' + (saldo < 0 ? "debe" : "") + '">' + (ef == null ? "–" : saldoTxt(saldo)) + "</strong><em>" + (ef == null ? "falta contar tu efectivo" : "efectivo + Enrique") + "</em></button>" +
+    '<div class="stat"><small>2. Debes</small><strong class="' + (t && t.deuda ? "debe" : "") + '">' + (t ? money(t.deuda) : "–") + "</strong><em>en la tarjeta</em></div>" +
+    '<button class="stat" data-ct="cobrar"><small>3. Te deben</small><strong>' + money(cobrar) + "</strong><em>en encargos</em></button>" +
+    '<div class="stat"><small>4. Últimos 7 días</small><strong class="' + (sem < 0 ? "debe" : "") + '">' + saldoTxt(sem) + "</strong><em>vendiste " + money(W.vendido) + ", compraste " + money(W.comprado) + "</em></div></div>" +
+    (sem < 0 ? '<p class="pista" style="margin:8px 0 0">Compraste más de lo que vendiste: esta semana no compres.</p>' : "");
+  // Tarjeta
+  if (t) h += seccionCta("Tarjeta de crédito",
+    filaCta("ONYX FIT debe", money(t.deuda), "total") + filaCta("Has abonado", money(t.abon), t.abon ? "bien" : "") +
+    filaCta("Falta para no atrasarte", t.minimo ? money(t.minimo) : "Cubierto ✓", t.minimo ? "debe" : "bien") +
+    filaCta("Falta para no pagar intereses", t.total ? money(t.total) : "Cubierto ✓", t.total ? "" : "bien") + (t.personal ? filaCta("Aparte, lo personal (de tu bolsa)", money(t.personal)) : "") + "<p>" + cuando + ".</p>" +
+    (movsTarjeta().some(function (x) { return x.x.tipo === "reembolso"; }) ? "<p>Confirma con tu banco que el reembolso cuente para el pago de este mes.</p>" : "") +
+    '<div class="caj-acc"><button type="button" class="btn btn--rojo" data-ct="abono">Abono a la tarjeta</button><button type="button" class="btn" data-ct="reembolso">+ Reembolso</button><button type="button" class="btn" data-ct="tarjeta">Nuevo estado de cuenta</button></div>' +
+    movsTarjeta().map(function (x) { return '<div class="cta-f"><span>' + esc(fdate(x.f) + " · " + x.t) + ' <button type="button" class="mini" data-ct="ver" data-ref="' + x.ref + "|" + esc(x.x.id) + '">Editar</button></span><b class="' + (x.m < 0 ? "bien" : "debe") + '">' + conSigno(x.m) + "</b></div>"; }).join(""));
+  // Tope de compras
+  h += seccionCta("Compras de " + esc(fmes(mes).toLowerCase()),
+    filaCta("Costo de la ropa que vendiste", money(M.costo)) + filaCta("Compraste", money(M.comprado)) +
+    (tope >= 0 ? filaCta("Te queda para comprar", t && t.deuda ? "Primero la tarjeta" : money(tope), "total") : filaCta("Te pasaste por", money(-tope), "total")) +
+    "<p>Regla: cada mes compra máximo lo que te costó lo que vendiste. Un encargo con 50% de anticipo sí puedes pedirlo.</p>" +
+    (M.sinCosto ? "<p>" + M.sinCosto + (M.sinCosto === 1 ? " prenda vendida no tiene" : " prendas vendidas no tienen") + " costo anotado y no cuentan aquí.</p>" : ""));
+  // Reparto de la ganancia
+  var g = Math.max(0, M.ganancia);
+  h += seccionCta("Cómo repartir lo de " + esc(fmes(mes).toLowerCase()), t && t.deuda
+    ? filaCta("Ganancia de la ropa", money(M.ganancia)) + "<p><b>Mientras debas la tarjeta, todo va a la tarjeta.</b> Cuando la termines, aquí verás cuánto toca a cada parte.</p>"
+    : filaCta("Reponer ropa (su costo)", money(M.costo)) + REPARTO.map(function (x) { return filaCta(x[0] + " · " + Math.round(x[1] * 100) + "%", money(g * x[1])); }).join("") + "<p>Los porcentajes son de la ganancia: " + money(g) + ".</p>");
+  // Lo que ONYX FIT te debe
+  var o = onyxTeDebe();
+  h += seccionCta("Tu dinero en ONYX FIT", !o
+    ? "<p style='margin-top:0'>Anota cuánto has puesto de tu bolsa, aproximado y sin contar la tarjeta. El negocio te lo va regresando.</p><div class='caj-acc'><button type='button' class='btn btn--rojo' data-ct='puse'>Anotar cuánto puse</button></div>"
+    : filaCta("Pusiste al principio", money(o.inicio)) + filaCta("Has puesto después", money(o.mas)) + filaCta("Has tomado para ti", money(o.menos)) +
+      (o.debe > 0 ? filaCta("ONYX FIT te debe", money(o.debe), "total") : filaCta("Ya recuperaste lo tuyo ✓", o.debe < 0 ? money(-o.debe) + " de más" : "", "total")) +
+      '<div class="caj-acc"><button type="button" class="btn" data-ct="puse">Corregir lo del principio</button></div>');
+  // Cuánto vale el negocio
+  var ropa = 0, nSin = 0;
+  catalogo().forEach(function (p) { var n = piezasDe(p.id) || 0, c = costoDe(p.id); if (!n) return; if (c == null) nSin += n; else ropa += n * c; });
+  var camino = sumaTotal(D.mov.filter(function (m) { return m.tipo === "compra" && !m.llego; })), ant = act.reduce(function (s, e) { return s + num(e.anticipo); }, 0);
+  h += seccionCta("Cuánto vale el negocio",
+    filaCta("Saldo de ONYX FIT", ef == null ? "falta contar" : saldoTxt(saldo)) + filaCta("Ropa que tienes, a costo", money(ropa)) + filaCta("Ropa por llegar", money(camino)) +
+    filaCta("Tarjeta", t ? "−" + money(t.deuda) : "sin anotar") + filaCta("Anticipos de pedidos sin entregar", "−" + money(ant)) +
+    filaCta("Vale", saldoTxt(saldo + ropa + camino - (t ? t.deuda : 0) - ant), "total") +
+    "<p>Es lo que quedaría si vendieras todo a lo que te costó y pagaras lo que debes.</p>" + (nSin ? "<p>" + nSin + (nSin === 1 ? " pieza sin costo no cuenta." : " piezas sin costo no cuentan.") + "</p>" : ""));
+  $("#cta-cuerpo").innerHTML = h;
+}
+$("#cta-cuerpo").addEventListener("click", function (e) {
+  var b = e.target.closest("[data-ct]"); if (!b || !listo()) return;
+  var a = b.dataset.ct;
+  if (a === "saldo") return P.ir("enrique");
+  if (a === "cobrar") { UI.encF = "activos"; return P.ir("encargos"); }
+  if (a === "tarjeta") return abrirTarjeta();
+  if (a === "puse") return abrirPuse();
+  if (a === "abono" || a === "reembolso") return abrirCaj(null, a);
+  var r = b.dataset.ref.split("|"), x = (r[0] === "caj" ? D.caj : D.mov).find(function (y) { return y.id === r[1]; });
+  if (!x) return;
+  if (r[0] === "caj") return abrirCaj(x);
+  return x.tipo === "gasto" ? abrirGasto(x) : abrirCompra(x);
+});
+function abrirTarjeta() {
+  var t = estadoTarjeta();
+  function campo(id, l, v, ay) { return '<div class="campo"><label for="' + id + '">' + l + '</label><input id="' + id + '" inputmode="decimal" placeholder="$0" autocomplete="off" value="' + (v ? esc(Math.ceil(v)) : "") + '"><small>' + ay + "</small></div>"; }
+  abrirHoja(t ? "Nuevo estado de cuenta" : "Tarjeta de crédito",
+    campo("t-deu", "¿Cuánto debe ONYX FIT en la tarjeta?", t && t.deuda, "Solo la ropa y gastos del negocio, no lo personal.") +
+    campo("t-min", "Pago para no atrasarte", t && t.bmin, "En tu estado de cuenta: «Pago mínimo + compras y cargos diferidos a meses».") +
+    campo("t-tot", "Pago para no generar intereses", t && t.btot, "Viene con ese nombre en tu estado de cuenta.") +
+    campo("t-per", "De ese pago, ¿cuánto es personal?", t && t.personal, "Por ejemplo, mensualidades de compras tuyas. Eso lo pagas tú, no ONYX FIT.") +
+    '<div class="campo"><label for="t-fec">Fecha límite de pago</label><input id="t-fec" type="date" value="' + esc(t ? t.fecha : "") + '"></div>' +
+    '<p class="pista" style="margin:0">Al guardar, los abonos se cuentan desde ahora.</p>',
+    '<button type="button" class="btn btn--linea" data-cerrar2>Cancelar</button><button type="button" class="btn btn--rojo" id="t-save">Guardar</button>');
+  $("#t-save").addEventListener("click", function (ev) {
+    var n = { deuda: Math.ceil(num($("#t-deu").value)), minimo: Math.ceil(num($("#t-min").value)), total: Math.ceil(num($("#t-tot").value)), personal: Math.ceil(num($("#t-per").value)), fecha: $("#t-fec").value, desde: new Date().toISOString() };
+    if (!n.fecha) { toast("Pon la fecha límite de pago"); return; }
+    if (n.total < n.minimo) { toast("El pago para no generar intereses no puede ser menor que el mínimo", true); return; }
+    if (n.personal > n.total) { toast("Lo personal no puede ser más que el pago del mes", true); return; }
+    ev.target.disabled = true;
+    cambiar("cta", function (d) { d.tarjeta = n; }, "Contabilidad: tarjeta").then(function () { cerrarHoja(); toast("Tarjeta guardada"); }, function (er) { ev.target.disabled = false; fallo(er); });
+  });
+}
+function abrirPuse() {
+  var p = D.cta.puse;
+  abrirHoja("¿Cuánto pusiste de tu bolsa?",
+    '<p class="pista" style="margin:0">Aproximado está bien. No cuentes la tarjeta ni lo que compraste con dinero de ventas.</p>' +
+    '<div class="campo"><label for="u-mon">Cuánto pusiste al principio</label><input id="u-mon" inputmode="numeric" placeholder="$0" autocomplete="off" value="' + (p ? esc(p.monto) : "") + '"></div>',
+    '<button type="button" class="btn btn--linea" data-cerrar2>Cancelar</button><button type="button" class="btn btn--rojo" id="u-save">Guardar</button>');
+  setTimeout(function () { $("#u-mon").focus(); }, 50);
+  $("#u-save").addEventListener("click", function (ev) {
+    if (!/\d/.test($("#u-mon").value)) { toast("Anota una cantidad (puede ser 0)"); return; }
+    var m = Math.round(num($("#u-mon").value));
+    ev.target.disabled = true;
+    cambiar("cta", function (d) { d.puse = { monto: m, desde: d.puse ? d.puse.desde : new Date().toISOString() }; }, "Contabilidad: dinero que pusiste").then(function () { cerrarHoja(); toast("Guardado"); }, function (er) { ev.target.disabled = false; fallo(er); });
+  });
+}
 function pintarEnr() {
+  pintarDinero();
   var l = OK ? movsEnrique() : [];
   var ent = l.filter(function (x) { return x.monto > 0; }).reduce(function (s, x) { return s + x.monto; }, 0);
   var sal = l.filter(function (x) { return x.monto < 0; }).reduce(function (s, x) { return s - x.monto; }, 0);
@@ -4122,15 +4496,25 @@ function abrirEnr(x, tipo) {
     '<div class="dos"><div class="campo"><label for="r-mon">Cuánto</label><input id="r-mon" inputmode="numeric" value="' + (e.monto ? esc(e.monto) : "") + '" placeholder="$0"></div>' +
     '<div class="campo"><label for="r-fecha">Fecha</label><input id="r-fecha" type="date" value="' + esc(e.fecha || hoy()) + '"></div></div>' +
     '<div class="campo"><label for="r-not">Notas</label><textarea id="r-not" rows="2">' + esc(e.notas || "") + "</textarea></div>" +
+    '<label class="check" id="r-efl"><input type="checkbox" id="r-ef"' + (x ? (x.efectivo ? " checked" : "") : " checked") + '><span id="r-eft"></span></label>' +
     (e.tipo === "gasto" && !x ? '<p class="pista" style="margin:0">¿Fue algo del negocio? Anótalo desde «+ Gasto» como compra de ropa u otro gasto del negocio, para que cuente en Inversión.</p>' : ""),
     (x ? '<button type="button" class="btn btn--peligro" id="r-del" style="margin-right:auto">Borrar</button>' : "") +
     '<button type="button" class="btn btn--linea" data-cerrar2>Cancelar</button><button type="button" class="btn btn--rojo" id="r-save">Guardar</button>');
   if (!x) setTimeout(function () { $("#r-mon").focus(); }, 50);
+  function efUpd() {
+    var t = segVal("r-tipo");
+    $("#r-efl").hidden = t === TIPOS_ENR.gasto;
+    $("#r-efl").style.display = t === TIPOS_ENR.gasto ? "none" : "";
+    $("#r-eft").textContent = t === TIPOS_ENR.deposito ? "Salió del efectivo de ONYX FIT" : "Se queda como efectivo de ONYX FIT (quítala si fue para ti)";
+  }
+  $("#r-tipo").addEventListener("click", function () { setTimeout(efUpd, 0); });
+  efUpd();
   $("#r-save").addEventListener("click", function (ev) {
     var monto = num($("#r-mon").value);
     if (!monto) { toast("Anota cuánto"); return; }
     var tl = segVal("r-tipo"), tp = Object.keys(TIPOS_ENR).find(function (k) { return TIPOS_ENR[k] === tl; }) || "gasto";
     var dato = { id: x ? x.id : nuevoId(), tipo: tp, fecha: $("#r-fecha").value || hoy(), concepto: $("#r-con").value.trim(), monto: Math.round(monto), notas: $("#r-not").value.trim(), creado: x ? x.creado : new Date().toISOString() };
+    if (tp !== "gasto" && $("#r-ef").checked) dato.efectivo = true;
     ev.target.disabled = true;
     cambiar("enr", function (l) { var i = l.findIndex(function (y) { return y.id === dato.id; }); if (i >= 0) l[i] = dato; else l.push(dato); }, x ? "Cuenta Enrique: actualiza" : "Cuenta Enrique: " + TIPOS_ENR[tp])
       .then(function () { cerrarHoja(); toast(x ? "Guardado" : "Anotado en la cuenta de Enrique"); }, function (er) { ev.target.disabled = false; fallo(er); });
@@ -4278,7 +4662,7 @@ function abrirVenta(v, pre) {
     var sub = totalDe(items), des = num($("#v-desc").value), env = num($("#v-env").value);
     if (des > sub) { toast("El descuento (" + money(des) + ") es mayor que la venta (" + money(sub) + ")", true); $("#v-desc").focus(); return; }
     var dato = { id: v ? v.id : nuevoId(), fecha: $("#v-fecha").value || hoy(), cliente: $("#v-cli").value.trim(), tel: $("#v-tel").value.trim(), items: items, total: sub - des,
-      metodo: segVal("v-met"), canal: segVal("v-canal") || null, ciudad: segVal("v-ciudad") || null, notas: $("#v-not").value.trim(), encargoId: v ? (v.encargoId || null) : encSel ? encSel.id : null, creado: v ? v.creado : new Date().toISOString() };
+      metodo: segVal("v-met"), canal: segVal("v-canal") || null, ciudad: segVal("v-ciudad") || null, notas: $("#v-not").value.trim(), encargoId: v ? (v.encargoId || null) : encSel ? encSel.id : null, creado: v ? v.creado : pre && pre.creado || new Date().toISOString() };
     if (des) dato.descuento = des;
     if (env) dato.envio = env;
     var yaHabia = null, usarSaldo = !v && saldoV.total && $("#v-usarsaldo") && $("#v-usarsaldo").checked, saldoIds = saldoV.encs.map(function (e) { return e.id; });
@@ -4357,7 +4741,7 @@ function corregirVenta(v) {
   confirmar("¿Corregir las prendas?", "Esta venta se anula" + (vuelven ? " y " + (vuelven === 1 ? "la pieza que se descontó regresa" : "las " + vuelven + " piezas que se descontaron regresan") + " al inventario" : "") +
     ". Enseguida se abre una venta nueva con los mismos datos: corrige las prendas y toca «Guardar venta». Si la cierras sin guardar, la venta queda anulada.", "Corregir", function () {
     borrarVenta(v).then(function () {
-      abrirVenta(null, { cliente: v.cliente, tel: v.tel, fecha: v.fecha, metodo: v.metodo, pagos: v.pagos, canal: v.canal, ciudad: v.ciudad, notas: v.notas, encargoId: v.encargoId || null, descuento: v.descuento, envio: v.envio,
+      abrirVenta(null, { cliente: v.cliente, tel: v.tel, fecha: v.fecha, metodo: v.metodo, pagos: v.pagos, canal: v.canal, ciudad: v.ciudad, notas: v.notas, encargoId: v.encargoId || null, descuento: v.descuento, envio: v.envio, creado: v.creado,
         items: (v.items || []).map(function (i) { return { prod: i.prod, invId: i.invId, color: i.color, talla: i.talla, precio: i.precio }; }) });
       toast("Venta anulada: corrige las prendas y guarda");
     }, fallo);
