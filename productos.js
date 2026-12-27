@@ -2716,7 +2716,7 @@ window.ONYX_PRODUCTOS = [
   },
   {
     "id": "gymshark-player-hands-hoodie",
-    "marca": "YoungLA",
+    "marca": "Gymshark",
     "nombre": "Gymshark Player Hands Hoodie",
     "precio": 550,
     "categoria": "hoodies",
