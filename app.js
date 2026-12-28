@@ -780,7 +780,14 @@
     });
   });
   filtrar();
-  seccionDelHash();
+  if (seccionDelHash()) {
+    // Si llegan con un link directo (/#restock…): salto directo, sin animación, y otra vez al terminar de cargar por si algo empujó la página
+    var tocada = false;
+    ["wheel", "touchstart", "keydown", "pointerdown"].forEach(function (ev) { window.addEventListener(ev, function () { tocada = true; }, { once: true, passive: true }); });
+    var bajar = function () { if (!tocada) document.getElementById("tienda").scrollIntoView({ behavior: "instant" }); };
+    setTimeout(bajar, 30);
+    if (document.readyState !== "complete") window.addEventListener("load", function () { setTimeout(bajar, 60); });
+  }
 
   /* ---------- Ficha de la prenda (ventana con foto grande, colores y tallas) ---------- */
   var dlg = document.getElementById("ficha");
