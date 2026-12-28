@@ -1220,6 +1220,7 @@ window.ONYX_PRODUCTOS = [
     "precio": 1100,
     "categoria": "tanks",
     "original": true,
+    "sobrePedido": true,
     "colores": [
       {
         "nombre": "Blanco, negro y gris",
@@ -1229,7 +1230,8 @@ window.ONYX_PRODUCTOS = [
           "yla-wife-lovers-3pack-2",
           "yla-wife-lovers-3pack-3",
           "yla-wife-lovers-3pack-4"
-        ]
+        ],
+        "enExistencia": []
       }
     ]
   },
@@ -1261,6 +1263,7 @@ window.ONYX_PRODUCTOS = [
     "precio": 1650,
     "categoria": "baggy",
     "original": true,
+    "sobrePedido": true,
     "colores": [
       {
         "nombre": "Negro deslavado",
@@ -1269,7 +1272,8 @@ window.ONYX_PRODUCTOS = [
           "yla-stud-sweats-black-1",
           "yla-stud-sweats-black-2",
           "yla-stud-sweats-black-3"
-        ]
+        ],
+        "enExistencia": []
       }
     ]
   },
