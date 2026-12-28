@@ -806,3 +806,40 @@ html.ficha-abierta { overflow: hidden; }
   .grupo__btn { height: 42px; padding: 0 14px; font-size: 13px; }
   .grupo__mas { display: none; }
 }
+
+/* ==================== 28 dic 2026: sección Restock ==================== */
+/* Fotos de YoungLA tal cual (2:3), sin recortar pies ni capucha */
+#rejilla-restock .producto__foto { aspect-ratio: 2 / 3; }
+.restock { scroll-margin-top: clamp(170px, 18vw, 220px); }
+.restock__barra { position: sticky; top: 72px; z-index: 20; display: flex; align-items: center; flex-wrap: wrap; gap: 10px 16px; padding: 10px 0; background: var(--carbon); }
+.restock__barra .vistas { margin: 0; }
+.restock__grupos { display: flex; gap: 8px; min-width: 0; }
+.grupo-r { padding-top: 26px; }
+.grupo-r + .grupo-r { padding-top: 52px; }
+.grupo-r__t { margin: 0 0 18px; font-family: var(--display); font-weight: 850; font-style: italic; font-stretch: 125%; font-variation-settings: "wdth" 125; text-transform: uppercase; font-size: clamp(20px, 2.2vw, 28px); line-height: 1.1; }
+.grupo-r__t small { display: block; margin-top: 6px; font-family: var(--texto); font-style: normal; font-weight: 600; font-stretch: 100%; font-variation-settings: "wdth" 100; text-transform: none; font-size: 14px; color: var(--hueso-2); }
+.producto__tallas .producto__tallas-t { flex: 0 0 100%; }
+.acceso--restock { grid-column: 1 / -1; border-color: var(--hueso-3); }
+@media (max-width: 640px) {
+  .restock__barra { top: 62px; gap: 8px; margin: 0 calc(var(--gutter) * -1); padding: 8px var(--gutter); }
+  .restock__barra .vistas { width: 100%; }
+  .restock__grupos { margin: 0 calc(var(--gutter) * -1); padding: 0 var(--gutter); overflow-x: auto; scrollbar-width: none; }
+  .restock__grupos::-webkit-scrollbar { display: none; }
+  .restock__grupos .filtro { height: 44px; }
+  .acceso.acceso--restock { flex-direction: row; align-items: center; padding-right: 44px; }
+  .acceso--restock > svg { bottom: calc(50% - 10px); }
+}
+/* Con cinco pestañas (Todo, Hombre, Mujer, Restock, G5) caben en una fila del celular */
+@media (max-width: 640px) {
+  .genero { min-width: 0; }
+  .genero span { font-size: clamp(12.5px, 3.7vw, 15px); font-stretch: 105%; font-variation-settings: "wdth" 105; }
+  #rejilla-restock .producto__tallas { gap: 4px; }
+  #rejilla-restock .producto__tallas b { min-width: 0; flex: 0 1 auto; padding: 0 5px; font-size: 11.5px; }
+}
+@media (min-width: 641px) {
+  .generos { max-width: 860px; }
+  .genero small { flex: none; }
+  .ficha--restock .ficha__foto { position: relative; }
+  .ficha--restock .ficha__foto::before { content: ""; position: absolute; inset: -30px; background: var(--foto) center / cover; filter: blur(18px); }
+  .ficha--restock .ficha__foto img { position: relative; object-fit: contain; }
+}

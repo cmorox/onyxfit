@@ -44,7 +44,13 @@ def leer_catalogo(raiz):
     txt = (raiz / "productos.js").read_text(encoding="utf-8")
     ini = txt.index("window.ONYX_PRODUCTOS")
     cuerpo = txt[txt.index("[", ini):txt.rindex("]") + 1]
-    return json.loads(cuerpo)
+    lista = json.loads(cuerpo)
+    extra = raiz / "restock.js"  # sección Restock
+    if extra.exists():
+        txt = extra.read_text(encoding="utf-8")
+        ini = txt.index("window.ONYX_RESTOCK =")
+        lista += json.loads(txt[txt.index("[", ini):txt.rindex("]") + 1])
+    return lista
 
 
 def ruta_foto(raiz, f):

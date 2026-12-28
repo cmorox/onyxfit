@@ -18,7 +18,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,62..125,100..900;1,62..125,100..900&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="estilos.css?v=147">
+  <link rel="stylesheet" href="estilos.css?v=148">
 </head>
 <body>
 
@@ -59,6 +59,7 @@
       <nav class="menu__links" aria-label="Principal">
         <a href="#tienda">Tienda</a>
         <a href="#mujer">Mujer</a>
+        <a href="#restock" data-restock hidden>Restock</a>
         <a href="#g5" data-g5 hidden>G5</a>
         <a href="#marcas">Marcas</a>
         <a href="#encargos">Encargos</a>
@@ -75,6 +76,7 @@
     <nav class="menu-movil" id="menu-movil" aria-label="Menú móvil" hidden>
       <a href="#tienda">Tienda</a>
       <a href="#mujer">Mujer</a>
+      <a href="#restock" data-restock hidden>Restock</a>
       <a href="#g5" data-g5 hidden>G5</a>
       <a href="#marcas">Marcas</a>
       <a href="#encargos">Encargos</a>
@@ -111,9 +113,9 @@
           </div>
         </div>
         <div class="portada__fotos" aria-hidden="true">
-          <figure class="portada__foto portada__foto--1"><img loading="lazy" src="img/productos/yla-bc-armored-hoodie-black-1.webp?v=147" alt="" width="720" height="812"></figure>
-          <figure class="portada__foto portada__foto--2"><img loading="lazy" src="img/productos/yla-bc-face-tee-joker-1.webp?v=147" alt="" width="720" height="812"></figure>
-          <figure class="portada__foto portada__foto--3"><img loading="lazy" src="img/productos/yla-bc-face-sweats-batman-1.webp?v=147" alt="" width="720" height="812"></figure>
+          <figure class="portada__foto portada__foto--1"><img loading="lazy" src="img/productos/yla-bc-armored-hoodie-black-1.webp?v=148" alt="" width="720" height="812"></figure>
+          <figure class="portada__foto portada__foto--2"><img loading="lazy" src="img/productos/yla-bc-face-tee-joker-1.webp?v=148" alt="" width="720" height="812"></figure>
+          <figure class="portada__foto portada__foto--3"><img loading="lazy" src="img/productos/yla-bc-face-sweats-batman-1.webp?v=148" alt="" width="720" height="812"></figure>
         </div>
         <!-- En celular: prendas que se deslizan de lado, para ver ropa desde la primera pantalla -->
         <div class="recien" hidden>
@@ -150,6 +152,10 @@
 
     <!-- Accesos: cómo la quieres. Los números los pone app.js -->
     <nav class="accesos contenedor" aria-label="Elige cómo la quieres">
+      <a class="acceso acceso--restock" href="#restock" data-restock hidden>
+        <span class="acceso__txt"><b>Restock YoungLA</b><span>Hombre y mujer. Lo pedimos en tu talla.</span></span>
+        <span class="acceso__n" data-acceso="restock"></span><svg><use href="#i-arrow"/></svg>
+      </a>
       <a class="acceso acceso--lista" href="#existencia">
         <span class="acceso__txt"><b>Entrega inmediata</b><span>Lista para entregarte.</span></span>
         <span class="acceso__n" data-acceso="existencia"></span><svg><use href="#i-arrow"/></svg>
@@ -183,6 +189,7 @@
         <button class="genero activo" data-gen="todo" aria-pressed="true"><span>Todo</span><small></small></button>
         <button class="genero" data-gen="hombre" aria-pressed="false"><span>Hombre</span><small></small></button>
         <button class="genero" data-gen="mujer" aria-pressed="false"><span>Mujer</span><small></small></button>
+        <button class="genero" data-gen="restock" aria-pressed="false" data-restock hidden><span>Restock</span><small></small></button>
         <button class="genero" data-gen="g5" aria-pressed="false" data-g5 hidden><span>G5</span><small></small></button>
       </div>
       <div id="panel-tienda">
@@ -225,6 +232,7 @@
           </div>
         </div>
         <p class="aviso-g5" id="f-g5" hidden>También hay <span></span> en G5 con esa búsqueda. <button type="button">Ver en G5</button></p>
+        <p class="aviso-g5" id="f-restock" hidden>También hay <span></span> en Restock con esa búsqueda. <button type="button">Ver en Restock</button></p>
         <div class="rejilla" id="rejilla"></div>
         <div class="ver-mas" hidden><button class="btn btn--linea" id="ver-mas" type="button"><span>Ver más prendas</span></button></div>
         <div class="sin-resultados" id="sin-resultados" hidden>
@@ -232,6 +240,25 @@
           <button class="btn btn--linea" id="quitar-filtros" type="button">Quitar filtros</button>
         </div>
         <p class="nota-tallas">Las tallas cambian rápido: al pedir por WhatsApp te confirmamos cuáles quedan. Las de <b>entrega inmediata</b> ya las tenemos. Las que vienen <b>en camino</b> ya las pedimos y las puedes apartar. Las prendas <b>sobre pedido</b> se piden a la tienda oficial de cada marca y llegan en 2 a 3 semanas.</p>
+      </div>
+      <!-- Restock: prendas de restock.js (agregar_restock.py). Links directos: /#restock, /#restock-hombre y /#restock-mujer -->
+      <div class="restock" id="restock" hidden>
+        <p class="g5__txt">Elige tu prenda y tu talla: la pedimos a la tienda oficial de YoungLA y llega en 2 a 3 semanas. Tallas revisadas el 28 de diciembre; al pedir te confirmamos si sigue la tuya.</p>
+        <div class="restock__barra">
+          <div class="vistas" role="group" aria-label="Para quién">
+            <button class="vista activa" type="button" data-r-gen="hombre" aria-pressed="true">Hombre <small></small></button>
+            <button class="vista" type="button" data-r-gen="mujer" aria-pressed="false">Mujer <small></small></button>
+          </div>
+          <div class="restock__grupos" role="group" aria-label="Grupo">
+            <button class="filtro activo" type="button" data-r-grupo="todo" aria-pressed="true">Todo<small></small></button>
+            <button class="filtro" type="button" data-r-grupo="restock" aria-pressed="false">Restock<small></small></button>
+            <button class="filtro" type="button" data-r-grupo="batman" aria-pressed="false">Batman<small></small></button>
+            <button class="filtro" type="button" data-r-grupo="pants" aria-pressed="false">Pants<small></small></button>
+            <button class="filtro" type="button" data-r-grupo="hoodies" aria-pressed="false">Hoodies<small></small></button>
+          </div>
+        </div>
+        <p class="aviso-g5" id="restock-q" hidden><span></span> <button type="button">Quitar búsqueda</button></p>
+        <div id="rejilla-restock"></div>
       </div>
       <div class="g5" id="g5" hidden>
         <p class="g5__txt">Piezas con precio especial y pocas tallas de cada una. Pregunta por WhatsApp antes de que se acaben.</p>
@@ -375,7 +402,8 @@
     <button class="ficha__cerrar" aria-label="Cerrar"><svg><use href="#i-cerrar"/></svg></button>
   </dialog>
 
-  <script src="productos.js?v=147"></script>
-  <script src="app.js?v=147"></script>
+  <script src="productos.js?v=148"></script>
+  <script src="restock.js?v=148"></script>
+  <script src="app.js?v=148"></script>
 </body>
 </html>

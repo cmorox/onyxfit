@@ -41,13 +41,15 @@
   /* ---------- Tienda ---------- */
   var rejilla = document.getElementById("rejilla");
   var rejillaG5 = document.getElementById("rejilla-g5");
-  var rejillas = [rejilla, rejillaG5].filter(Boolean);
+  var cajaRestock = document.getElementById("rejilla-restock");   // sección Restock: varias rejillas, una por grupo
+  var rejillas = [rejilla, rejillaG5, cajaRestock].filter(Boolean);
 
   function enRejillas(tipo, fn, opciones) {
     rejillas.forEach(function (r) { r.addEventListener(tipo, fn, opciones); });
   }
   // Prendas que se muestran: «oculto: true» las quita de la página sin borrarlas del catálogo
-  var CATALOGO = (window.ONYX_PRODUCTOS || []).filter(function (p) { return !p.oculto && p.colores && p.colores.length; });
+  // La sección «Restock» tiene sus propias prendas (restock.js, con «restock» y «genero»): no se mezclan con la tienda
+  var CATALOGO = (window.ONYX_PRODUCTOS || []).concat(window.ONYX_RESTOCK || []).filter(function (p) { return !p.oculto && p.colores && p.colores.length; });
   /* Cada color se muestra como una tarjeta aparte (así se ve más surtido y cada foto luce sola).
      Para volver a una tarjeta por prenda con bolitas de color, cambia CADA_COLOR_APARTE a false.
      Las prendas con «agrupado: true» (DFYNE) van siempre en UNA tarjeta por modelo con bolitas de color. */
@@ -92,8 +94,17 @@
     return { lista: lista, camino: camino, pedido: !lista && !camino ? "si" : faltan ? "mixto" : "no" };
   }
 
+  /* Día en que YoungLA pone a la venta su restock. Antes de esa fecha la ficha lo avisa; después el aviso se quita solo */
+  var SALE = { hombre: { d: new Date(2026, 11, 29), t: "29 dic" }, mujer: { d: new Date(2026, 11, 30), t: "30 dic" } };
+  function saleEl(p) {
+    var s = p.restock === "restock" ? SALE[p.genero] : null;
+    return s && new Date() < s.d ? s.t : "";
+  }
+
   /* Tallas listas para entregar, o en camino, del color que se ve en la tarjeta */
   function tallasHTML(p, c) {
+    if (p.restock) return '<a class="producto__tallas" href="#prenda/' + p.id + "/" + p._base.colores.indexOf(c) + '"><small class="producto__tallas-t">Tallas disponibles</small>' +
+      c.tallas.map(function (t) { return "<b>" + escapar(t) + "</b>"; }).join(" ") + "</a>";
     var ent = entrega(p);
     if (p.agotado || p.g5 || (!ent.lista && !ent.camino)) return "";
     var ex = existencia(p, c.nombre), cam = enCamino(p, c.nombre);
@@ -213,6 +224,7 @@
       var msj = mensaje(p, c0.nombre);
       var ent = entrega(p);
       var chip = p.agotado ? '<span class="producto__chip producto__chip--agotado">Agotado</span>'
+        : p.restock ? ""   // el título del grupo ya dice cuándo sale
         : p.g5 ? ""   // el sello «G5» ya viene en la foto (24 dic 2026)
         : ent.pedido === "si" ? '<span class="producto__chip producto__chip--pedido"><svg><use href="#i-reloj"/></svg>Sobre pedido</span>' : "";
       var precio = precioHTML(p, "Consultar");
@@ -262,7 +274,7 @@
   function ordenTienda() {
     var partes = [{}, {}, {}, {}, {}], mujer = [], vistos = {};
     productos.forEach(function (p, idx) {
-      if (p.g5) return;
+      if (p.g5 || p.restock) return;
       var e = entrega(p), parte = p.agotado ? 4 : e.lista ? 0 : e.camino ? 1 : e.pedido === "si" ? 3 : 2;
       if (p.categoria === "mujer" && !p.agotado) return mujer.push(idx);
       var v = parte + " " + p.id, clave = p.marca + " " + p.categoria;
@@ -297,6 +309,21 @@
     document.querySelectorAll("[data-g5]").forEach(function (a) { a.hidden = !htmlG5; });
   }
 
+  /* Restock: Hombre y Mujer por separado, y dentro de cada uno sus grupos con título */
+  var GRUPOS_R = { restock: "Restock", batman: "Batman", pants: "Pants", hoodies: "Hoodies" };
+  var R = { gen: "hombre", grupo: "todo", q: "" };
+  if (cajaRestock) {
+    var htmlR = ["hombre", "mujer"].map(function (g) {
+      return Object.keys(GRUPOS_R).map(function (k) {
+        var t = productos.map(function (p, idx) { return p.restock === k && p.genero === g ? tarjeta(p, idx) : ""; }).join("");
+        return t && '<section class="grupo-r" data-gen="' + g + '" data-grupo="' + k + '"><h3 class="grupo-r__t">' + GRUPOS_R[k] +
+          (k === "restock" ? " <small>YoungLA lo saca el " + SALE[g].t + "</small>" : "") + '</h3><div class="rejilla">' + t + "</div></section>";
+      }).join("");
+    }).join("");
+    cajaRestock.innerHTML = htmlR;
+    document.querySelectorAll("[data-restock]").forEach(function (a) { a.hidden = !htmlR; });
+  }
+
   /* «Recién llegado» (celular): una tarjeta por prenda, en el orden del catálogo (las nuevas van primero),
      pero alternando marcas para que no salgan 10 seguidas de la misma; la ropa de mujer entra al final de cada vuelta.
      Las que son solo sobre pedido o vienen en camino no salen aquí: todavía no han llegado. */
@@ -305,7 +332,7 @@
     var filas = [], recien = [];
     CATALOGO.forEach(function (p) {
       var ent = entrega(p);
-      if (p.g5 || p.agotado || ent.pedido === "si" || (ent.camino && !ent.lista)) return;
+      if (p.g5 || p.restock || p.agotado || ent.pedido === "si" || (ent.camino && !ent.lista)) return;
       var clave = (p.categoria === "mujer" ? "mujer " : "") + p.marca;
       var fila = filas.filter(function (f) { return f.clave === clave; })[0];
       if (!fila) filas.push(fila = { clave: clave, mujer: p.categoria === "mujer", prendas: [] });
@@ -336,22 +363,24 @@
   var tituloTienda = document.getElementById("t-tienda");
   var panelTienda = document.getElementById("panel-tienda");
   var panelG5 = document.getElementById("g5");
+  var panelRestock = document.getElementById("restock");
   var vista = "tienda";
   // El título dice qué estás viendo, para que se note el cambio al tocar un acceso
   function encabezado() {
-    var ver = vista === "g5" ? "g5" : F ? F.disp : "todo";
-    if (kicker) kicker.textContent = ver === "g5" ? "Precio especial" : ver === "existencia" ? "Listas para entregarte" : ver === "camino" ? "Ya las pedimos"
+    var ver = vista !== "tienda" ? vista : F ? F.disp : "todo";
+    if (kicker) kicker.textContent = ver === "g5" ? "Precio especial" : ver === "restock" ? "Lo pedimos en tu talla" : ver === "existencia" ? "Listas para entregarte" : ver === "camino" ? "Ya las pedimos"
       : ver === "pedido" ? "Llegan en " + ENTREGA_SOBRE_PEDIDO : "Todo el catálogo";
-    if (tituloTienda) tituloTienda.innerHTML = ver === "g5" ? "Sección <em>G5</em>" : ver === "existencia" ? "Entrega <em>inmediata</em>" : ver === "camino" ? "En <em>camino</em>"
+    if (tituloTienda) tituloTienda.innerHTML = ver === "g5" ? "Sección <em>G5</em>" : ver === "restock" ? "Restock <em>YoungLA</em>" : ver === "existencia" ? "Entrega <em>inmediata</em>" : ver === "camino" ? "En <em>camino</em>"
       : ver === "pedido" ? "Sobre <em>pedido</em>" : "La <em>tienda</em>";
     generos.forEach(function (b) {
-      var activo = b.dataset.gen === (vista === "g5" ? "g5" : F ? F.gen : "todo");
+      var activo = b.dataset.gen === (vista !== "tienda" ? vista : F ? F.gen : "todo");
       b.classList.toggle("activo", activo);
       b.setAttribute("aria-pressed", activo ? "true" : "false");
     });
   }
   function verVista(v, subir) {
     if (v === "g5" && (!panelG5 || !rejillaG5 || !rejillaG5.children.length)) v = "tienda";
+    if (v === "restock" && (!panelRestock || !cajaRestock || !cajaRestock.children.length)) v = "tienda";
     vista = v;
     encabezado();
     if (panelTienda) panelTienda.hidden = v !== "tienda";
@@ -359,9 +388,46 @@
       panelG5.hidden = v !== "g5";
       if (v === "g5") panelG5.querySelectorAll(".producto").forEach(function (el) { el.classList.add("visible"); });
     }
+    if (panelRestock) {
+      panelRestock.hidden = v !== "restock";
+      if (v === "restock") verRestock();
+    }
     // Después de que el menú móvil se cierre (si no, el salto se pasa de largo)
     if (subir) setTimeout(function () { document.getElementById("tienda").scrollIntoView(); }, 0);
   }
+  function verRestock() {
+    var n = 0;
+    cajaRestock.querySelectorAll(".grupo-r").forEach(function (s) {
+      var hay = 0, ver = s.dataset.gen === R.gen && (R.grupo === "todo" || s.dataset.grupo === R.grupo);
+      if (ver) s.querySelectorAll(".producto").forEach(function (el) {
+        var si = contiene(el, R.q);
+        el.classList.toggle("oculto", !si);
+        el.classList.add("visible");
+        if (si) hay++;
+      });
+      s.hidden = !hay;
+      n += hay;
+    });
+    panelRestock.querySelectorAll("[data-r-gen], [data-r-grupo]").forEach(function (b) {
+      var on = b.dataset.rGen ? b.dataset.rGen === R.gen : b.dataset.rGrupo === R.grupo;
+      b.classList.toggle(b.dataset.rGen ? "activa" : "activo", on);
+      b.setAttribute("aria-pressed", String(on));
+      b.querySelector("small").textContent = b.dataset.rGen ? cajaRestock.querySelectorAll('.grupo-r[data-gen="' + b.dataset.rGen + '"] .producto').length
+        : cajaRestock.querySelectorAll('.grupo-r[data-gen="' + R.gen + '"]' + (b.dataset.rGrupo === "todo" ? "" : '[data-grupo="' + b.dataset.rGrupo + '"]') + " .producto").length;
+    });
+    var busca = document.getElementById("restock-q");
+    busca.hidden = !R.q;
+    busca.querySelector("span").textContent = "«" + R.q + "»: " + n + (n === 1 ? " prenda" : " prendas") + " en " + (R.gen === "mujer" ? "Mujer" : "Hombre") + ".";
+  }
+  if (panelRestock) panelRestock.addEventListener("click", function (e) {
+    var b = e.target.closest("[data-r-gen], [data-r-grupo], #restock-q button");
+    if (!b) return;
+    if (b.dataset.rGen) { R.gen = b.dataset.rGen; R.grupo = "todo"; } else if (b.dataset.rGrupo) R.grupo = b.dataset.rGrupo; else R.q = "";
+    verRestock();
+    // Si ya habías bajado, regresa al inicio de la lista
+    var barra = panelRestock.querySelector(".restock__barra"), tope = barra.getBoundingClientRect().bottom + 12, r = cajaRestock.getBoundingClientRect().top;
+    if (r < tope - 14) window.scrollTo({ top: window.scrollY + r - tope, behavior: "instant" });
+  });
   document.querySelectorAll('a[href="#g5"]').forEach(function (a) {
     a.addEventListener("click", function (e) { e.preventDefault(); verVista("g5", true); });
   });
@@ -461,8 +527,8 @@
 
   /* Filtros: categoría + disponibilidad + marca, combinados */
   var F = { gen: "todo", cat: "todo", disp: "todo", marca: "", q: "" };
-  var filtros = document.querySelectorAll(".filtro");
-  var enTienda = productos.filter(function (p) { return !p.g5; });
+  var filtros = document.querySelectorAll(".filtro[data-cat]");
+  var enTienda = productos.filter(function (p) { return !p.g5 && !p.restock; });
   function deGenero(p, g) { return g === "todo" || (g === "mujer") === (p.categoria === "mujer"); }
   function deCat(p, c) { return c === "todo" || p.categoria === c || tipoMujer(p) === c; }
   // Cuántas prendas hay en cada botón; sin prendas, el filtro no sale (p. ej. Conjuntos mientras no haya)
@@ -471,17 +537,19 @@
     if (b.dataset.cat !== "todo" && b.dataset.n === "0") b.dataset.vacio = "si";
   });
   generos.forEach(function (b) {
-    var n = b.dataset.gen === "g5" ? (rejillaG5 ? rejillaG5.children.length : 0)
+    var n = b.dataset.gen === "restock" ? (cajaRestock ? cajaRestock.querySelectorAll(".producto").length : 0) : b.dataset.gen === "g5" ? (rejillaG5 ? rejillaG5.children.length : 0)
       : enTienda.filter(function (p) { return deGenero(p, b.dataset.gen); }).length;
     var s = b.querySelector("small"); if (s) s.textContent = n;
     if (!n) b.hidden = true;
   });
   var inputQ = document.getElementById("f-q");
   var avisoG5 = document.getElementById("f-g5");
-  function coincide(el) {
-    if (!F.q) return true;
+  var avisoR = document.getElementById("f-restock");
+  function coincide(el) { return contiene(el, F.q); }
+  function contiene(el, q) {
+    if (!q) return true;
     var t = el.dataset.buscar || "";
-    return normal(F.q).split(/\s+/).filter(Boolean).every(function (w) { return t.indexOf(w) >= 0; });
+    return normal(q).split(/\s+/).filter(Boolean).every(function (w) { return t.indexOf(w) >= 0; });
   }
   var selDisp = document.getElementById("f-disp");
   var selMarca = document.getElementById("f-marca");
@@ -490,7 +558,7 @@
   var barraFiltros = document.querySelector(".filtros-barra");
   // Marcas de la tienda, en el orden del catálogo
   var marcas = [];
-  productos.forEach(function (p) { if (!p.g5 && marcas.indexOf(p.marca) < 0) marcas.push(p.marca); });
+  productos.forEach(function (p) { if (!p.g5 && !p.restock && marcas.indexOf(p.marca) < 0) marcas.push(p.marca); });
   if (selMarca) {
     selMarca.insertAdjacentHTML("beforeend", marcas.map(function (m) { return '<option value="' + escapar(m) + '">' + escapar(m) + "</option>"; }).join(""));
     selMarca.hidden = marcas.length < 2;
@@ -564,6 +632,11 @@
       avisoG5.hidden = !F.q || !nG5q;
       avisoG5.querySelector("span").textContent = nG5q === 1 ? "1 prenda" : nG5q + " prendas";
     }
+    if (avisoR && cajaRestock) {
+      var nR = F.q ? [].filter.call(cajaRestock.querySelectorAll(".producto"), coincide).length : 0;
+      avisoR.hidden = !nR;
+      avisoR.querySelector("span").textContent = nR === 1 ? "1 prenda" : nR + " prendas";
+    }
     if (inputQ && inputQ.value !== F.q) inputQ.value = F.q;
     if (cuenta) cuenta.textContent = n + (n === 1 ? " prenda" : " prendas");
     if (sinResultados) {
@@ -589,7 +662,8 @@
   // Accesos de la portada: cuántas prendas hay en cada uno; sin prendas, el acceso no sale
   document.querySelectorAll("[data-acceso]").forEach(function (s) {
     var tipo = s.dataset.acceso;
-    var n = enTienda.filter(function (p) { var e = entrega(p); return tipo === "existencia" ? e.lista : e.pedido === "si"; }).length;
+    var n = tipo === "restock" ? productos.filter(function (p) { return p.restock; }).length
+      : enTienda.filter(function (p) { var e = entrega(p); return tipo === "existencia" ? e.lista : e.pedido === "si"; }).length;
     s.innerHTML = n + "<span>" + (n === 1 ? " prenda" : " prendas") + "</span>";
     if (!n) s.closest(".acceso").hidden = true;
   });
@@ -624,6 +698,11 @@
   generos.forEach(function (b) {
     b.addEventListener("click", function () {
       if (b.dataset.gen === "g5") return verVista("g5");
+      if (b.dataset.gen === "restock") {
+        if (vista === "restock") return;
+        R = { gen: F.gen === "mujer" ? "mujer" : "hombre", grupo: "todo", q: "" };   // si venías viendo Mujer, abre en Mujer
+        return verVista("restock");
+      }
       verVista("tienda");
       verGenero(b.dataset.gen);
       alInicio();
@@ -638,11 +717,18 @@
     shorts: { gen: "hombre", cat: "shorts" }, playeras: { gen: "hombre", cat: "playeras" },
     tanks: { gen: "hombre", cat: "tanks" }, accesorios: { gen: "hombre", cat: "accesorios" },
     tops: { gen: "mujer", cat: "m-arriba" }, leggings: { gen: "mujer", cat: "m-abajo" }, enterizos: { gen: "mujer", cat: "m-enterizo" },
-    existencia: { disp: "existencia" }, camino: { disp: "camino" }, pedido: { disp: "pedido" }
+    existencia: { disp: "existencia" }, camino: { disp: "camino" }, pedido: { disp: "pedido" },
+    restock: { restock: "hombre" }, "restock-hombre": { restock: "hombre" }, "restock-mujer": { restock: "mujer" }
   };
   function irSeccion(clave) {
     var s = SECCIONES[clave];
     if (!s) return false;
+    if (s.restock) {
+      R = { gen: s.restock, grupo: "todo", q: "" };
+      history.replaceState(null, "", location.pathname + location.search + "#tienda");
+      verVista("restock", true);
+      return true;
+    }
     verVista("tienda");
     F = { gen: s.gen || "todo", cat: s.cat || "todo", disp: s.disp || "todo", marca: "", q: "" };
     filtrar();
@@ -674,6 +760,11 @@
     inputQ.addEventListener("keydown", function (e) { if (e.key === "Enter") inputQ.blur(); });
   }
   if (avisoG5) avisoG5.querySelector("button").addEventListener("click", function () { verVista("g5", true); });
+  if (avisoR) avisoR.querySelector("button").addEventListener("click", function () {
+    var enH = [].some.call(cajaRestock.querySelectorAll('.grupo-r[data-gen="hombre"] .producto'), coincide);
+    R = { gen: F.gen !== "mujer" && enH ? "hombre" : [].some.call(cajaRestock.querySelectorAll('.grupo-r[data-gen="mujer"] .producto'), coincide) ? "mujer" : "hombre", grupo: "todo", q: F.q };
+    verVista("restock", true);
+  });
   if (quitar) quitar.addEventListener("click", function () {
     F = { gen: F.gen, cat: "todo", disp: "todo", marca: "", q: "" };
     filtrar();
@@ -744,6 +835,7 @@
       return '<div class="ficha__foto" style="--foto:url(&quot;' + rutaFoto(f) + '&quot;)"><img src="' + rutaFoto(f) + '" alt="' +
         escapar(base.marca + " " + base.nombre + ", " + c.nombre + " (foto " + (i + 1) + ")") + '" width="720" height="812"></div>';
     }).join("");
+    dlg.classList.toggle("ficha--restock", !!base.restock);   // sus fotos son 2:3: se ven completas
     fPista.scrollLeft = 0;
     fPuntos.innerHTML = c.fotos.length > 1 ? c.fotos.map(function (f, i) {
       return '<button class="' + (i === 0 ? "on" : "") + '" data-ir="' + i + '" aria-label="Foto ' + (i + 1) + '"></button>';
@@ -779,7 +871,8 @@
     var aviso = todoPedido || elegida === "pedido" ? '<span class="ficha__entrega"><svg><use href="#i-reloj"/></svg>Sobre pedido · ' + ENTREGA_SOBRE_PEDIDO + "</span>"
       : elegida === "lista" ? avisoLista("") : elegida === "camino" ? avisoCamino("")
       : (conEx ? avisoLista(mixto || conCam ? cuales("lista") : "") : "") + (conCam ? avisoCamino(mixto || conEx ? cuales("camino") : "") : "");
-    var nota = todoPedido ? "La pedimos en tu talla a " + tienda + "."
+    var nota = saleEl(base) ? "Sale a la venta el " + saleEl(base) + ". La pedimos en tu talla a " + tienda + "."
+      : todoPedido ? "La pedimos en tu talla a " + tienda + "."
       : elegida === "pedido" ? "Esta talla la pedimos a " + tienda + ": llega en " + ENTREGA_SOBRE_PEDIDO + "."
       : elegida === "camino" ? "Ya la pedimos y viene en camino. Escríbenos para apartarla y te decimos cuándo llega."
       : elegida === "lista" ? "Esta talla la tenemos lista para entregar."
