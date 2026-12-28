@@ -803,9 +803,7 @@ window.ONYX_PRODUCTOS = [
           "yla-batman-longsleeve-all-black-1",
           "yla-batman-longsleeve-all-black-2"
         ],
-        "enExistencia": [
-          "S"
-        ]
+        "enExistencia": []
       },
       {
         "nombre": "Vino",
