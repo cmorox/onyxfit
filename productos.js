@@ -937,6 +937,7 @@ window.ONYX_PRODUCTOS = [
     "precio": 1850,
     "categoria": "hoodies",
     "original": true,
+    "sobrePedido": true,
     "colores": [
       {
         "nombre": "Negro deslavado",
@@ -946,6 +947,10 @@ window.ONYX_PRODUCTOS = [
           "yla-golds-paradise-zip-black-3",
           "yla-golds-paradise-zip-black-2",
           "yla-golds-paradise-zip-black-4"
+        ],
+        "enExistencia": [],
+        "enCamino": [
+          "S"
         ]
       }
     ]
