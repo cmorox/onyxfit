@@ -144,12 +144,20 @@
       : "Hola ONYX FIT, me interesa la " + titulo + " en color " + color + " que vi en su página. ¿Qué tallas tienen?";
   }
 
+  /* Solo la primera foto se baja de inmediato. Las demás esperan en data-src: la segunda se pide cuando te detienes en la
+     prenda y el resto al tocarla (antes, abrir la página en el celular bajaba 3 MB de fotos que nadie había visto) */
+  function cargaFotos(foto, cuantas) {
+    [].slice.call(foto.querySelectorAll("img[data-src]"), 0, cuantas || 99).forEach(function (img) {
+      img.src = img.dataset.src;
+      img.removeAttribute("data-src");
+    });
+  }
   function fotosHTML(p, color) {
     return color.fotos
       .map(function (f, i) {
         return (
-          '<img src="' + rutaFoto(f) + '" alt="' + (i === 0 ? escapar(p.marca + " " + p.nombre + ", " + color.nombre) : "") +
-          '" loading="lazy" width="720" height="812">'
+          "<img " + (i ? "data-src" : 'loading="lazy" src') + '="' + rutaFoto(f) + '" alt="' + (i === 0 ? escapar(p.marca + " " + p.nombre + ", " + color.nombre) : "") +
+          '" width="720" height="812">'
         );
       })
       .join("");
@@ -174,6 +182,8 @@
 
   /* Buscador: sin acentos ni mayúsculas; cada palabra que escribes tiene que aparecer */
   function normal(t) { return String(t || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase(); }
+  // Cómo se escriben a veces las marcas al buscar
+  var OTRAS_MARCAS = { Gymshark: "gimshark jimshark gym shark", YoungLA: "yongla yunla young la", DFYNE: "dfine defyne", Breathedivinity: "breath divinity" };
   var PALABRAS_CAT = {
     compresion: "compresion compression",
     hoodies: "hoodie hoodies sudadera zip-up zip up chamarra",
@@ -186,7 +196,7 @@
     mujer: "mujer dama set conjunto leggings leggins bodysuit body top short"
   };
   function textoBusqueda(p) {
-    return normal([p.marca, p.nombre, p.colores.map(function (c) { return c.nombre; }).join(" "), PALABRAS_CAT[p.categoria] || p.categoria,
+    return normal([p.marca, OTRAS_MARCAS[p.marca] || "", p.nombre, p.colores.map(function (c) { return c.nombre; }).join(" "), PALABRAS_CAT[p.categoria] || p.categoria,
       p.g5 ? "g5" : "", p.sobrePedido ? "sobre pedido" : ""].join(" "));
   }
 
@@ -383,7 +393,8 @@
     var viejos = card.querySelector(".producto__puntos");
     if (viejos) viejos.remove();
     foto.insertAdjacentHTML("afterend", puntosHTML(c));
-    foto.querySelectorAll("img").forEach(function (img) { img.loading = "eager"; });
+    foto.firstElementChild.loading = "eager";
+    cargaFotos(foto);
     card.querySelector("[data-nombre-color]").textContent = c.nombre;
     var tallasCard = card.querySelector(".producto__tallas");
     if (tallasCard) tallasCard.outerHTML = tallasHTML(p, c);
@@ -399,6 +410,22 @@
     var puntos = foto.parentNode.querySelectorAll(".producto__puntos i");
     puntos.forEach(function (pt, k) { pt.classList.toggle("on", k === i); });
   }, true);
+
+  ["touchstart", "pointerover", "focusin"].forEach(function (ev) {
+    enRejillas(ev, function (e) {
+      var foto = e.target.closest && e.target.closest(".producto__foto");
+      if (foto) cargaFotos(foto);
+    }, { passive: true });
+  });
+  if ("IntersectionObserver" in window) {
+    var verFotos = new IntersectionObserver(function (es) {
+      es.forEach(function (x) {
+        clearTimeout(x.target._espera);
+        if (x.isIntersecting) x.target._espera = setTimeout(function () { cargaFotos(x.target, 1); verFotos.unobserve(x.target); }, 700);
+      });
+    }, { threshold: 0.6 });
+    document.querySelectorAll(".producto__foto").forEach(function (f) { if (f.children.length > 1) verFotos.observe(f); });
+  } else document.querySelectorAll(".producto__foto").forEach(function (f) { cargaFotos(f); });
 
   /* Escritorio: con 3 o más fotos, la posición del mouse sobre la foto elige cuál se ve */
   var conMouse = window.matchMedia && window.matchMedia("(hover: hover)").matches;
@@ -486,10 +513,12 @@
   // es una X: lo cierra y borra la búsqueda
   if (menuBuscar) menuBuscar.addEventListener("click", function () {
     if (menuBuscar.getAttribute("aria-expanded") === "true") {
+      cierraMenu();
       abrirTira("buscar", false);
       if (F.q) { F.q = ""; filtrar(); alInicio(); }
       return;
     }
+    cierraMenu();   // si estaba abierto, tapaba el buscador
     verVista("tienda");
     abrirTira("buscar", true);
     var tope = (parseFloat(getComputedStyle(barraFiltros).top) || 0) + barraFiltros.offsetHeight + 12;
@@ -989,13 +1018,12 @@
     hamburguesa.setAttribute("aria-label", abierto ? "Abrir menú" : "Cerrar menú");
     movil.hidden = abierto;
   });
-  movil.querySelectorAll("a").forEach(function (a) {
-    a.addEventListener("click", function () {
-      hamburguesa.setAttribute("aria-expanded", "false");
-      hamburguesa.setAttribute("aria-label", "Abrir menú");
-      movil.hidden = true;
-    });
-  });
+  function cierraMenu() {
+    hamburguesa.setAttribute("aria-expanded", "false");
+    hamburguesa.setAttribute("aria-label", "Abrir menú");
+    movil.hidden = true;
+  }
+  movil.querySelectorAll("a").forEach(function (a) { a.addEventListener("click", cierraMenu); });
   window.addEventListener("scroll", function () {
     menu.classList.toggle("con-sombra", window.scrollY > 10);
   }, { passive: true });
