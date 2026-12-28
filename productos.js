@@ -815,8 +815,7 @@ window.ONYX_PRODUCTOS = [
           "yla-batman-longsleeve-burgundy-2"
         ],
         "enExistencia": [
-          "S",
-          "L"
+          "S"
         ]
       },
       {
@@ -1544,9 +1543,7 @@ window.ONYX_PRODUCTOS = [
           "yla-bc-armored-hoodie-offwhite-1",
           "yla-bc-armored-hoodie-offwhite-2"
         ],
-        "enExistencia": [
-          "M"
-        ]
+        "enExistencia": []
       }
     ]
   },
