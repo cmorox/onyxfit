@@ -762,3 +762,23 @@ html.ficha-abierta { overflow: hidden; }
 .clientes__fila li { position: relative; flex: 1 0 min(64vw, 260px); aspect-ratio: 4 / 5; border-radius: var(--radio); overflow: hidden; background: var(--carbon-3); scroll-snap-align: start; }
 .clientes__fila img { width: 100%; height: 100%; object-fit: cover; }
 .clientes__fila span { position: absolute; inset: auto 0 0; padding: 40px 14px 12px; font-size: 14px; font-weight: 700; background: linear-gradient(transparent, rgba(17, 19, 21, 0.85)); }
+
+/* ==================== 28 dic 2026: grupo de WhatsApp, hasta arriba ==================== */
+.grupo { background: linear-gradient(100deg, var(--rojo-osc), #d2363b); color: #fff; transition: filter 0.2s; }
+.grupo__in { position: relative; display: flex; align-items: center; gap: 18px; padding-top: 16px; padding-bottom: 16px; overflow: hidden; isolation: isolate; }
+.grupo__x { position: absolute; z-index: -1; right: 16%; top: 50%; width: 250px; height: 200px; color: #fff; opacity: 0.09; transform: translateY(-50%); }
+.grupo__ico { display: grid; place-items: center; width: 52px; height: 52px; flex: none; border-radius: 50%; background: #fff; color: var(--rojo-osc); font-size: 30px; }
+.grupo__txt { flex: 1; min-width: 0; font-size: 16px; line-height: 1.35; }
+.grupo__txt b { display: block; font-family: var(--display); font-weight: 850; font-style: italic; font-stretch: 125%; font-variation-settings: "wdth" 125; text-transform: uppercase; font-size: clamp(19px, 2.4vw, 30px); line-height: 1.08; margin-bottom: 3px; }
+.grupo__btn { flex: none; gap: 0.4em; }
+.grupo__in:focus-visible { outline-color: #fff; outline-offset: -4px; }
+@media (hover: hover) { .grupo:hover { filter: brightness(1.08); } }
+.portada { scroll-margin-top: 140px; }   /* al tocar el logo se vuelve a ver la franja del grupo */
+@media (max-width: 640px) {
+  .grupo__in { gap: 12px; padding-top: 13px; padding-bottom: 13px; }
+  .grupo__ico { width: 42px; height: 42px; font-size: 25px; }
+  .grupo__txt { font-size: 13.5px; line-height: 1.3; }
+  .grupo__txt b { font-size: clamp(14px, 4vw, 24px); white-space: nowrap; }
+  .grupo__btn { height: 42px; padding: 0 14px; font-size: 13px; }
+  .grupo__mas { display: none; }
+}
