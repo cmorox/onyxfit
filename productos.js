@@ -1535,9 +1535,7 @@ window.ONYX_PRODUCTOS = [
           "yla-bc-armored-hoodie-navy-1",
           "yla-bc-armored-hoodie-navy-2"
         ],
-        "enExistencia": [
-          "XL"
-        ]
+        "enExistencia": []
       },
       {
         "nombre": "Hueso",
@@ -1746,9 +1744,7 @@ window.ONYX_PRODUCTOS = [
           "yla-bc-armored-sweats-navy-1",
           "yla-bc-armored-sweats-navy-2"
         ],
-        "enExistencia": [
-          "L"
-        ]
+        "enExistencia": []
       }
     ]
   },
