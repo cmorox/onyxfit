@@ -784,6 +784,7 @@ button.stat:hover { border-color: var(--hueso-3); }
 
 <div class="toast" id="toast" popover="manual" hidden></div>
 
+<script src="../restock.js"></script>
 <script>
 (function () {
 "use strict";
@@ -2157,6 +2158,12 @@ function fotoDe(p, color) {
   var f = (c && c.fotos && c.fotos[0]) || (cs[0] && cs[0].fotos && cs[0].fotos[0]);
   return f ? P.rutaFoto(f) : "";
 }
+// Las prendas de la sección Restock (restock.js) no están en el catálogo: de ahí solo se toma su foto
+function restockPorNombre(t) {
+  var n = norm(t).trim(); if (!n) return null;
+  return (window.ONYX_RESTOCK || []).find(function (p) { return norm(p.nombre) === n || norm(p.marca + " " + p.nombre) === n; }) || null;
+}
+function fotoItem(i) { return fotoDe((i.invId ? porId(i.invId) : porNombre(i.prod)) || restockPorNombre(i.prod), i.color); }
 function mini(src, cls) { return src ? '<img class="mini-foto ' + (cls || "") + '" src="' + esc(src) + '" alt="" loading="lazy">' : '<span class="mini-foto ' + (cls || "") + '"></span>'; }
 // ID de la tienda (p. ej. código de YoungLA): privado, en inventario.json → productos[id].codigo
 function codigoDe(id) { var x = D.inv && D.inv.productos && D.inv.productos[id]; return x && x.codigo ? String(x.codigo) : ""; }
@@ -2364,8 +2371,8 @@ function vacioHTML(t, d) { return '<div class="vacio"><b>' + t + "</b>" + (d || 
 
 function renglonesHTML(items) {
   return '<ul class="renglones">' + agrupar(items).map(function (i) {
-    var p = i.invId ? porId(i.invId) : porNombre(i.prod), n = i.cant;
-    return "<li>" + mini(fotoDe(p, i.color)) + '<span class="rn">' + (n > 1 ? "<b>" + n + "×</b> " : "") + esc(i.prod || "Prenda") + " <small>" + esc([i.color, i.talla].filter(Boolean).join(" · ")) + '</small></span><span class="rp">' + (i.precio ? money(i.precio) + (n > 1 ? " c/u" : "") : "") + "</span></li>";
+    var n = i.cant;
+    return "<li>" + mini(fotoItem(i)) + '<span class="rn">' + (n > 1 ? "<b>" + n + "×</b> " : "") + esc(i.prod || "Prenda") + " <small>" + esc([i.color, i.talla].filter(Boolean).join(" · ")) + '</small></span><span class="rp">' + (i.precio ? money(i.precio) + (n > 1 ? " c/u" : "") : "") + "</span></li>";
   }).join("") + "</ul>";
 }
 
@@ -3007,7 +3014,7 @@ function renglonHTML(it, modo) {
 }
 function hidratar(row, it, modo) {
   var p = porNombre($(".r-prod", row).value), color = $(".r-color", row).value;
-  $(".r-foto", row).innerHTML = mini(fotoDe(p, color));
+  $(".r-foto", row).innerHTML = mini(fotoDe(p || restockPorNombre($(".r-prod", row).value), color));
   $("datalist", row).innerHTML = p ? (p.colores || []).map(function (c) { return '<option value="' + esc(c.nombre) + '">'; }).join("") : "";
   var cn = p && (p.colores || []).find(function (c) { return norm(c.nombre) === norm(color); });
   var tallas = modo === "compra" ? ["XS", "S", "M", "L", "XL", "2XL", "3XL"] : p ? tallasDe(p, cn ? cn.nombre : null) : ["XS"].concat(P.TALLAS_STD);
@@ -4443,7 +4450,7 @@ function notaImagen(tipo, x, b) {
   var cv = document.createElement("canvas"); cv.width = W; cv.height = H;
   var c = cv.getContext("2d");
   if (b) b.disabled = true;
-  var fotos = items.map(function (i) { return fotoDe(i.invId ? porId(i.invId) : porNombre(i.prod), i.color); });
+  var fotos = items.map(function (i) { return fotoItem(i); });
   Promise.all([cargarImg("../img/logo.svg"), document.fonts ? document.fonts.ready : null].concat(fotos.map(function (s) { return s ? cargarImg(s) : null; }))).then(function (r) {
     var logo = r[0], imgs = r.slice(2);
     c.fillStyle = "#111315"; c.fillRect(0, 0, W, H);
@@ -4964,8 +4971,8 @@ function pintarMov() {
       esc(fdate(m.fecha) + (pz ? " · " + pz + (pz === 1 ? " pieza" : " piezas") : "")) + '</p></div><span class="prod__precio"><b>' + money(m.total) + "</b>" +
       (m.llego ? "" : '<span class="pildora st-pedido">Por llegar</span>') + pildoraEnrique(m) + "</span></div>" +
       '<ul class="renglones">' + (m.items || []).map(function (i) {
-        var p = i.invId ? porId(i.invId) : porNombre(i.prod), n = cantDe(i);
-        return "<li>" + mini(fotoDe(p, i.color)) + '<span class="rn">' + (n > 1 ? n + "× " : "") + esc(i.prod || "Prenda") + " <small>" + esc([i.color, i.talla].filter(Boolean).join(" · ")) + '</small></span><span class="rp">' + (i.costo ? money(i.costo) + (n > 1 ? " c/u" : "") : "") + "</span></li>";
+        var n = cantDe(i);
+        return "<li>" + mini(fotoItem(i)) + '<span class="rn">' + (n > 1 ? n + "× " : "") + esc(i.prod || "Prenda") + " <small>" + esc([i.color, i.talla].filter(Boolean).join(" · ")) + '</small></span><span class="rp">' + (i.costo ? money(i.costo) + (n > 1 ? " c/u" : "") : "") + "</span></li>";
       }).join("") + "</ul>" +
       '<div class="cuentas"><span>Ropa <b>' + money(m.ropa) + "</b></span><span>Envío y extras <b>" + money(m.envio) + "</b></span>" + (pz ? "<span>Promedio <b>" + money(num(m.total) / pz) + "</b> por pieza</span>" : "") + "</div>" +
       (m.notas ? '<p class="nota">' + esc(m.notas) + "</p>" : "") +
