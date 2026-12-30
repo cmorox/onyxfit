@@ -706,6 +706,7 @@ button.stat:hover { border-color: var(--hueso-3); }
         <button class="stat" data-caja="efectivo"><small>Efectivo</small><strong id="o-efe">–</strong><em id="o-efeq">en tus manos</em></button>
         <button class="stat" data-caja="enrique"><small>Cuenta Enrique</small><strong id="o-enr">–</strong><em id="o-enrq">en su cuenta</em></button>
       </div>
+      <div class="stats stats--uno" id="o-debe-caja" hidden><button class="stat" id="o-debe-ir"><small>ONYX FIT te debe</small><strong id="o-debe">–</strong><em id="o-debeq"></em></button></div>
       <p class="pista" style="margin:0 0 10px">No incluye lo que debes en tu tarjeta de crédito.</p>
       <div id="c-efectivo" hidden>
         <div class="hoy__sec"><h3>Efectivo</h3><span class="estado" data-estado></span></div>
@@ -3639,6 +3640,13 @@ function pintarDinero() {
   $("#o-enr").classList.toggle("debe", s.en < 0);
   $("#o-enrq").textContent = s.en < 0 ? "se lo debes a Enrique" : "en su cuenta";
   $$("[data-caja]").forEach(function (b) { b.setAttribute("aria-pressed", String(b.dataset.caja === UI.caja)); });
+  // Lo que pusiste de tu dinero y el negocio aún no te regresa (el detalle vive en Contabilidad)
+  var te = OK ? onyxTeDebe() : null;
+  $("#o-debe-caja").hidden = !te;
+  if (te) {
+    $("#o-debe").textContent = money(Math.max(0, te.debe));
+    $("#o-debeq").textContent = te.debe <= 0 ? "ya recuperaste lo tuyo ✓" : UI.caja === "enrique" ? "para cobrarte de aquí: «+ Te pasó dinero» y quita la palomita" : "para cobrarte del efectivo: «Tomé para mí»";
+  }
   $("#c-efectivo").hidden = UI.caja !== "efectivo"; $("#c-enrique").hidden = UI.caja !== "enrique";
   if (!OK) return;
   var l = movsEfectivo(), html;
@@ -3653,6 +3661,7 @@ function pintarDinero() {
   }
   $("#caj-cuerpo").innerHTML = html;
 }
+$("#o-debe-ir").addEventListener("click", function () { P.ir("cuentas"); });
 $$("[data-caja]").forEach(function (b) { b.addEventListener("click", function () { UI.caja = b.dataset.caja; pintarEnr(); }); });
 $("#caj-cuerpo").addEventListener("click", function (e) {
   var b = e.target.closest("[data-cj]"); if (!b || !listo()) return;
