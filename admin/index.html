@@ -2479,7 +2479,8 @@ var FILTROS_INV = {
   existencia: function (p) { return (piezasDe(p.id) || 0) > 0; },
   sincontar: function (p) { return piezasDe(p.id) == null && !p.sobrePedido; },
   agotado: function (p) { return piezasDe(p.id) === 0 && !p.sobrePedido; },
-  sobrepedido: function (p) { return !!p.sobrePedido; }
+  sobrepedido: function (p) { return !!p.sobrePedido; },
+  camino: function (p) { return !!enCamino()[p.id]; }
 };
 /* Link para compartir una prenda: onyxfitmx.com/p/<id>/<color>/ (sale con foto y precio en WhatsApp).
    Las páginas las crea GitHub solo cuando cambia el catálogo; el nombre del color se arma igual que en app.js. */
@@ -2513,7 +2514,7 @@ function enTalla(p, t) {
   return n ? r : null;
 }
 function conTalla(p) { return !UI.invTalla || !!enTalla(p, UI.invTalla); }
-function buscaInv(p, q) { return !q || norm(p.marca + " " + p.nombre + " " + (p.colores || []).map(function (c) { return c.nombre; }).join(" ") + " " + codigoDe(p.id)).indexOf(q) >= 0; }
+function buscaInv(p, q) { return !String(q || "").trim() || coincidePrenda(p, palabrasDe(q)); }
 function pintarFiltrosInv(cat, q) {
   var est = FILTROS_INV[UI.invF] || FILTROS_INV.todos;
   var base = cat.filter(function (p) { return est(p) && buscaInv(p, q); });
@@ -2567,7 +2568,7 @@ function pintarInv() {
   $("#aviso-tallas").hidden = !nTal;
   if (nTal) $("#aviso-tallas-t").innerHTML = "<b>Tu inventario no coincide con las tallas de la página en " + nTal + (nTal === 1 ? " prenda" : " prendas") + ".</b> La página no cambia hasta que lo revises.";
   $$("[data-invf]").forEach(function (x) { x.setAttribute("aria-pressed", String(UI.invF === x.dataset.invf)); });
-  $("#f-inv").innerHTML = [["todos", "Todas"], ["existencia", "Con piezas"], ["sincontar", "Sin contar"], ["agotado", "Agotadas"], ["sobrepedido", "Sobre pedido"]]
+  $("#f-inv").innerHTML = [["todos", "Todas"], ["existencia", "Con piezas"], ["camino", "En camino"], ["sincontar", "Sin contar"], ["agotado", "Agotadas"], ["sobrepedido", "Sobre pedido"]]
     .map(function (c) { return '<button class="filtro" data-f="' + c[0] + '" aria-pressed="' + (UI.invF === c[0]) + '">' + c[1] + '<span class="n">' + cat.filter(FILTROS_INV[c[0]]).length + "</span></button>"; }).join("");
   var q = norm($("#q-inv").value);
   pintarFiltrosInv(cat, q);
@@ -2956,15 +2957,39 @@ function confirmar(titulo, texto, ok, fn) { P.mensaje(titulo, "<p style='margin:
 
 /* ---------- renglones de prendas (encargos y ventas) ---------- */
 /* Buscador de prendas: al escribir muestra solo las que coinciden (nombre, marca o color) */
+// Otras formas de llamar a cada tipo de prenda, para que «playeras batman» encuentre un tank o una compresión
+var SINONIMOS = {
+  tanks: "playera camiseta tirantes sin mangas tank", playeras: "playera camiseta tee", compresion: "playera camiseta compresion licra",
+  hoodies: "sudadera hoodie", baggy: "pants pantalon baggy joggers", shorts: "short", conjuntos: "conjunto set", mujer: "mujer dama"
+};
+var PAL_VACIAS = ["de", "del", "la", "las", "el", "los", "un", "una", "con", "y", "en"];
+function palabrasDe(q) {
+  var l = norm(q).trim().split(/\s+/).filter(Boolean), u = l.filter(function (w) { return PAL_VACIAS.indexOf(w) < 0; });
+  return u.length ? u : l;
+}
+function textoPrenda(p) {
+  var nom = norm(nombreDe(p));
+  return norm(p.marca + " " + nom + " " + (p.colores || []).map(function (c) { return c.nombre; }).join(" ") + (p.g5 ? " g5" : "") + " " + codigoDe(p.id) + " " + (SINONIMOS[p.categoria] || "")) +
+    " " + nom.replace(/\s+/g, "") + (nom.indexOf("pack") >= 0 ? " paquete" : "");
+}
+// Todas las palabras tienen que estar; no importan el plural (playeras = playera) ni el género del color (negra = negro)
+function coincidePrenda(p, pal) {
+  var txt = textoPrenda(p);
+  return pal.every(function (w) {
+    var l = [w];
+    if (w.length > 3 && /s$/.test(w)) { l.push(w.slice(0, -1)); if (/es$/.test(w)) l.push(w.slice(0, -2)); }
+    l.slice().forEach(function (x) { if (x.length > 3 && /a$/.test(x)) l.push(x.slice(0, -1) + "o"); });
+    return l.some(function (x) { return txt.indexOf(x) >= 0; });
+  });
+}
 function buscarPrendas(q) {
-  var pal = norm(q).trim().split(/\s+/).filter(Boolean); if (!pal.length) return [];
+  var pal = palabrasDe(q); if (!pal.length) return [];
   var n0 = norm(q).trim();
   return catalogo().map(function (p, i) {
-    var txt = norm(p.marca + " " + nombreDe(p) + " " + (p.colores || []).map(function (c) { return c.nombre; }).join(" ") + (p.g5 ? " g5" : "") + " " + codigoDe(p.id));
-    if (!pal.every(function (w) { return txt.indexOf(w) >= 0; })) return null;
+    if (!coincidePrenda(p, pal)) return null;
     var nom = norm(nombreDe(p));
     return { p: p, r: nom.indexOf(n0) === 0 ? 0 : nom.indexOf(n0) >= 0 ? 1 : (" " + nom).indexOf(" " + pal[0]) >= 0 ? 2 : 3, i: i };
-  }).filter(Boolean).sort(function (a, b) { return a.r - b.r || a.i - b.i; }).slice(0, 8).map(function (x) { return x.p; });
+  }).filter(Boolean).sort(function (a, b) { return a.r - b.r || a.i - b.i; }).slice(0, 40).map(function (x) { return x.p; });
 }
 function pintarSug(row) {
   var inp = $(".r-prod", row), box = $(".sug", row), q = inp.value;

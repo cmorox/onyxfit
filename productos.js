@@ -3259,5 +3259,224 @@ window.ONYX_PRODUCTOS = [
         ]
       }
     ]
+  },
+  {
+    "id": "spartan-sweats",
+    "marca": "YoungLA",
+    "nombre": "Spartan Sweats",
+    "precio": 1700,
+    "categoria": "baggy",
+    "original": true,
+    "sobrePedido": true,
+    "oculto": true,
+    "colores": [
+      {
+        "nombre": "Negro con azul",
+        "tono": "#1f4b7a",
+        "fotos": [
+          "yla-r-spartan-sweats-negro-con-azul"
+        ],
+        "enExistencia": [],
+        "enCamino": [
+          "S"
+        ]
+      },
+      {
+        "nombre": "Negro con rojo",
+        "tono": "#8c1f24",
+        "fotos": [
+          "yla-r-spartan-sweats-negro-con-rojo"
+        ],
+        "enExistencia": [],
+        "enCamino": [
+          "S"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "xx-strap-sweats",
+    "marca": "YoungLA",
+    "nombre": "XX Strap Sweats",
+    "precio": 1650,
+    "categoria": "baggy",
+    "original": true,
+    "sobrePedido": true,
+    "oculto": true,
+    "colores": [
+      {
+        "nombre": "Negro deslavado",
+        "tono": "#2a2a2c",
+        "fotos": [
+          "yla-r-xx-strap-sweats-negro-deslavado"
+        ],
+        "enExistencia": [],
+        "enCamino": [
+          "S"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "looney-tunes-embroidered-hoodie",
+    "marca": "YoungLA",
+    "nombre": "Looney Tunes Embroidered Hoodie",
+    "precio": 1750,
+    "categoria": "hoodies",
+    "original": true,
+    "sobrePedido": true,
+    "oculto": true,
+    "colores": [
+      {
+        "nombre": "The Crew",
+        "tono": "#69573c",
+        "fotos": [
+          "yla-r-looney-tunes-embroidered-hoodie-the-crew-modelo",
+          "yla-r-looney-tunes-embroidered-hoodie-the-crew"
+        ],
+        "enExistencia": [],
+        "enCamino": [
+          "M"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "tree-camo-hoodie",
+    "marca": "YoungLA",
+    "nombre": "Tree Camo Hoodie",
+    "precio": 1650,
+    "categoria": "hoodies",
+    "original": true,
+    "sobrePedido": true,
+    "oculto": true,
+    "colores": [
+      {
+        "nombre": "Negro deslavado",
+        "tono": "#2a2a2c",
+        "fotos": [
+          "yla-r-tree-camo-hoodie-negro-deslavado-modelo",
+          "yla-r-tree-camo-hoodie-negro-deslavado"
+        ],
+        "enExistencia": [],
+        "enCamino": [
+          "S",
+          "M"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "demon-slayer-hoodie-mujer",
+    "marca": "YoungLA",
+    "nombre": "Demon Slayer Hoodie",
+    "precio": 1500,
+    "categoria": "mujer",
+    "original": true,
+    "sobrePedido": true,
+    "oculto": true,
+    "tallas": [
+      "XS",
+      "S",
+      "M",
+      "L",
+      "XL"
+    ],
+    "colores": [
+      {
+        "nombre": "Tanjiro's Earring",
+        "tono": "#c98964",
+        "fotos": [
+          "yla-r-m-demon-slayer-hoodie-tanjiro-s-earring"
+        ],
+        "enExistencia": [],
+        "enCamino": [
+          "M"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "camo-cargo-joggers",
+    "marca": "YoungLA",
+    "nombre": "Camo Cargo Joggers",
+    "precio": 1400,
+    "categoria": "mujer",
+    "original": true,
+    "sobrePedido": true,
+    "oculto": true,
+    "tallas": [
+      "XS",
+      "S",
+      "M",
+      "L",
+      "XL"
+    ],
+    "colores": [
+      {
+        "nombre": "Camuflaje rosa",
+        "tono": "#d98fa8",
+        "fotos": [
+          "yla-r-m-camo-cargo-joggers-camuflaje-rosa"
+        ],
+        "enExistencia": [],
+        "enCamino": [
+          "S"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "camo-bling-hoodie",
+    "marca": "YoungLA",
+    "nombre": "Camo Bling Hoodie",
+    "precio": 1500,
+    "categoria": "mujer",
+    "original": true,
+    "sobrePedido": true,
+    "oculto": true,
+    "tallas": [
+      "XS",
+      "S",
+      "M",
+      "L",
+      "XL"
+    ],
+    "colores": [
+      {
+        "nombre": "Camuflaje rosa",
+        "tono": "#d98fa8",
+        "fotos": [
+          "yla-r-m-camo-bling-hoodie-camuflaje-rosa"
+        ],
+        "enExistencia": [],
+        "enCamino": [
+          "S"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "deconstructed-terry-hoodie",
+    "marca": "YoungLA",
+    "nombre": "Deconstructed Terry Hoodie",
+    "precio": 1400,
+    "categoria": "hoodies",
+    "original": true,
+    "sobrePedido": true,
+    "oculto": true,
+    "colores": [
+      {
+        "nombre": "Negro deslavado",
+        "tono": "#2a2a2c",
+        "fotos": [
+          "yla-r-deconstructed-terry-hoodie-negro-deslavado"
+        ],
+        "enExistencia": [],
+        "enCamino": [
+          "S"
+        ]
+      }
+    ]
   }
 ];
