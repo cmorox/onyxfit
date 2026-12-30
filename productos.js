@@ -730,9 +730,7 @@ window.ONYX_PRODUCTOS = [
           "yla-batman-compression-black-1",
           "yla-batman-compression-black-2"
         ],
-        "enExistencia": [
-          "L"
-        ]
+        "enExistencia": []
       },
       {
         "nombre": "Azul marino",
@@ -754,7 +752,6 @@ window.ONYX_PRODUCTOS = [
           "yla-batman-compression-burgundy-2"
         ],
         "enExistencia": [
-          "S",
           "M"
         ]
       },
@@ -916,11 +913,7 @@ window.ONYX_PRODUCTOS = [
           "youngla-warrior-tee-frente",
           "youngla-warrior-tee-espalda"
         ],
-        "enExistencia": [
-          "S",
-          "M",
-          "L"
-        ]
+        "enExistencia": []
       }
     ]
   },
@@ -1025,9 +1018,7 @@ window.ONYX_PRODUCTOS = [
           "yla-batman-armored-zip-black-5",
           "yla-batman-armored-zip-black-1"
         ],
-        "enExistencia": [
-          "L"
-        ],
+        "enExistencia": [],
         "enCamino": [
           "M"
         ]
@@ -1287,10 +1278,7 @@ window.ONYX_PRODUCTOS = [
           "yla-batman-stealth-sweats-black-1",
           "yla-batman-stealth-sweats-black-2"
         ],
-        "enExistencia": [
-          "M",
-          "L"
-        ]
+        "enExistencia": []
       }
     ]
   },
