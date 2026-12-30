@@ -821,8 +821,7 @@ window.ONYX_PRODUCTOS = [
           "yla-batman-longsleeve-purple-2"
         ],
         "enExistencia": [
-          "S",
-          "M"
+          "S"
         ]
       }
     ]
