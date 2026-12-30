@@ -623,9 +623,7 @@ window.ONYX_PRODUCTOS = [
           "youngla-onyx-v1-red-compression-tee-rojo-mxdtsmcx",
           "youngla-onyx-v1-red-compression-tee-rojo-mxdtslet"
         ],
-        "enExistencia": [
-          "M"
-        ]
+        "enExistencia": []
       },
       {
         "nombre": "Azul",
@@ -690,7 +688,6 @@ window.ONYX_PRODUCTOS = [
           "gs-onyx-v5-hoodie-morada-1"
         ],
         "enExistencia": [
-          "M",
           "L"
         ]
       },
