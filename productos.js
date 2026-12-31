@@ -702,6 +702,111 @@ window.ONYX_PRODUCTOS = [
     ]
   },
   {
+    "id": "gs-running-elite-windbreaker",
+    "marca": "Gymshark",
+    "nombre": "Running Elite Windbreaker",
+    "precio": 1300,
+    "categoria": "hoodies",
+    "original": true,
+    "sobrePedido": true,
+    "oculto": true,
+    "colores": [
+      {
+        "nombre": "Negro",
+        "tono": "#121212",
+        "fotos": [],
+        "enExistencia": [],
+        "enCamino": [
+          "M"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "gs-vengeance-track-jacket",
+    "marca": "Gymshark",
+    "nombre": "Vengeance Track Jacket",
+    "precio": 1600,
+    "categoria": "hoodies",
+    "original": true,
+    "sobrePedido": true,
+    "oculto": true,
+    "colores": [
+      {
+        "nombre": "Negro",
+        "tono": "#121212",
+        "fotos": [],
+        "enExistencia": [],
+        "enCamino": [
+          "M"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "gs-crest-straight-leg-sweatpants",
+    "marca": "Gymshark",
+    "nombre": "Crest Straight Leg Sweatpants",
+    "precio": 1250,
+    "categoria": "baggy",
+    "original": true,
+    "sobrePedido": true,
+    "oculto": true,
+    "colores": [
+      {
+        "nombre": "Negro",
+        "tono": "#121212",
+        "fotos": [],
+        "enExistencia": [],
+        "enCamino": [
+          "M"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "gs-performance-quarter-zip",
+    "marca": "Gymshark",
+    "nombre": "Performance 1/4 Zip",
+    "precio": 1100,
+    "categoria": "hoodies",
+    "original": true,
+    "sobrePedido": true,
+    "oculto": true,
+    "colores": [
+      {
+        "nombre": "Negro",
+        "tono": "#121212",
+        "fotos": [],
+        "enExistencia": [],
+        "enCamino": [
+          "S"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "gs-train-track-jacket",
+    "marca": "Gymshark",
+    "nombre": "Train Track Jacket",
+    "precio": 850,
+    "categoria": "hoodies",
+    "original": true,
+    "sobrePedido": true,
+    "oculto": true,
+    "colores": [
+      {
+        "nombre": "Negro",
+        "tono": "#121212",
+        "fotos": [],
+        "enExistencia": [],
+        "enCamino": [
+          "M"
+        ]
+      }
+    ]
+  },
+  {
     "id": "batman-compression",
     "marca": "YoungLA",
     "nombre": "Batman Compression Tee",
