@@ -3268,7 +3268,6 @@ window.ONYX_PRODUCTOS = [
     "categoria": "baggy",
     "original": true,
     "sobrePedido": true,
-    "oculto": true,
     "colores": [
       {
         "nombre": "Negro con azul",
@@ -3302,7 +3301,6 @@ window.ONYX_PRODUCTOS = [
     "categoria": "baggy",
     "original": true,
     "sobrePedido": true,
-    "oculto": true,
     "colores": [
       {
         "nombre": "Negro deslavado",
@@ -3325,7 +3323,6 @@ window.ONYX_PRODUCTOS = [
     "categoria": "hoodies",
     "original": true,
     "sobrePedido": true,
-    "oculto": true,
     "colores": [
       {
         "nombre": "The Crew",
@@ -3349,7 +3346,6 @@ window.ONYX_PRODUCTOS = [
     "categoria": "hoodies",
     "original": true,
     "sobrePedido": true,
-    "oculto": true,
     "colores": [
       {
         "nombre": "Negro deslavado",
@@ -3374,7 +3370,6 @@ window.ONYX_PRODUCTOS = [
     "categoria": "mujer",
     "original": true,
     "sobrePedido": true,
-    "oculto": true,
     "tallas": [
       "XS",
       "S",
@@ -3404,7 +3399,6 @@ window.ONYX_PRODUCTOS = [
     "categoria": "mujer",
     "original": true,
     "sobrePedido": true,
-    "oculto": true,
     "tallas": [
       "XS",
       "S",
@@ -3434,7 +3428,6 @@ window.ONYX_PRODUCTOS = [
     "categoria": "mujer",
     "original": true,
     "sobrePedido": true,
-    "oculto": true,
     "tallas": [
       "XS",
       "S",
