@@ -709,12 +709,14 @@ window.ONYX_PRODUCTOS = [
     "categoria": "hoodies",
     "original": true,
     "sobrePedido": true,
-    "oculto": true,
     "colores": [
       {
         "nombre": "Negro",
         "tono": "#121212",
-        "fotos": [],
+        "fotos": [
+          "gs-running-elite-windbreaker-1",
+          "gs-running-elite-windbreaker-2"
+        ],
         "enExistencia": [],
         "enCamino": [
           "M"
@@ -730,12 +732,14 @@ window.ONYX_PRODUCTOS = [
     "categoria": "hoodies",
     "original": true,
     "sobrePedido": true,
-    "oculto": true,
     "colores": [
       {
         "nombre": "Negro",
         "tono": "#121212",
-        "fotos": [],
+        "fotos": [
+          "gs-vengeance-track-jacket-1",
+          "gs-vengeance-track-jacket-2"
+        ],
         "enExistencia": [],
         "enCamino": [
           "M"
@@ -751,12 +755,14 @@ window.ONYX_PRODUCTOS = [
     "categoria": "baggy",
     "original": true,
     "sobrePedido": true,
-    "oculto": true,
     "colores": [
       {
         "nombre": "Negro",
         "tono": "#121212",
-        "fotos": [],
+        "fotos": [
+          "gs-crest-straight-leg-sweatpants-1",
+          "gs-crest-straight-leg-sweatpants-2"
+        ],
         "enExistencia": [],
         "enCamino": [
           "M"
@@ -772,12 +778,14 @@ window.ONYX_PRODUCTOS = [
     "categoria": "hoodies",
     "original": true,
     "sobrePedido": true,
-    "oculto": true,
     "colores": [
       {
         "nombre": "Negro",
         "tono": "#121212",
-        "fotos": [],
+        "fotos": [
+          "gs-performance-quarter-zip-1",
+          "gs-performance-quarter-zip-2"
+        ],
         "enExistencia": [],
         "enCamino": [
           "S"
@@ -793,12 +801,14 @@ window.ONYX_PRODUCTOS = [
     "categoria": "hoodies",
     "original": true,
     "sobrePedido": true,
-    "oculto": true,
     "colores": [
       {
         "nombre": "Negro",
         "tono": "#121212",
-        "fotos": [],
+        "fotos": [
+          "gs-train-track-jacket-1",
+          "gs-train-track-jacket-2"
+        ],
         "enExistencia": [],
         "enCamino": [
           "M"
