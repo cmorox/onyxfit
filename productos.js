@@ -632,9 +632,7 @@ window.ONYX_PRODUCTOS = [
           "gymshark-onyx-v1-blue-compression-tee-azul-mxdtrqpy",
           "gymshark-onyx-v1-blue-compression-tee-azul-mxdtrr4x"
         ],
-        "enExistencia": [
-          "M"
-        ]
+        "enExistencia": []
       },
       {
         "nombre": "Gris",
@@ -3571,8 +3569,8 @@ window.ONYX_PRODUCTOS = [
     "precio": 1400,
     "categoria": "hoodies",
     "original": true,
-    "sobrePedido": true,
     "oculto": true,
+    "sobrePedido": true,
     "colores": [
       {
         "nombre": "Negro deslavado",
